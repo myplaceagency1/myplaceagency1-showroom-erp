@@ -2,7 +2,6 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
-import { roleLabel } from '@/lib/labels'
 import { NavLink } from '@/components/nav-link'
 import { logout } from '../(auth)/actions'
 
@@ -35,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {ctx.tenantName}
           </Link>
           <div className="mb-4 text-xs text-gray-500">
-            {ctx.user.email} · {roleLabel[ctx.role]}
+            {ctx.user.email} · {ctx.roleName?.name_ar}
           </div>
           {ctx.memberships.length > 1 && (
             <form action={switchTenant} className="mb-4 flex gap-2">

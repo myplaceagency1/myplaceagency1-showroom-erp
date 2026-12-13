@@ -3,9 +3,19 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
+export type Module =
+  | 'dashboard' | 'cars' | 'purchases' | 'expenses' | 'reservations' | 'sales' | 'crm' | 'parties'
+  | 'payments' | 'settlements' | 'cash_boxes' | 'accounting' | 'reports' | 'settings' | 'users' | 'payroll'
+export type Action = 'view' | 'create' | 'edit' | 'delete' | 'post'
+export type Perms = Partial<Record<Module, Action[]>>
 export type Role = 'owner' | 'manager' | 'accountant' | 'sales' | 'viewer'
 
-type Membership = { tenant_id: string; role: Role; tenants: { name: string } | null }
+type Membership = {
+  tenant_id: string
+  status: string
+  role: { key: string; name_ar: string; name_en: string; permissions: Perms } | null
+  tenants: { name: string } | null
+}
 
 export const getContext = cache(async () => {
   const supabase = await createClient()
@@ -16,21 +26,37 @@ export const getContext = cache(async () => {
 
   const { data } = await supabase
     .from('memberships')
-    .select('tenant_id, role, tenants(name)')
+    .select('tenant_id, status, role:roles!memberships_tenant_id_role_id_fkey(key, name_ar, name_en, permissions), tenants(name)')
     .eq('user_id', user.id)
-    .eq('is_active', true)
+    .eq('status', 'active')
   const memberships = (data ?? []) as unknown as Membership[]
   if (!memberships.length) redirect('/onboarding')
 
   const wanted = (await cookies()).get('tid')?.value
   const current = memberships.find((m) => m.tenant_id === wanted) ?? memberships[0]
+  const roleKey = current.role?.key ?? ''
+  const perms: Perms = current.role?.permissions ?? {}
+  const allow = (module: Module, action: Action = 'view') =>
+    roleKey === 'owner' || Boolean(perms[module]?.includes(action))
+
+  // توافق مع الشاشات القديمة لحد ما تتحول للصلاحيات التفصيلية
+  const role: Role =
+    roleKey === 'owner' ? 'owner'
+    : roleKey === 'general_manager' ? 'manager'
+    : allow('payments', 'post') ? 'accountant'
+    : allow('sales', 'create') || allow('cars', 'edit') ? 'sales'
+    : 'viewer'
 
   return {
     supabase,
     user,
     tenantId: current.tenant_id,
     tenantName: current.tenants?.name ?? '',
-    role: current.role,
+    roleKey,
+    roleName: current.role,
+    perms,
+    allow,
+    role,
     memberships,
   }
 })

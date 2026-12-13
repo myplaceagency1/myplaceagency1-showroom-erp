@@ -1,7 +1,6 @@
 import { can, getContext } from '@/lib/context'
 import { Card, Field, Flash, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
-import { roleLabel } from '@/lib/labels'
 import { dbError, flash, str } from '@/lib/form'
 
 async function updateTenant(fd: FormData) {
@@ -25,39 +24,12 @@ async function addBranch(fd: FormData) {
   flash('/settings', 'ok', 'اتضاف الفرع')
 }
 
-async function addMember(fd: FormData) {
-  'use server'
-  const { supabase, tenantId } = await getContext()
-  const { error } = await supabase.rpc('add_member_by_email', {
-    p_tenant: tenantId,
-    p_email: str(fd, 'email'),
-    p_role: str(fd, 'role') ?? 'sales',
-  })
-  if (error) flash('/settings', 'error', dbError(error))
-  flash('/settings', 'ok', 'اتضاف المستخدم للمعرض')
-}
-
-async function toggleMember(fd: FormData) {
-  'use server'
-  const { supabase, tenantId, user } = await getContext()
-  const uid = str(fd, 'user_id')
-  if (uid === user.id) flash('/settings', 'error', 'مينفعش توقف حسابك')
-  const { error } = await supabase
-    .from('memberships')
-    .update({ is_active: str(fd, 'active') === 'true' })
-    .eq('tenant_id', tenantId)
-    .eq('user_id', uid)
-  if (error) flash('/settings', 'error', dbError(error))
-  flash('/settings', 'ok', 'اتحدث المستخدم')
-}
-
 export default async function SettingsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams
-  const { supabase, tenantId, role, user } = await getContext()
-  const [{ data: tenant }, { data: branches }, { data: members }] = await Promise.all([
+  const { supabase, tenantId, role } = await getContext()
+  const [{ data: tenant }, { data: branches }] = await Promise.all([
     supabase.from('tenants').select('*').eq('id', tenantId).single(),
     supabase.from('branches').select('*').eq('tenant_id', tenantId).order('created_at'),
-    can.admin(role) ? supabase.rpc('list_members', { p_tenant: tenantId }) : Promise.resolve({ data: [] }),
   ])
   const owner = can.owner(role)
 
@@ -104,49 +76,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
           )}
         </Card>
 
-        {can.admin(role) && (
-          <Card title="المستخدمين والصلاحيات" className="xl:col-span-2">
-            <Table head={['الاسم', 'الإيميل', 'الدور', 'الحالة', '']}>
-              {((members ?? []) as { user_id: string; email: string; full_name: string; role: string; is_active: boolean }[]).map((m) => (
-                <tr key={m.user_id}>
-                  <Td>{m.full_name || '—'}</Td>
-                  <Td>
-                    <span dir="ltr">{m.email}</span>
-                  </Td>
-                  <Td>{roleLabel[m.role]}</Td>
-                  <Td>{m.is_active ? 'نشط' : 'موقوف'}</Td>
-                  <Td>
-                    {owner && m.user_id !== user.id && (
-                      <form action={toggleMember}>
-                        <input type="hidden" name="user_id" value={m.user_id} />
-                        <input type="hidden" name="active" value={String(!m.is_active)} />
-                        <button className="text-xs text-brand-700">{m.is_active ? 'إيقاف' : 'تفعيل'}</button>
-                      </form>
-                    )}
-                  </Td>
-                </tr>
-              ))}
-            </Table>
-            {owner && (
-              <form action={addMember} className="mt-5 grid gap-3 border-t border-gray-100 pt-5 sm:grid-cols-4">
-                <div className="sm:col-span-2">
-                  <input name="email" type="email" required dir="ltr" placeholder="email@example.com" className={inputCls} />
-                </div>
-                <select name="role" defaultValue="sales" className={inputCls}>
-                  {Object.entries(roleLabel).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-                <SubmitButton variant="secondary">إضافة أو تغيير الدور</SubmitButton>
-                <p className="text-xs text-gray-500 sm:col-span-4">
-                  الشخص لازم يكون عامل حساب على السيستم الأول بنفس الإيميل. لو موجود، الإضافة بتغير دوره.
-                </p>
-              </form>
-            )}
-          </Card>
-        )}
       </div>
     </>
   )
