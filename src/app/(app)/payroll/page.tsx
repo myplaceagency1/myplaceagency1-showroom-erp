@@ -141,7 +141,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <PageHeader title={t('المرتبات والعمولات')} subtitle={t('المرتب الأساسي لكل موظف وعمولته بتتحسب تلقائيًا من مبيعاته المرحّلة في الشهر')} />
+      <PageHeader title={t('الرواتب والعمولات')} subtitle={t('المرتب الأساسي لكل موظف وعمولته بتتحسب تلقائيًا من مبيعاته المرحّلة في الشهر')} />
       <Flash sp={sp} />
 
       <div className="mb-6 flex flex-wrap items-end gap-3">

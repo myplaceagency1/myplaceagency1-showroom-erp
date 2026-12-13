@@ -24,7 +24,7 @@ export default async function SalesPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <PageHeader title={t('المبيعات')} subtitle={<>{t('إجمالي المرحّل في الفترة:')} <Money v={total} className="font-semibold" /></>} />
+      <PageHeader title={t('فواتير المبيعات')} subtitle={<>{t('إجمالي المرحّل في الفترة:')} <Money v={total} className="font-semibold" /></>} />
       <Flash sp={sp} />
       <Card>
         <form className="mb-4 flex flex-wrap items-end gap-2">

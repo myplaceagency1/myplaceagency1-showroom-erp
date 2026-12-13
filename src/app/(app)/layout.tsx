@@ -22,37 +22,46 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     null,
     [
       ['/dashboard', 'لوحة التحكم', 'home', (c) => c.allow('dashboard')],
-      ['/approvals', 'الموافقات', 'approve', (c) => c.allow('payments', 'post') || c.allow('sales', 'post')],
-      ['/calendar', 'التقويم', 'calendar', (c) => c.allow('calendar')],
+      ['/approvals', 'اعتماد المستندات', 'approve', (c) => c.allow('payments', 'post') || c.allow('sales', 'post')],
+      ['/calendar', 'التقويم والمواعيد', 'calendar', (c) => c.allow('calendar')],
     ],
   ],
   [
-    'المعرض والمبيعات',
+    'المخزون والمبيعات',
     [
-      ['/cars', 'العربيات', 'car', (c) => c.allow('cars')],
-      ['/crm', 'إدارة العملاء', 'lead', (c) => c.allow('crm')],
-      ['/sales', 'المبيعات', 'tag', (c) => c.allow('sales')],
+      ['/cars', 'مخزون السيارات', 'car', (c) => c.allow('cars')],
+      ['/sales', 'فواتير المبيعات', 'tag', (c) => c.allow('sales')],
+      ['/crm', 'العملاء المحتملين', 'lead', (c) => c.allow('crm')],
       ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
     ],
   ],
   [
-    'المالية',
+    'الخزينة والبنوك',
     [
-      ['/payments', 'المقبوضات والمدفوعات', 'cash', (c) => c.allow('payments') || c.allow('payments', 'create')],
-      ['/cash-boxes', 'الخزن والبنوك', 'bank', (c) => c.allow('cash_boxes')],
-      ['/parties', 'الأطراف وكشوف الحساب', 'contacts', (c) => c.allow('parties')],
-      ['/settlements', 'المقاصة', 'swap', (c) => c.allow('settlements')],
-      ['/reports', 'التقارير', 'chart', (c) => c.allow('reports')],
+      ['/payments', 'سندات القبض والصرف', 'cash', (c) => c.allow('payments') || c.allow('payments', 'create')],
+      ['/cash-boxes', 'الخزائن والحسابات البنكية', 'bank', (c) => c.allow('cash_boxes')],
+      ['/settlements', 'المقاصات', 'swap', (c) => c.allow('settlements')],
     ],
   ],
   [
-    'الإدارة',
+    'الحسابات العامة',
     [
-      ['/users', 'الموظفين والصلاحيات', 'team', (c) => c.allow('users')],
-      ['/payroll', 'المرتبات والعمولات', 'wallet', (c) => c.allow('payroll')],
-      ['/settings', 'الإعدادات', 'settings', (c) => c.allow('settings')],
+      ['/accounting/accounts', 'دليل الحسابات', 'tree', (c) => c.allow('accounting')],
+      ['/accounting/journal', 'القيود اليومية', 'journal', (c) => c.allow('accounting')],
+      ['/accounting/ledger', 'دفتر الأستاذ', 'book', (c) => c.allow('accounting')],
+      ['/accounting/trial-balance', 'ميزان المراجعة', 'scale', (c) => c.allow('accounting')],
+      ['/parties', 'حسابات العملاء والموردين', 'contacts', (c) => c.allow('parties')],
+      ['/reports', 'القوائم المالية والتقارير', 'chart', (c) => c.allow('reports')],
     ],
   ],
+  [
+    'شؤون الموظفين',
+    [
+      ['/users', 'الموظفين والصلاحيات', 'team', (c) => c.allow('users')],
+      ['/payroll', 'الرواتب والعمولات', 'wallet', (c) => c.allow('payroll')],
+    ],
+  ],
+  ['النظام', [['/settings', 'إعدادات النظام', 'settings', (c) => c.allow('settings')]]],
 ]
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

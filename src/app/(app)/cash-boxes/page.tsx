@@ -51,7 +51,7 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <PageHeader title={t('الخزن والبنوك')} />
+      <PageHeader title={t('الخزائن والحسابات البنكية')} />
       <Flash sp={sp} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label={t('إجمالي النقدية')} value={fmtMoney(total)} />

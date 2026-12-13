@@ -17,7 +17,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
   return (
     <>
       <PageHeader
-        title={t('الأطراف')}
+        title={t('حسابات العملاء والموردين')}
         subtitle={t('العملاء والمعارض والموردين وجهات التمويل والسماسرة، بأرصدتهم')}
         actions={<LinkButton href="/parties/new">{t('طرف جديد')}</LinkButton>}
       />

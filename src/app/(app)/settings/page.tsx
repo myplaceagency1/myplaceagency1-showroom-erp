@@ -37,7 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHeader title={t('الإعدادات')} />
+      <PageHeader title={t('إعدادات النظام')} />
       <Flash sp={sp} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title={t('بيانات المعرض')}>

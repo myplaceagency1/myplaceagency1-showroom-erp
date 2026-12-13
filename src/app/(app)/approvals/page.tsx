@@ -191,7 +191,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: SP
   return (
     <>
       <PageHeader
-        title={t('الموافقات')}
+        title={t('اعتماد المستندات')}
         subtitle={t('أي فلوس بيسجلها موظف ما بتدخلش الحسابات غير لما المدير أو المحاسب يأكدها')}
       />
       <Flash sp={sp} />

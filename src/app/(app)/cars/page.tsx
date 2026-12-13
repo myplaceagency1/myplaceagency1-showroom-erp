@@ -31,7 +31,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <PageHeader
-        title={t('العربيات')}
+        title={t('مخزون السيارات')}
         subtitle={tf(t, '{0} عربية', cars?.length ?? 0)}
         actions={<LinkButton href="/cars/new">{t('عربية جديدة')}</LinkButton>}
       />

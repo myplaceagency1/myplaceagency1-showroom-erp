@@ -174,7 +174,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader
-        title={t('التقويم')}
+        title={t('التقويم والمواعيد')}
         subtitle={t('المعاينات وتجارب القيادة والتسليمات ومتابعات العملاء في مكان واحد')}
         actions={canCreate && <LinkButton href={`/calendar/new?date=${anchor < today ? today : anchor}`}>{t('+ ميعاد جديد')}</LinkButton>}
       />

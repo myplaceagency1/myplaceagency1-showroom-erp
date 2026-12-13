@@ -172,8 +172,8 @@ export default async function Dashboard() {
                 ['/cars/new', 'عربية جديدة', 'car', allow('cars', 'create')],
                 ['/crm/new', 'عميل محتمل جديد', 'lead', allow('crm', 'create')],
                 ['/calendar/new', 'حجز ميعاد', 'calendar', allow('calendar', 'create')],
-                ['/payments/new?direction=in', 'قبض فلوس', 'in', allow('payments', 'create')],
-                ['/payments/new?direction=out&kind=expense', 'صرف مصروف', 'out', allow('payments', 'create')],
+                ['/payments/new?direction=in', 'سند قبض', 'in', allow('payments', 'create')],
+                ['/payments/new?direction=out&kind=expense', 'سند صرف مصروف', 'out', allow('payments', 'create')],
                 ['/calculator', 'حاسبة التقسيط', 'calc', true],
               ] as [string, string, string, boolean][]
             )

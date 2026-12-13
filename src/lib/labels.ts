@@ -158,3 +158,25 @@ export const apptStatusLabel: Record<string, string> = {
   no_show: 'ما جاش',
 }
 export const apptStatusTone: Record<string, Tone> = { scheduled: 'blue', done: 'green', cancelled: 'gray', no_show: 'red' }
+
+export const accountTypeLabel: Record<string, string> = {
+  asset: 'أصول',
+  liability: 'خصوم',
+  equity: 'حقوق ملكية',
+  revenue: 'إيرادات',
+  expense: 'مصروفات',
+}
+/** الحسابات اللي طبيعتها مدينة (رصيدها = مدين - دائن) */
+export const debitNature = (type: string) => type === 'asset' || type === 'expense'
+
+export const sourceTypeLabel: Record<string, string> = {
+  purchase: 'شراء عربية',
+  car_expense: 'مصروف على عربية',
+  sale: 'فاتورة بيع',
+  payment: 'سند قبض / صرف',
+  settlement: 'مقاصة',
+  opening: 'رصيد افتتاحي',
+  manual: 'قيد يدوي',
+  reversal: 'قيد عكسي',
+  payroll: 'رواتب',
+}

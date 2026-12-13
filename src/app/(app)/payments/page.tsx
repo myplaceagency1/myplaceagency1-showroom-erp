@@ -34,7 +34,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader
-        title={t('المقبوضات والمدفوعات')}
+        title={t('سندات القبض والصرف')}
         actions={
           allow('payments', 'create') && (
             <>

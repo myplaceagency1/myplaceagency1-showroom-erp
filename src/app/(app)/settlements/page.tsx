@@ -48,7 +48,7 @@ export default async function SettlementsPage({ searchParams }: { searchParams: 
   return (
     <>
       <PageHeader
-        title={t('المقاصة')}
+        title={t('المقاصات')}
         subtitle={t('لما يكون ليك عند طرف ولطرف عندك في نفس الوقت (زي معرض تاني)، المقاصة بتقفل الجزء المشترك من غير ما فلوس تتحرك')}
       />
       <Flash sp={sp} />
