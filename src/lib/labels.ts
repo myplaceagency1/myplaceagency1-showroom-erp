@@ -1,0 +1,60 @@
+export const carStatusLabel: Record<string, string> = {
+  draft: 'مسودة',
+  available: 'متاحة',
+  reserved: 'محجوزة',
+  sold: 'مباعة',
+  in_maintenance: 'في الصيانة',
+  returned_to_owner: 'رجعت لصاحبها',
+}
+export const carStatusTone: Record<string, Tone> = {
+  draft: 'gray',
+  available: 'green',
+  reserved: 'amber',
+  sold: 'blue',
+  in_maintenance: 'amber',
+  returned_to_owner: 'gray',
+}
+export const ownershipLabel: Record<string, string> = { owned: 'ملك المعرض', consignment: 'أمانة' }
+export const conditionLabel: Record<string, string> = { new: 'جديدة', used: 'مستعملة' }
+export const roleLabel: Record<string, string> = {
+  owner: 'مالك',
+  manager: 'مدير',
+  accountant: 'محاسب',
+  sales: 'بائع',
+  viewer: 'مشاهد',
+}
+export const saleTypeLabel: Record<string, string> = { cash: 'كاش', financed: 'تمويل', deferred: 'آجل' }
+export const docStatusLabel: Record<string, string> = { draft: 'مسودة', posted: 'مرحّل', cancelled: 'ملغي' }
+export const docStatusTone: Record<string, Tone> = { draft: 'gray', posted: 'green', cancelled: 'red' }
+export const methodLabel: Record<string, string> = {
+  cash: 'نقدي',
+  bank_transfer: 'تحويل بنكي',
+  instapay: 'إنستاباي',
+  card: 'كارت',
+}
+export const boxKindLabel: Record<string, string> = { cash: 'خزنة نقدية', bank: 'حساب بنكي', wallet: 'محفظة' }
+export const expenseLabel: Record<string, string> = {
+  maintenance: 'صيانة',
+  transport: 'نقل',
+  licensing: 'ترخيص',
+  cleaning: 'تلميع وتنظيف',
+  inspection: 'فحص',
+  other: 'أخرى',
+}
+export const reservationStatusLabel: Record<string, string> = {
+  active: 'نشط',
+  converted: 'تحول لبيع',
+  refunded: 'اترد العربون',
+  forfeited: 'العربون اتصادر',
+  expired: 'انتهى',
+}
+export const partyFlags = [
+  ['is_customer', 'عميل'],
+  ['is_showroom', 'معرض'],
+  ['is_supplier', 'مورد'],
+  ['is_agent', 'وكيل'],
+  ['is_financier', 'جهة تمويل'],
+  ['is_broker', 'سمسار'],
+] as const
+
+export type Tone = 'gray' | 'green' | 'amber' | 'blue' | 'red'

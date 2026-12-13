@@ -1,0 +1,147 @@
+import Link from 'next/link'
+import { can, getContext } from '@/lib/context'
+import { Badge, Card, LinkButton, Money, PageHeader, Stat, Table, Td } from '@/components/ui'
+import { saleTypeLabel } from '@/lib/labels'
+import { fmtDate, fmtMoney } from '@/lib/format'
+
+export default async function Dashboard() {
+  const { supabase, tenantId, role } = await getContext()
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
+
+  const [stock, boxes, balances, monthSales, recent, reservations, drafts] = await Promise.all([
+    supabase
+      .from('car_profitability')
+      .select('car_id, ownership, cost_in_stock, status')
+      .eq('tenant_id', tenantId)
+      .in('status', ['available', 'reserved', 'in_maintenance', 'draft']),
+    supabase.from('cash_box_balances').select('balance').eq('tenant_id', tenantId),
+    supabase.from('party_balances').select('net_balance').eq('tenant_id', tenantId),
+    supabase.from('sales').select('id, car_id').eq('tenant_id', tenantId).eq('status', 'posted').gte('sale_date', monthStart),
+    supabase
+      .from('sales')
+      .select('id, sale_date, sale_type, sale_price, car:cars!sales_tenant_id_car_id_fkey(make, model, model_year), customer:parties!sales_tenant_id_customer_party_id_fkey(name)')
+      .eq('tenant_id', tenantId)
+      .eq('status', 'posted')
+      .order('sale_date', { ascending: false })
+      .limit(6),
+    supabase
+      .from('reservations')
+      .select('id, amount, expires_at, car:cars!reservations_tenant_id_car_id_fkey(id, make, model), party:parties!reservations_tenant_id_party_id_fkey(name)')
+      .eq('tenant_id', tenantId)
+      .eq('status', 'active')
+      .order('expires_at', { ascending: true, nullsFirst: false })
+      .limit(6),
+    Promise.all([
+      supabase.from('sales').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
+      supabase.from('payments').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
+      supabase.from('car_purchases').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
+      supabase.from('car_expenses').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
+    ]),
+  ])
+
+  const stockRows = stock.data ?? []
+  const owned = stockRows.filter((r) => r.ownership === 'owned')
+  const stockValue = owned.reduce((a, r) => a + Number(r.cost_in_stock), 0)
+  const cash = (boxes.data ?? []).reduce((a, r) => a + Number(r.balance), 0)
+  const receivable = (balances.data ?? []).filter((r) => Number(r.net_balance) > 0).reduce((a, r) => a + Number(r.net_balance), 0)
+  const payable = (balances.data ?? []).filter((r) => Number(r.net_balance) < 0).reduce((a, r) => a - Number(r.net_balance), 0)
+
+  const soldIds = (monthSales.data ?? []).map((s) => s.car_id)
+  const { data: soldProfit } = soldIds.length
+    ? await supabase.from('car_profitability').select('profit').in('car_id', soldIds)
+    : { data: [] }
+  const monthProfit = (soldProfit ?? []).reduce((a, r) => a + Number(r.profit), 0)
+  const draftCount = drafts.reduce((a, d) => a + (d.count ?? 0), 0)
+
+  return (
+    <>
+      <PageHeader
+        title="لوحة التحكم"
+        actions={
+          can.operate(role) && (
+            <>
+              <LinkButton href="/cars/new">عربية جديدة</LinkButton>
+              <LinkButton href="/payments/new?direction=in" variant="secondary">
+                قبض
+              </LinkButton>
+            </>
+          )
+        }
+      />
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat
+          label="عربيات في المخزون"
+          value={stockRows.length}
+          hint={`${owned.length} ملك المعرض بتكلفة ${fmtMoney(stockValue)} · ${stockRows.length - owned.length} أمانة`}
+        />
+        <Stat label="النقدية في الخزن والبنوك" value={fmtMoney(cash)} />
+        <Stat label="لينا عند الأطراف" value={fmtMoney(receivable)} hint={`وعلينا للأطراف ${fmtMoney(payable)}`} />
+        <Stat label="مبيعات الشهر" value={monthSales.data?.length ?? 0} hint={`ربح العربيات المباعة ${fmtMoney(monthProfit)}`} />
+      </div>
+
+      {can.post(role) && draftCount > 0 && (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+          فيه {draftCount} مستند مسودة مستني ترحيل: {drafts[0].count ?? 0} بيع، {drafts[1].count ?? 0} قبض وصرف،{' '}
+          {drafts[2].count ?? 0} شراء، {drafts[3].count ?? 0} مصروف.{' '}
+          <Link href="/sales?status=draft" className="font-semibold underline">
+            المبيعات
+          </Link>{' '}
+          ·{' '}
+          <Link href="/payments" className="font-semibold underline">
+            الخزنة
+          </Link>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Card title="آخر المبيعات" actions={<Link href="/sales" className="text-xs text-brand-700">الكل</Link>}>
+          <Table head={['التاريخ', 'العربية', 'العميل', 'النوع', 'السعر']} empty={!recent.data?.length}>
+            {(recent.data ?? []).map((s) => {
+              const car = s.car as unknown as { make: string; model: string; model_year: number | null }
+              return (
+                <tr key={s.id}>
+                  <Td>
+                    <Link href={`/sales/${s.id}`} className="text-brand-700">
+                      {fmtDate(s.sale_date)}
+                    </Link>
+                  </Td>
+                  <Td>
+                    {car.make} {car.model} {car.model_year ?? ''}
+                  </Td>
+                  <Td>{(s.customer as unknown as { name: string }).name}</Td>
+                  <Td>{saleTypeLabel[s.sale_type]}</Td>
+                  <Td>
+                    <Money v={s.sale_price} />
+                  </Td>
+                </tr>
+              )
+            })}
+          </Table>
+        </Card>
+        <Card title="الحجوزات النشطة">
+          <Table head={['العربية', 'العميل', 'العربون', 'لحد']} empty={!reservations.data?.length}>
+            {(reservations.data ?? []).map((r) => {
+              const car = r.car as unknown as { id: string; make: string; model: string }
+              const expired = r.expires_at && r.expires_at < new Date().toISOString()
+              return (
+                <tr key={r.id}>
+                  <Td>
+                    <Link href={`/cars/${car.id}`} className="text-brand-700">
+                      {car.make} {car.model}
+                    </Link>
+                  </Td>
+                  <Td>{(r.party as unknown as { name: string }).name}</Td>
+                  <Td>
+                    <Money v={r.amount} />
+                  </Td>
+                  <Td>{expired ? <Badge tone="red">انتهى {fmtDate(r.expires_at)}</Badge> : fmtDate(r.expires_at)}</Td>
+                </tr>
+              )
+            })}
+          </Table>
+        </Card>
+      </div>
+    </>
+  )
+}
