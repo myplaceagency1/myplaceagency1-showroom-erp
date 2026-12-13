@@ -58,3 +58,41 @@ export const partyFlags = [
 ] as const
 
 export type Tone = 'gray' | 'green' | 'amber' | 'blue' | 'red'
+
+export const leadStageLabel: Record<string, string> = {
+  new: 'جديد',
+  contacted: 'اتكلمنا معاه',
+  visit: 'زار المعرض',
+  test_drive: 'جرب العربية',
+  negotiation: 'تفاوض',
+  won: 'اشترى',
+  lost: 'ما اشتراش',
+}
+export const leadStageTone: Record<string, Tone> = {
+  new: 'blue',
+  contacted: 'gray',
+  visit: 'gray',
+  test_drive: 'amber',
+  negotiation: 'amber',
+  won: 'green',
+  lost: 'red',
+}
+export const activeStages = ['new', 'contacted', 'visit', 'test_drive', 'negotiation'] as const
+export const leadSourceLabel: Record<string, string> = {
+  facebook: 'فيسبوك',
+  instagram: 'إنستجرام',
+  whatsapp: 'واتساب',
+  walk_in: 'زيارة للمعرض',
+  phone: 'مكالمة',
+  referral: 'ترشيح',
+  website: 'الموقع',
+  other: 'أخرى',
+}
+export const activityLabel: Record<string, string> = {
+  call: 'مكالمة',
+  whatsapp: 'واتساب',
+  visit: 'زيارة',
+  test_drive: 'تجربة قيادة',
+  offer: 'عرض سعر',
+  note: 'ملاحظة',
+}

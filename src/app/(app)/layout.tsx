@@ -15,6 +15,7 @@ async function switchTenant(fd: FormData) {
 const NAV = [
   ['/dashboard', 'لوحة التحكم'],
   ['/cars', 'العربيات'],
+  ['/crm', 'إدارة العملاء'],
   ['/parties', 'الأطراف'],
   ['/sales', 'المبيعات'],
   ['/payments', 'المقبوضات والمدفوعات'],

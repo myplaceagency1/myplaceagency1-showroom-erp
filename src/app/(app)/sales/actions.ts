@@ -43,6 +43,13 @@ export async function createSale(fd: FormData) {
     const { error: e } = await supabase.rpc('post_sale', { p_id: sale.id })
     if (e) flash(path, 'error', `البيع اتسجل مسودة وما اترحّلش: ${dbError(e)}`)
     messages.push('اترحّل البيع')
+    // العميل المحتمل المرتبط بالعميل ده يتقفل على إنه اشترى
+    await supabase
+      .from('leads')
+      .update({ stage: 'won', next_follow_up: null })
+      .eq('tenant_id', tenantId)
+      .eq('party_id', row.customer_party_id)
+      .not('stage', 'in', '(won,lost)')
   } else {
     messages.push('البيع اتسجل مسودة')
   }

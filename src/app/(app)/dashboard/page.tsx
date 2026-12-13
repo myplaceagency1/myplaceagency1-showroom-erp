@@ -8,7 +8,7 @@ export default async function Dashboard() {
   const { supabase, tenantId, role } = await getContext()
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
 
-  const [stock, boxes, balances, monthSales, recent, reservations, drafts] = await Promise.all([
+  const [stock, boxes, balances, monthSales, recent, reservations, drafts, followUps] = await Promise.all([
     supabase
       .from('car_profitability')
       .select('car_id, ownership, cost_in_stock, status')
@@ -37,6 +37,14 @@ export default async function Dashboard() {
       supabase.from('car_purchases').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
       supabase.from('car_expenses').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'draft'),
     ]),
+    supabase
+      .from('leads')
+      .select('id, name, phone, stage, next_follow_up, interest')
+      .eq('tenant_id', tenantId)
+      .not('stage', 'in', '(won,lost)')
+      .lte('next_follow_up', new Date().toISOString().slice(0, 10))
+      .order('next_follow_up')
+      .limit(8),
   ])
 
   const stockRows = stock.data ?? []
@@ -92,6 +100,31 @@ export default async function Dashboard() {
             الخزنة
           </Link>
         </div>
+      )}
+
+      {!!followUps.data?.length && (
+        <Card title={`متابعات مستحقة (${followUps.data.length})`} className="mb-6" actions={<Link href="/crm" className="text-xs text-brand-700">إدارة العملاء</Link>}>
+          <ul className="divide-y divide-gray-100 text-sm">
+            {followUps.data.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>
+                  <Link href={`/crm/${l.id}`} className="font-semibold text-brand-700">
+                    {l.name}
+                  </Link>
+                  {l.interest && <span className="text-gray-500"> · {l.interest}</span>}
+                </span>
+                <span className="flex items-center gap-3">
+                  {l.phone && (
+                    <a href={`tel:${l.phone}`} dir="ltr" className="text-gray-600">
+                      {l.phone}
+                    </a>
+                  )}
+                  <Badge tone={l.next_follow_up < new Date().toISOString().slice(0, 10) ? 'red' : 'amber'}>{fmtDate(l.next_follow_up)}</Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       <div className="grid gap-6 xl:grid-cols-2">
