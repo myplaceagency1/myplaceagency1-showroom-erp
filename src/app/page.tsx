@@ -3,6 +3,7 @@ import Link from 'next/link'
 import '@fontsource-variable/alexandria'
 import '@/components/landing/landing.css'
 import { getLang, getT } from '@/lib/i18n'
+import { MSA } from '@/components/landing/ar-msa'
 import { getTheme } from '@/lib/theme'
 import { createClient } from '@/lib/supabase/server'
 import { LangSwitch } from '@/components/lang-switch'
@@ -29,8 +30,15 @@ import {
   STEPS,
 } from '@/components/landing/data'
 
+/** العربي في الصفحة دي فصحى، والإنجليزي من القاموس العادي */
+async function landingT(): Promise<T> {
+  const lang = await getLang()
+  const base = await getT()
+  return lang === 'ar' ? (s: string) => MSA[s] ?? s : base
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getT()
+  const t = await landingT()
   const lang = await getLang()
   return {
     title: `${BRAND[lang]} — ${t('سيستم إدارة معارض العربيات')}`,
@@ -46,7 +54,7 @@ const btnPrimary =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-ignite-500 px-6 py-3 font-semibold text-white shadow-lg shadow-ignite-500/25 hover:bg-ignite-600'
 
 export default async function Landing({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const t = await getT()
+  const t = await landingT()
   const lang = await getLang()
   const theme = await getTheme()
   const sp = await searchParams

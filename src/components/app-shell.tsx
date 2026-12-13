@@ -5,6 +5,8 @@ import { NavIcon } from '@/components/nav-icon'
 import { LangSwitch } from '@/components/lang-switch'
 import { ThemeSwitch } from '@/components/theme-switch'
 import type { Theme } from '@/lib/theme'
+import { Assistant } from '@/components/assistant'
+import { aiEnabled } from '@/lib/ai/client'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -153,7 +155,8 @@ export async function AppShell({
             </div>
           </div>
         </header>
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">{children}</main>
+        <Assistant enabled={aiEnabled()} />
       </div>
     </div>
   )

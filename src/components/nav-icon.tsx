@@ -88,6 +88,9 @@ const P: Record<string, React.ReactNode> = {
       <path d="M5 20a7 7 0 0 1 14 0" />
     </>
   ),
+  spark: <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3ZM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" />,
+  upload: <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />,
+  chat: <path d="M4 5h16v11H9l-5 4V5Z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   tree: (
     <>

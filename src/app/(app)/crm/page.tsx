@@ -58,6 +58,12 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
         actions={
           <>
             <LinkButton href="/crm/new">{t('عميل محتمل جديد')}</LinkButton>
+            <LinkButton href="/crm/import" variant="secondary">
+              {t('استيراد ليدز من إكسيل')}
+            </LinkButton>
+            <LinkButton href="/crm/whatsapp" variant="secondary">
+              {t('محادثات واتساب')}
+            </LinkButton>
             <LinkButton href="/crm/requests" variant="secondary">
               {t('طلبات العربيات (')}{openRequests ?? 0})
             </LinkButton>
