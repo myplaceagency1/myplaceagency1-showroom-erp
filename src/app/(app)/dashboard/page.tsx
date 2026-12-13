@@ -7,11 +7,13 @@ import { saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
 import { apptKindColor, apptStatusLabel } from '@/lib/labels'
 import { NavIcon } from '@/components/nav-icon'
+import { Progress } from '@/components/progress'
+import { ago, alertLabel, type Alert, type TargetRow } from '@/lib/crm-alerts'
 import { addDays, localToUtc, todayLocal, utcToLocal } from '@/lib/tz'
 
 export default async function Dashboard() {
   const t = await getT()
-  const { supabase, tenantId, allow } = await getContext()
+  const { supabase, tenantId, allow, user } = await getContext()
   if (!allow('dashboard')) redirect(allow('crm') ? '/crm' : '/cars')
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
 
@@ -68,6 +70,13 @@ export default async function Dashboard() {
   const monthProfit = (soldProfit ?? []).reduce((a, r) => a + Number(r.profit), 0)
   const draftCount = drafts.reduce((a, d) => a + (d.count ?? 0), 0)
   const day = todayLocal()
+  const salesManager = allow('reports') || allow('users')
+  const [{ data: tp }, { data: al }] = allow('crm')
+    ? await Promise.all([supabase.rpc('sales_targets_progress', { p_tenant: tenantId }), supabase.rpc('crm_alerts', { p_tenant: tenantId })])
+    : [{ data: [] }, { data: [] }]
+  const targets = (tp ?? []) as TargetRow[]
+  const mine = targets.find((r) => r.user_id === user.id)
+  const crmAlerts = (al ?? []) as Alert[]
   const { data: todayAppts } = allow('calendar')
     ? await supabase
         .from('appointments')
@@ -123,6 +132,65 @@ export default async function Dashboard() {
           </span>
           <span className="font-semibold">{t('افتح الموافقات')}</span>
         </Link>
+      )}
+
+      {(mine || (salesManager && targets.length > 0) || crmAlerts.length > 0) && (
+        <div className="mb-6 grid gap-6 xl:grid-cols-3">
+          {mine && (
+            <Card title={t('هدفي النهارده')} actions={<Link href="/crm/targets" className="text-xs text-brand-700">{t('التفاصيل')}</Link>}>
+              <div className="space-y-4">
+                <Progress label={t('مكالمات')} done={mine.calls_done} target={mine.calls_target} />
+                <Progress label={t('زيارات وتجارب')} done={mine.visits_done} target={mine.visits_target} />
+                <Progress label={t('مبيعات الشهر')} done={mine.won_done} target={mine.won_target} />
+              </div>
+            </Card>
+          )}
+          {salesManager && targets.length > 0 && (
+            <Card title={t('ترتيب الفريق النهارده')} actions={<Link href="/crm/activity" className="text-xs text-brand-700">{t('نشاط الفريق')}</Link>}>
+              <ol className="space-y-3">
+                {targets.slice(0, 5).map((r, i) => (
+                  <li key={r.user_id} className="flex items-center gap-3 text-sm">
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${i === 0 ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600'}`}>{i + 1}</span>
+                    <span className="w-28 truncate font-medium">{r.full_name}</span>
+                    <span className="flex-1">
+                      <Progress done={r.calls_done} target={r.calls_target} />
+                    </span>
+                    <span className="w-14 text-end text-xs tabular-nums text-gray-600">
+                      {r.calls_done}/{r.calls_target}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+          {crmAlerts.length > 0 && (
+            <Card title={tf(t, 'تنبيهات العملاء ({0})', crmAlerts.length)} actions={<Link href="/crm/targets#alerts" className="text-xs text-brand-700">{t('الكل')}</Link>}>
+              <ul className="space-y-2 text-sm">
+                {crmAlerts.slice(0, 5).map((a, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.kind === 'new_uncontacted' ? 'bg-red-500' : a.kind === 'stale_interested' ? 'bg-amber-500' : 'bg-gray-400'}`} />
+                    <span>
+                      {a.kind === 'many_overdue' ? (
+                        <>
+                          {a.user_name}: {tf(t, '{0} متابعة متأخرة', a.n ?? 0)}
+                        </>
+                      ) : (
+                        <>
+                          <Link href={`/crm/${a.lead_id}`} className="font-medium text-brand-700 hover:underline">
+                            {a.lead_name}
+                          </Link>{' '}
+                          <span className="text-gray-500">
+                            · {t(alertLabel[a.kind])} · {t('من')} {ago(a.since, t)}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
       )}
 
       <div className="mb-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">

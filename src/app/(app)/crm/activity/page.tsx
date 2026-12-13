@@ -133,6 +133,7 @@ export default async function SalesActivity({ searchParams }: { searchParams: SP
       <PageHeader
         title={t('نشاط فريق المبيعات')}
         subtitle={from === to ? tf(t, 'يوم {0}', fmtDate(from)) : tf(t, 'من {0} لحد {1}', fmtDate(from), fmtDate(to))}
+        actions={<Link href="/crm/targets" className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50">{t('الأهداف والتنبيهات')}</Link>}
       />
 
       <form className="mb-6 flex flex-wrap items-end gap-2 rounded-xl border border-gray-200 bg-white p-3">
