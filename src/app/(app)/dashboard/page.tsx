@@ -1,11 +1,12 @@
-import { getT, tf } from '@/lib/i18n'
+import { getT, tf, tm } from '@/lib/i18n'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Card, LinkButton, Money, PageHeader, Stat, Table, Td } from '@/components/ui'
 import { saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
-import { apptKindColor } from '@/lib/labels'
+import { apptKindColor, apptStatusLabel } from '@/lib/labels'
+import { NavIcon } from '@/components/nav-icon'
 import { addDays, localToUtc, todayLocal, utcToLocal } from '@/lib/tz'
 
 export default async function Dashboard() {
@@ -80,63 +81,116 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title={t('لوحة التحكم')}
-        actions={
-          allow('cars', 'create') && (
-            <>
-              <LinkButton href="/cars/new">{t('عربية جديدة')}</LinkButton>
-              <LinkButton href="/payments/new?direction=in" variant="secondary">
-                {t('قبض')}
-              </LinkButton>
-            </>
-          )
-        }
-      />
+      <PageHeader title={t('لوحة التحكم')} subtitle={tf(t, 'النهارده {0}', fmtDate(day))} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
+          icon="car"
+          tone="blue"
+          href={allow('cars') ? '/cars' : undefined}
           label={t('عربيات في المخزون')}
           value={stockRows.length}
           hint={tf(t, '{0} ملك المعرض بتكلفة {1} · {2} أمانة', owned.length, fmtMoney(stockValue), stockRows.length - owned.length)}
         />
-        <Stat label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
-        <Stat label={t('لينا عند الأطراف')} value={fmtMoney(receivable)} hint={tf(t, 'وعلينا للأطراف {0}', fmtMoney(payable))} />
-        <Stat label={t('مبيعات الشهر')} value={monthSales.data?.length ?? 0} hint={tf(t, 'ربح العربيات المباعة {0}', fmtMoney(monthProfit))} />
+        <Stat icon="bank" tone="green" href={allow('cash_boxes') ? '/cash-boxes' : undefined} label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
+        <Stat
+          icon="contacts"
+          tone="amber"
+          href={allow('parties') ? '/parties' : undefined}
+          label={t('لينا عند الأطراف')}
+          value={fmtMoney(receivable)}
+          hint={tf(t, 'وعلينا للأطراف {0}', fmtMoney(payable))}
+        />
+        <Stat
+          icon="tag"
+          tone="red"
+          href={allow('sales') ? '/sales' : undefined}
+          label={t('مبيعات الشهر')}
+          value={monthSales.data?.length ?? 0}
+          hint={tf(t, 'ربح العربيات المباعة {0}', fmtMoney(monthProfit))}
+        />
       </div>
 
       {allow('payments', 'post') && draftCount > 0 && (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-          {t('فيه')} {draftCount} {t('مستند مسودة مستني ترحيل:')} {drafts[0].count ?? 0} {t('بيع،')} {drafts[1].count ?? 0} {t('قبض وصرف،')}{' '}
-          {drafts[2].count ?? 0} {t('شراء،')} {drafts[3].count ?? 0} {t('مصروف.')}{' '}
-          <Link href="/approvals" className="font-semibold underline">
-            {t('افتح الموافقات')}
-          </Link>
-        </div>
+        <Link
+          href="/approvals"
+          className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 transition hover:shadow-sm"
+        >
+          <NavIcon name="approve" className="h-6 w-6 shrink-0" />
+          <span className="flex-1">
+            {t('فيه')} {draftCount} {t('مستند مسودة مستني ترحيل:')} {drafts[0].count ?? 0} {t('بيع،')} {drafts[1].count ?? 0} {t('قبض وصرف،')}{' '}
+            {drafts[2].count ?? 0} {t('شراء،')} {drafts[3].count ?? 0} {t('مصروف.')}
+          </span>
+          <span className="font-semibold">{t('افتح الموافقات')}</span>
+        </Link>
       )}
 
-      {!!todayAppts?.length && (
-        <Card
-          title={tf(t, 'مواعيد النهارده ({0})', todayAppts.length)}
-          className="mb-6"
-          actions={<Link href="/calendar" className="text-xs text-brand-700">{t('التقويم')}</Link>}
-        >
-          <div className="flex flex-wrap gap-2">
-            {todayAppts.map((a) => (
-              <Link
-                key={a.id}
-                href={`/calendar/${a.id}`}
-                className={`rounded-lg border px-3 py-2 text-sm ${apptKindColor[a.kind] ?? apptKindColor.other} ${a.status !== 'scheduled' ? 'opacity-60' : ''}`}
-              >
-                <span dir="ltr" className="me-2 font-semibold tabular-nums">
-                  {utcToLocal(a.starts_at).time}
+      <div className="mb-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+        {allow('calendar') ? (
+          <Card title={t('جدول النهارده')} actions={<Link href="/calendar" className="text-xs text-brand-700">{t('عرض التقويم')}</Link>}>
+            {todayAppts?.length ? (
+              <ol className="space-y-2">
+                {todayAppts.map((a) => (
+                  <li key={a.id}>
+                    <Link
+                      href={`/calendar/${a.id}`}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition hover:shadow-sm ${apptKindColor[a.kind] ?? apptKindColor.other} ${
+                        a.status !== 'scheduled' ? 'opacity-60' : ''
+                      }`}
+                    >
+                      <span dir="ltr" className="w-12 shrink-0 font-bold tabular-nums">
+                        {utcToLocal(a.starts_at).time}
+                      </span>
+                      <span className="flex-1 truncate font-medium">{a.title}</span>
+                      <span className="text-xs opacity-80">{tm(t, apptStatusLabel)[a.status]}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="py-8 text-center">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gray-100 text-gray-500">
+                  <NavIcon name="calendar" className="h-6 w-6" />
                 </span>
-                {a.title}
-              </Link>
-            ))}
+                <p className="mt-3 text-sm text-gray-600">{t('مفيش مواعيد النهارده')}</p>
+                {allow('calendar', 'create') && (
+                  <LinkButton href="/calendar/new" className="mt-4">
+                    {t('+ ميعاد جديد')}
+                  </LinkButton>
+                )}
+              </div>
+            )}
+          </Card>
+        ) : (
+          <div />
+        )}
+
+        <Card title={t('إجراءات سريعة')}>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                ['/cars/new', 'عربية جديدة', 'car', allow('cars', 'create')],
+                ['/crm/new', 'عميل محتمل جديد', 'lead', allow('crm', 'create')],
+                ['/calendar/new', 'حجز ميعاد', 'calendar', allow('calendar', 'create')],
+                ['/payments/new?direction=in', 'قبض فلوس', 'in', allow('payments', 'create')],
+                ['/payments/new?direction=out&kind=expense', 'صرف مصروف', 'out', allow('payments', 'create')],
+                ['/calculator', 'حاسبة التقسيط', 'calc', true],
+              ] as [string, string, string, boolean][]
+            )
+              .filter(([, , , ok]) => ok)
+              .map(([href, label, icon]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="group flex flex-col items-center gap-2 rounded-xl border border-gray-200 px-3 py-4 text-center text-sm font-medium transition hover:-translate-y-0.5 hover:border-brand-600 hover:text-brand-700"
+                >
+                  <NavIcon name={icon} className="h-6 w-6 text-gray-500 transition group-hover:text-brand-700" />
+                  {t(label)}
+                </Link>
+              ))}
           </div>
         </Card>
-      )}
+      </div>
 
       {!!followUps.data?.length && (
         <Card title={tf(t, 'متابعات مستحقة ({0})', followUps.data.length)} className="mb-6" actions={<Link href="/crm" className="text-xs text-brand-700">{t('إدارة العملاء')}</Link>}>

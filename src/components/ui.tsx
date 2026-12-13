@@ -1,5 +1,6 @@
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
+import { NavIcon } from './nav-icon'
 import type { Tone } from '@/lib/labels'
 
 export const inputCls =
@@ -70,13 +71,50 @@ export function Badge({ tone = 'gray', children }: { tone?: Tone; children: Reac
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${t}`}>{children}</span>
 }
 
-export function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
-      {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
+const statTone = {
+  blue: 'bg-brand-50 text-brand-700',
+  green: 'bg-green-50 text-green-700',
+  amber: 'bg-amber-50 text-amber-700',
+  red: 'bg-red-50 text-red-700',
+  gray: 'bg-gray-100 text-gray-600',
+}
+
+export function Stat({
+  label,
+  value,
+  hint,
+  icon,
+  tone = 'blue',
+  href,
+}: {
+  label: string
+  value: React.ReactNode
+  hint?: string
+  icon?: string
+  tone?: keyof typeof statTone
+  href?: string
+}) {
+  const body = (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <div className="text-sm text-gray-500">{label}</div>
+        <div className="mt-2 text-2xl font-bold tabular-nums">{value}</div>
+        {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
+      </div>
+      {icon && (
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${statTone[tone]}`}>
+          <NavIcon name={icon} />
+        </span>
+      )}
     </div>
+  )
+  const cls = 'block rounded-2xl border border-gray-200 bg-white p-5 transition'
+  return href ? (
+    <Link href={href} className={`${cls} hover:-translate-y-0.5 hover:shadow-md`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cls}>{body}</div>
   )
 }
 
@@ -109,17 +147,19 @@ export function LinkButton({
   href,
   children,
   variant = 'primary',
+  className = '',
 }: {
   href: string
   children: React.ReactNode
   variant?: 'primary' | 'secondary'
+  className?: string
 }) {
   const s =
     variant === 'primary'
       ? 'bg-brand-600 text-white hover:bg-brand-700'
       : 'bg-white text-gray-800 border border-gray-300 hover:bg-gray-50'
   return (
-    <Link href={href} className={`inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold ${s}`}>
+    <Link href={href} className={`inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold ${s} ${className}`}>
       {children}
     </Link>
   )
