@@ -11,6 +11,7 @@
 2. من **SQL Editor** شغّل ملفات `supabase/migrations` بالترتيب:
    - `20261213000001_phase1_schema.sql`
    - `20261213000002_app_helpers.sql`
+   - `20261213000003_harden_function_grants.sql`
 3. من **Authentication > URL Configuration** حط رابط الموقع في Site URL، وضيف `https://موقعك/auth/confirm` في Redirect URLs (وكمان `http://localhost:3000/auth/confirm` للتجربة).
 4. لو مش عايز تأكيد بالإيميل وأنت بتجرب، اقفل **Confirm email** من Authentication > Providers > Email.
 
