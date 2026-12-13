@@ -70,7 +70,10 @@ language sql stable security definer set search_path = public as $$
   left join sales_targets st on st.tenant_id = p_tenant and st.user_id = m.user_id
   cross join b
   where m.tenant_id = p_tenant and m.status = 'active' and app_can(p_tenant, 'crm', 'view')
-    and r.permissions ? 'crm' and r.key <> 'owner'
+    -- اللي دوره فيه إدارة العملاء، أو أي حد (زي المالك) عنده عملاء أو مكالمات الشهر ده
+    and (r.permissions ? 'crm'
+         or exists (select 1 from leads l where l.tenant_id = p_tenant and l.assigned_to = m.user_id and l.stage not in ('won','lost'))
+         or exists (select 1 from lead_activities a where a.tenant_id = p_tenant and a.created_by = m.user_id and a.at >= b.m0))
     and (app_is_sales_manager(p_tenant) or m.user_id = auth.uid())
   order by 4 desc, 2;
 $$;
