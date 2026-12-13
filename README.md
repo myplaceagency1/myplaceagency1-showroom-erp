@@ -18,6 +18,7 @@
    - `20261213000007_approvals_payroll.sql`
    - `20261213000008_own_payments.sql`
    - `20261213000009_payroll_employees.sql`
+   - `20261213000010_calendar_demo.sql` — التقويم والمواعيد، وطلبات العرض التجريبي من الصفحة التعريفية
 3. من **Authentication > URL Configuration** حط رابط الموقع في Site URL، وضيف `https://موقعك/auth/confirm` في Redirect URLs (وكمان `http://localhost:3000/auth/confirm` للتجربة).
 4. لو مش عايز تأكيد بالإيميل وأنت بتجرب، اقفل **Confirm email** من Authentication > Providers > Email.
 
