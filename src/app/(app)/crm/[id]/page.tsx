@@ -14,7 +14,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const t = await getT()
   const { id } = await params
   const sp = await searchParams
-  const { supabase, tenantId } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const { data: lead } = await supabase
     .from('leads')
     .select('*, car:cars!leads_tenant_id_car_id_fkey(id, make, model, model_year, asking_price, status), party:parties!leads_tenant_id_party_id_fkey(id, name)')
@@ -67,6 +67,11 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         }
         actions={
           <>
+            {allow('calendar', 'create') && (
+              <LinkButton href={`/calendar/new?lead=${lead.id}${lead.car_id ? `&car=${lead.car_id}` : ''}`} variant="secondary">
+                {t('حدد ميعاد')}
+              </LinkButton>
+            )}
             {party ? (
               <LinkButton href={`/parties/${party.id}`} variant="secondary">
                 {t('حساب العميل')}

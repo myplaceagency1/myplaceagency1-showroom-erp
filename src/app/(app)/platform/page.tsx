@@ -31,6 +31,17 @@ async function setStatus(fd: FormData) {
 
 type TenantRow = { id: string; name: string; subscription_status: string; trial_ends_at: string | null; created_at: string; members: number; cars: number; sales_30d: number; owner_email: string | null }
 
+async function setDemoStatus(fd: FormData) {
+  'use server'
+  const { supabase } = await getContext()
+  const { error } = await supabase.from('demo_requests').update({ status: str(fd, 'status') }).eq('id', str(fd, 'id'))
+  if (error) flash('/platform', 'error', dbError(error))
+  flash('/platform', 'ok', 'اتحدث الطلب')
+}
+
+const demoLabel: Record<string, string> = { new: 'جديد', contacted: 'اتكلمنا معاه', closed: 'اتقفل' }
+const demoTone: Record<string, 'blue' | 'green' | 'gray'> = { new: 'blue', contacted: 'green', closed: 'gray' }
+
 export default async function PlatformPage({ searchParams }: { searchParams: SP }) {
   const t = await getT()
   const sp = await searchParams
@@ -38,6 +49,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: SP 
   const { data: me } = await supabase.from('profiles').select('is_platform_admin').eq('id', user.id).single()
   if (!me?.is_platform_admin) redirect('/dashboard')
   const { data } = await supabase.rpc('platform_tenants')
+  const { data: demos } = await supabase.from('demo_requests').select('*').order('created_at', { ascending: false }).limit(100)
   const tenants = (data ?? []) as TenantRow[]
   const count = (s: string) => tenants.filter((x) => x.subscription_status === s).length
 
@@ -71,6 +83,42 @@ export default async function PlatformPage({ searchParams }: { searchParams: SP 
                   <input type="hidden" name="trial_ends_at" value={tn.trial_ends_at ?? ''} />
                   <select name="status" defaultValue={tn.subscription_status} className={`${inputCls} py-1 text-xs`}>
                     {Object.entries(tm(t, subLabel)).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <SubmitButton variant="secondary" className="px-2 py-1 text-xs">
+                    {t('حفظ')}
+                  </SubmitButton>
+                </form>
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      </Card>
+      <Card title={t('طلبات العرض التجريبي من الموقع')} className="mt-6">
+        <Table head={[t('التاريخ'), t('الاسم'), t('التليفون'), t('المعرض'), t('المدينة'), t('العربيات'), t('الرسالة'), t('الحالة')]} empty={!demos?.length}>
+          {(demos ?? []).map((d) => (
+            <tr key={d.id}>
+              <Td>{fmtDate(d.created_at)}</Td>
+              <Td className="font-medium">{d.name}</Td>
+              <Td>
+                <a dir="ltr" className="text-brand-700" href={`https://wa.me/${String(d.phone).replace(/\D/g, '').replace(/^0/, '20')}`} target="_blank" rel="noreferrer">
+                  {d.phone}
+                </a>
+                {d.email && <div className="text-xs text-gray-500" dir="ltr">{d.email}</div>}
+              </Td>
+              <Td>{d.showroom_name ?? '—'}</Td>
+              <Td>{d.city ?? '—'}</Td>
+              <Td>{d.cars_count ? t(d.cars_count) : '—'}</Td>
+              <Td className="max-w-xs whitespace-normal text-gray-600">{d.message ?? ''}</Td>
+              <Td>
+                <form action={setDemoStatus} className="flex items-center gap-2">
+                  <Badge tone={demoTone[d.status]}>{t(demoLabel[d.status])}</Badge>
+                  <input type="hidden" name="id" value={d.id} />
+                  <select name="status" defaultValue={d.status} className={`${inputCls} w-auto py-1 text-xs`}>
+                    {Object.entries(tm(t, demoLabel)).map(([k, v]) => (
                       <option key={k} value={k}>
                         {v}
                       </option>

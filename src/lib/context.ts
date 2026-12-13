@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export type Module =
   | 'dashboard' | 'cars' | 'purchases' | 'expenses' | 'reservations' | 'sales' | 'crm' | 'parties'
-  | 'payments' | 'settlements' | 'cash_boxes' | 'accounting' | 'reports' | 'settings' | 'users' | 'payroll'
+  | 'payments' | 'settlements' | 'cash_boxes' | 'accounting' | 'reports' | 'settings' | 'users' | 'payroll' | 'calendar'
 export type Action = 'view' | 'create' | 'edit' | 'delete' | 'post'
 export type Perms = Partial<Record<Module, Action[]>>
 export type Role = 'owner' | 'manager' | 'accountant' | 'sales' | 'viewer'

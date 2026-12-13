@@ -2,6 +2,9 @@ import { getLang, getT, tf } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { Card, Field, Flash, PageHeader, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
+import { ThemeSwitch } from '@/components/theme-switch'
+import { LangSwitch } from '@/components/lang-switch'
+import { getTheme } from '@/lib/theme'
 import { dbError, flash, str } from '@/lib/form'
 
 async function saveProfile(fd: FormData) {
@@ -29,6 +32,7 @@ async function changePassword(fd: FormData) {
 export default async function AccountPage({ searchParams }: { searchParams: SP }) {
   const t = await getT()
   const lang = await getLang()
+  const theme = await getTheme()
   const sp = await searchParams
   const { supabase, user, roleName, tenantName } = await getContext()
   const { data: p } = await supabase.from('profiles').select('*').eq('id', user.id).single()
@@ -64,6 +68,21 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
             </Field>
             <SubmitButton>{t('تغيير')}</SubmitButton>
           </form>
+        </Card>
+        <Card title={t('شكل الواجهة واللغة')}>
+          <div className="space-y-4">
+            <div>
+              <span className="mb-1 block text-sm font-medium text-gray-700">{t('الألوان')}</span>
+              <ThemeSwitch initial={theme} />
+              <span className="mt-1 block text-xs text-gray-500">{t('"زي الجهاز" بيمشي على إعداد الموبايل أو الكمبيوتر بتاعك')}</span>
+            </div>
+            <div>
+              <span className="mb-1 block text-sm font-medium text-gray-700">{t('اللغة')}</span>
+              <div className="rounded-lg border border-gray-200">
+                <LangSwitch />
+              </div>
+            </div>
+          </div>
         </Card>
       </div>
     </>

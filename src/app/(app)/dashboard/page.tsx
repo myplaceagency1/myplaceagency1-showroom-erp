@@ -5,6 +5,8 @@ import { getContext } from '@/lib/context'
 import { Badge, Card, LinkButton, Money, PageHeader, Stat, Table, Td } from '@/components/ui'
 import { saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
+import { apptKindColor } from '@/lib/labels'
+import { addDays, localToUtc, todayLocal, utcToLocal } from '@/lib/tz'
 
 export default async function Dashboard() {
   const t = await getT()
@@ -64,6 +66,17 @@ export default async function Dashboard() {
     : { data: [] }
   const monthProfit = (soldProfit ?? []).reduce((a, r) => a + Number(r.profit), 0)
   const draftCount = drafts.reduce((a, d) => a + (d.count ?? 0), 0)
+  const day = todayLocal()
+  const { data: todayAppts } = allow('calendar')
+    ? await supabase
+        .from('appointments')
+        .select('id, kind, title, starts_at, status')
+        .eq('tenant_id', tenantId)
+        .neq('status', 'cancelled')
+        .gte('starts_at', localToUtc(day).toISOString())
+        .lt('starts_at', localToUtc(addDays(day, 1)).toISOString())
+        .order('starts_at')
+    : { data: [] }
 
   return (
     <>
@@ -100,6 +113,29 @@ export default async function Dashboard() {
             {t('افتح الموافقات')}
           </Link>
         </div>
+      )}
+
+      {!!todayAppts?.length && (
+        <Card
+          title={tf(t, 'مواعيد النهارده ({0})', todayAppts.length)}
+          className="mb-6"
+          actions={<Link href="/calendar" className="text-xs text-brand-700">{t('التقويم')}</Link>}
+        >
+          <div className="flex flex-wrap gap-2">
+            {todayAppts.map((a) => (
+              <Link
+                key={a.id}
+                href={`/calendar/${a.id}`}
+                className={`rounded-lg border px-3 py-2 text-sm ${apptKindColor[a.kind] ?? apptKindColor.other} ${a.status !== 'scheduled' ? 'opacity-60' : ''}`}
+              >
+                <span dir="ltr" className="me-2 font-semibold tabular-nums">
+                  {utcToLocal(a.starts_at).time}
+                </span>
+                {a.title}
+              </Link>
+            ))}
+          </div>
+        </Card>
       )}
 
       {!!followUps.data?.length && (

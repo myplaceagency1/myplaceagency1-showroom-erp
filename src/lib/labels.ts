@@ -119,6 +119,7 @@ export const moduleLabel: Record<string, string> = {
   accounting: 'الحسابات والقيود',
   reports: 'التقارير',
   payroll: 'المرتبات',
+  calendar: 'التقويم والمواعيد',
   settings: 'الإعدادات',
   users: 'الموظفين والصلاحيات',
 }
@@ -131,3 +132,29 @@ export const actionLabel: Record<string, string> = {
 }
 export const memberStatusLabel: Record<string, string> = { active: 'نشط', suspended: 'موقوف', disabled: 'معطل' }
 export const memberStatusTone: Record<string, Tone> = { active: 'green', suspended: 'amber', disabled: 'red' }
+
+export const apptKindLabel: Record<string, string> = {
+  viewing: 'معاينة',
+  test_drive: 'تجربة قيادة',
+  delivery: 'تسليم عربية',
+  follow_up: 'متابعة عميل',
+  meeting: 'اجتماع',
+  inspection: 'فحص',
+  other: 'أخرى',
+}
+export const apptKindColor: Record<string, string> = {
+  viewing: 'bg-sky-100 text-sky-800 border-sky-300',
+  test_drive: 'bg-violet-100 text-violet-800 border-violet-300',
+  delivery: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  follow_up: 'bg-amber-100 text-amber-900 border-amber-300',
+  meeting: 'bg-gray-100 text-gray-800 border-gray-300',
+  inspection: 'bg-orange-100 text-orange-800 border-orange-300',
+  other: 'bg-gray-100 text-gray-700 border-gray-300',
+}
+export const apptStatusLabel: Record<string, string> = {
+  scheduled: 'محدد',
+  done: 'تم',
+  cancelled: 'اتلغى',
+  no_show: 'ما جاش',
+}
+export const apptStatusTone: Record<string, Tone> = { scheduled: 'blue', done: 'green', cancelled: 'gray', no_show: 'red' }

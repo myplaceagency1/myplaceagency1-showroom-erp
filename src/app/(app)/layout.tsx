@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { NavLink } from '@/components/nav-link'
 import { LangSwitch } from '@/components/lang-switch'
+import { ThemeSwitch } from '@/components/theme-switch'
+import { getTheme } from '@/lib/theme'
 import { logout } from '../(auth)/actions'
 
 async function switchTenant(fd: FormData) {
@@ -18,6 +20,7 @@ const NAV: [string, string, ((c: Awaited<ReturnType<typeof getContext>>) => bool
   ['/approvals', 'الموافقات', (c) => c.allow('payments', 'post') || c.allow('sales', 'post')],
   ['/cars', 'العربيات', (c) => c.allow('cars')],
   ['/crm', 'إدارة العملاء', (c) => c.allow('crm')],
+  ['/calendar', 'التقويم', (c) => c.allow('calendar')],
   ['/parties', 'الأطراف', (c) => c.allow('parties')],
   ['/sales', 'المبيعات', (c) => c.allow('sales')],
   ['/payments', 'المقبوضات والمدفوعات', (c) => c.allow('payments') || c.allow('payments', 'create')],
@@ -34,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const t = await getT()
   const ctx = await getContext()
   const lang = await getLang()
+  const theme = await getTheme()
   const [{ count: pending }, { data: me }] = await Promise.all([
     ctx.allow('payments', 'post')
       ? ctx.supabase.from('payments').select('id', { count: 'exact', head: true }).eq('tenant_id', ctx.tenantId).eq('status', 'draft')
@@ -78,6 +82,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="mt-4 space-y-1 border-t border-gray-100 pt-3 lg:mt-auto">
             <NavLink href="/account">{t('حسابي')}</NavLink>
             <LangSwitch />
+            <div className="px-1 py-1">
+              <ThemeSwitch initial={theme} />
+            </div>
             <form action={logout}>
               <button className="w-full rounded-lg px-3 py-2 text-start text-sm text-gray-600 hover:bg-gray-100">{t('تسجيل الخروج')}</button>
             </form>

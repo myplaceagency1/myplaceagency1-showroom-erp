@@ -101,8 +101,13 @@ export default async function CarPage({ params, searchParams }: { params: Promis
           </>
         }
         actions={
-          (canSell || canEditCar) && (
+          (canSell || canEditCar || allow('calendar', 'create')) && (
             <>
+              {inStock && allow('calendar', 'create') && (
+                <LinkButton href={`/calendar/new?car=${id}`} variant="secondary">
+                  {t('حدد ميعاد معاينة')}
+                </LinkButton>
+              )}
               {inStock && canSell && <LinkButton href={`/sales/new?car=${id}`}>{t('بيع العربية')}</LinkButton>}
               {inStock && car.asking_price && (
                 <LinkButton href={`/calculator?price=${car.asking_price}`} variant="secondary">
