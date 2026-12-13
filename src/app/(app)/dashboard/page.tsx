@@ -1,11 +1,15 @@
+import { getT, tf } from '@/lib/i18n'
+import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { Badge, Card, LinkButton, Money, PageHeader, Stat, Table, Td } from '@/components/ui'
 import { saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
 
 export default async function Dashboard() {
-  const { supabase, tenantId, role } = await getContext()
+  const t = await getT()
+  const { supabase, tenantId, allow } = await getContext()
+  if (!allow('dashboard')) redirect(allow('crm') ? '/crm' : '/cars')
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
 
   const [stock, boxes, balances, monthSales, recent, reservations, drafts, followUps] = await Promise.all([
@@ -64,13 +68,13 @@ export default async function Dashboard() {
   return (
     <>
       <PageHeader
-        title="لوحة التحكم"
+        title={t('لوحة التحكم')}
         actions={
-          can.operate(role) && (
+          allow('cars', 'create') && (
             <>
-              <LinkButton href="/cars/new">عربية جديدة</LinkButton>
+              <LinkButton href="/cars/new">{t('عربية جديدة')}</LinkButton>
               <LinkButton href="/payments/new?direction=in" variant="secondary">
-                قبض
+                {t('قبض')}
               </LinkButton>
             </>
           )
@@ -79,31 +83,27 @@ export default async function Dashboard() {
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
-          label="عربيات في المخزون"
+          label={t('عربيات في المخزون')}
           value={stockRows.length}
-          hint={`${owned.length} ملك المعرض بتكلفة ${fmtMoney(stockValue)} · ${stockRows.length - owned.length} أمانة`}
+          hint={tf(t, '{0} ملك المعرض بتكلفة {1} · {2} أمانة', owned.length, fmtMoney(stockValue), stockRows.length - owned.length)}
         />
-        <Stat label="النقدية في الخزن والبنوك" value={fmtMoney(cash)} />
-        <Stat label="لينا عند الأطراف" value={fmtMoney(receivable)} hint={`وعلينا للأطراف ${fmtMoney(payable)}`} />
-        <Stat label="مبيعات الشهر" value={monthSales.data?.length ?? 0} hint={`ربح العربيات المباعة ${fmtMoney(monthProfit)}`} />
+        <Stat label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
+        <Stat label={t('لينا عند الأطراف')} value={fmtMoney(receivable)} hint={tf(t, 'وعلينا للأطراف {0}', fmtMoney(payable))} />
+        <Stat label={t('مبيعات الشهر')} value={monthSales.data?.length ?? 0} hint={tf(t, 'ربح العربيات المباعة {0}', fmtMoney(monthProfit))} />
       </div>
 
-      {can.post(role) && draftCount > 0 && (
+      {allow('payments', 'post') && draftCount > 0 && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-          فيه {draftCount} مستند مسودة مستني ترحيل: {drafts[0].count ?? 0} بيع، {drafts[1].count ?? 0} قبض وصرف،{' '}
-          {drafts[2].count ?? 0} شراء، {drafts[3].count ?? 0} مصروف.{' '}
-          <Link href="/sales?status=draft" className="font-semibold underline">
-            المبيعات
-          </Link>{' '}
-          ·{' '}
-          <Link href="/payments" className="font-semibold underline">
-            الخزنة
+          {t('فيه')} {draftCount} {t('مستند مسودة مستني ترحيل:')} {drafts[0].count ?? 0} {t('بيع،')} {drafts[1].count ?? 0} {t('قبض وصرف،')}{' '}
+          {drafts[2].count ?? 0} {t('شراء،')} {drafts[3].count ?? 0} {t('مصروف.')}{' '}
+          <Link href="/approvals" className="font-semibold underline">
+            {t('افتح الموافقات')}
           </Link>
         </div>
       )}
 
       {!!followUps.data?.length && (
-        <Card title={`متابعات مستحقة (${followUps.data.length})`} className="mb-6" actions={<Link href="/crm" className="text-xs text-brand-700">إدارة العملاء</Link>}>
+        <Card title={tf(t, 'متابعات مستحقة ({0})', followUps.data.length)} className="mb-6" actions={<Link href="/crm" className="text-xs text-brand-700">{t('إدارة العملاء')}</Link>}>
           <ul className="divide-y divide-gray-100 text-sm">
             {followUps.data.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -128,8 +128,8 @@ export default async function Dashboard() {
       )}
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="آخر المبيعات" actions={<Link href="/sales" className="text-xs text-brand-700">الكل</Link>}>
-          <Table head={['التاريخ', 'العربية', 'العميل', 'النوع', 'السعر']} empty={!recent.data?.length}>
+        <Card title={t('آخر المبيعات')} actions={<Link href="/sales" className="text-xs text-brand-700">{t('الكل')}</Link>}>
+          <Table head={[t('التاريخ'), t('العربية'), t('العميل'), t('النوع'), t('السعر')]} empty={!recent.data?.length}>
             {(recent.data ?? []).map((s) => {
               const car = s.car as unknown as { make: string; model: string; model_year: number | null }
               return (
@@ -143,7 +143,7 @@ export default async function Dashboard() {
                     {car.make} {car.model} {car.model_year ?? ''}
                   </Td>
                   <Td>{(s.customer as unknown as { name: string }).name}</Td>
-                  <Td>{saleTypeLabel[s.sale_type]}</Td>
+                  <Td>{t(saleTypeLabel[s.sale_type])}</Td>
                   <Td>
                     <Money v={s.sale_price} />
                   </Td>
@@ -152,8 +152,8 @@ export default async function Dashboard() {
             })}
           </Table>
         </Card>
-        <Card title="الحجوزات النشطة">
-          <Table head={['العربية', 'العميل', 'العربون', 'لحد']} empty={!reservations.data?.length}>
+        <Card title={t('الحجوزات النشطة')}>
+          <Table head={[t('العربية'), t('العميل'), t('العربون'), t('لحد')]} empty={!reservations.data?.length}>
             {(reservations.data ?? []).map((r) => {
               const car = r.car as unknown as { id: string; make: string; model: string }
               const expired = r.expires_at && r.expires_at < new Date().toISOString()
@@ -168,7 +168,7 @@ export default async function Dashboard() {
                   <Td>
                     <Money v={r.amount} />
                   </Td>
-                  <Td>{expired ? <Badge tone="red">انتهى {fmtDate(r.expires_at)}</Badge> : fmtDate(r.expires_at)}</Td>
+                  <Td>{expired ? <Badge tone="red">{t('انتهى')} {fmtDate(r.expires_at)}</Badge> : fmtDate(r.expires_at)}</Td>
                 </tr>
               )
             })}

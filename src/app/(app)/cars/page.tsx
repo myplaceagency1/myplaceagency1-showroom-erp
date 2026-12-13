@@ -1,9 +1,11 @@
+import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { carStatusLabel, carStatusTone, conditionLabel, ownershipLabel } from '@/lib/labels'
 
 export default async function CarsPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   let q = supabase
@@ -29,31 +31,31 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <PageHeader
-        title="العربيات"
-        subtitle={`${cars?.length ?? 0} عربية`}
-        actions={<LinkButton href="/cars/new">عربية جديدة</LinkButton>}
+        title={t('العربيات')}
+        subtitle={tf(t, '{0} عربية', cars?.length ?? 0)}
+        actions={<LinkButton href="/cars/new">{t('عربية جديدة')}</LinkButton>}
       />
       <Flash sp={sp} />
       <Card>
         <form className="mb-4 flex flex-wrap gap-2">
-          <input name="q" defaultValue={sp.q} placeholder="ماركة، موديل، شاسيه، لوحة" className={`${inputCls} max-w-xs`} />
+          <input name="q" defaultValue={sp.q} placeholder={t('ماركة، موديل، شاسيه، لوحة')} className={`${inputCls} max-w-xs`} />
           <select name="status" defaultValue={status} className={`${inputCls} max-w-[11rem]`}>
-            <option value="stock">في المخزون</option>
-            <option value="all">الكل</option>
-            {Object.entries(carStatusLabel).map(([k, l]) => (
+            <option value="stock">{t('في المخزون')}</option>
+            <option value="all">{t('الكل')}</option>
+            {Object.entries(tm(t, carStatusLabel)).map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
               </option>
             ))}
           </select>
           <select name="ownership" defaultValue={sp.ownership ?? ''} className={`${inputCls} max-w-[10rem]`}>
-            <option value="">كل الملكيات</option>
-            <option value="owned">ملك المعرض</option>
-            <option value="consignment">أمانة</option>
+            <option value="">{t('كل الملكيات')}</option>
+            <option value="owned">{t('ملك المعرض')}</option>
+            <option value="consignment">{t('أمانة')}</option>
           </select>
-          <button className="rounded-lg border border-gray-300 px-4 text-sm">عرض</button>
+          <button className="rounded-lg border border-gray-300 px-4 text-sm">{t('عرض')}</button>
         </form>
-        <Table head={['العربية', 'الشاسيه', 'الحالة', 'الملكية', 'الكيلومترات', 'التكلفة', 'السعر المطلوب']} empty={!cars?.length}>
+        <Table head={[t('العربية'), t('الشاسيه'), t('الحالة'), t('الملكية'), t('الكيلومترات'), t('التكلفة'), t('السعر المطلوب')]} empty={!cars?.length}>
           {(cars ?? []).map((c) => {
             const owner = c.parties as unknown as { name: string } | null
             return (
@@ -63,16 +65,16 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
                     {c.make} {c.model} {c.trim ?? ''} {c.model_year ?? ''}
                   </Link>
                   <div className="text-xs text-gray-500">
-                    {conditionLabel[c.condition]}
+                    {t(conditionLabel[c.condition])}
                     {c.color ? ` · ${c.color}` : ''}
                   </div>
                 </Td>
                 <Td className="font-mono text-xs">{c.vin}</Td>
                 <Td>
-                  <Badge tone={carStatusTone[c.status]}>{carStatusLabel[c.status]}</Badge>
+                  <Badge tone={carStatusTone[c.status]}>{t(carStatusLabel[c.status])}</Badge>
                 </Td>
                 <Td>
-                  {ownershipLabel[c.ownership]}
+                  {t(ownershipLabel[c.ownership])}
                   {owner && <div className="text-xs text-gray-500">{owner.name}</div>}
                 </Td>
                 <Td>{c.mileage_km != null ? <Money v={c.mileage_km} /> : '—'}</Td>

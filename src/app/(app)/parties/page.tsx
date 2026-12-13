@@ -1,9 +1,11 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { partyFlags } from '@/lib/labels'
 
 export default async function PartiesPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   let q = supabase.from('party_balances').select('*').eq('tenant_id', tenantId).order('name')
@@ -15,25 +17,25 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
   return (
     <>
       <PageHeader
-        title="الأطراف"
-        subtitle="العملاء والمعارض والموردين وجهات التمويل والسماسرة، بأرصدتهم"
-        actions={<LinkButton href="/parties/new">طرف جديد</LinkButton>}
+        title={t('الأطراف')}
+        subtitle={t('العملاء والمعارض والموردين وجهات التمويل والسماسرة، بأرصدتهم')}
+        actions={<LinkButton href="/parties/new">{t('طرف جديد')}</LinkButton>}
       />
       <Flash sp={sp} />
       <Card>
         <form className="mb-4 flex flex-wrap gap-2">
-          <input name="q" defaultValue={sp.q} placeholder="بحث بالاسم" className={`${inputCls} max-w-xs`} />
+          <input name="q" defaultValue={sp.q} placeholder={t('بحث بالاسم')} className={`${inputCls} max-w-xs`} />
           <select name="type" defaultValue={type ?? ''} className={`${inputCls} max-w-[12rem]`}>
-            <option value="">كل الأطراف</option>
+            <option value="">{t('كل الأطراف')}</option>
             {partyFlags.map(([k, l]) => (
               <option key={k} value={k}>
-                {l}
+                {t(l)}
               </option>
             ))}
           </select>
-          <button className="rounded-lg border border-gray-300 px-4 text-sm">عرض</button>
+          <button className="rounded-lg border border-gray-300 px-4 text-sm">{t('عرض')}</button>
         </form>
-        <Table head={['الاسم', 'التليفون', 'الصفة', 'لينا عنده', 'علينا له', 'الصافي']} empty={!rows?.length}>
+        <Table head={[t('الاسم'), t('التليفون'), t('الصفة'), t('لينا عنده'), t('علينا له'), t('الصافي')]} empty={!rows?.length}>
           {(rows ?? []).map((r) => {
             const x = r
             return (
@@ -51,7 +53,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
                     {partyFlags
                       .filter(([k]) => x?.[k])
                       .map(([k, l]) => (
-                        <Badge key={k}>{l}</Badge>
+                        <Badge key={k}>{t(l)}</Badge>
                       ))}
                   </div>
                 </Td>
@@ -68,7 +70,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
             )
           })}
         </Table>
-        <p className="mt-3 text-xs text-gray-500">الصافي الموجب يعني الطرف مديون للمعرض، والسالب يعني المعرض مديون له.</p>
+        <p className="mt-3 text-xs text-gray-500">{t('الصافي الموجب يعني الطرف مديون للمعرض، والسالب يعني المعرض مديون له.')}</p>
       </Card>
     </>
   )

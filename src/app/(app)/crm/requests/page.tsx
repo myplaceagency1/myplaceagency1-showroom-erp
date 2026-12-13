@@ -1,3 +1,4 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, Money, PageHeader, Table, Td, type SP } from '@/components/ui'
@@ -5,6 +6,7 @@ import { fmtDate } from '@/lib/format'
 import { closeRequest } from '../actions'
 
 export default async function RequestsPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   const [{ data: reqs }, { data: matches }] = await Promise.all([
@@ -20,12 +22,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader
-        title="طلبات العربيات"
-        subtitle="عملاء طلبوا عربية مش موجودة. أول ما تدخل عربية مطابقة للمخزون، بتظهر جنب الطلب."
+        title={t('طلبات العربيات')}
+        subtitle={t('عملاء طلبوا عربية مش موجودة. أول ما تدخل عربية مطابقة للمخزون، بتظهر جنب الطلب.')}
       />
       <Flash sp={sp} />
       <Card>
-        <Table head={['العميل', 'المطلوب', 'الميزانية', 'من', 'عربيات مطابقة', '']} empty={!reqs?.length}>
+        <Table head={[t('العميل'), t('المطلوب'), t('الميزانية'), t('من'), t('عربيات مطابقة'), '']} empty={!reqs?.length}>
           {(reqs ?? []).map((r) => {
             const lead = r.lead as { id: string; name: string; phone: string | null } | null
             const party = r.party as { id: string; name: string } | null
@@ -58,7 +60,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: SP 
                       ({r.year_min ?? '…'} - {r.year_max ?? '…'})
                     </span>
                   )}
-                  {r.condition && <span className="text-gray-500"> · {r.condition === 'new' ? 'جديدة' : 'مستعملة'}</span>}
+                  {r.condition && <span className="text-gray-500"> · {r.condition === 'new' ? t('جديدة') : t('مستعملة')}</span>}
                 </Td>
                 <Td>{r.budget_max ? <Money v={r.budget_max} /> : '—'}</Td>
                 <Td>{fmtDate(r.created_at)}</Td>
@@ -67,7 +69,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: SP 
                     <div className="space-y-1">
                       {m.map((x) => (
                         <div key={x.car_id}>
-                          <Badge tone="green">مطابقة</Badge>{' '}
+                          <Badge tone="green">{t('مطابقة')}</Badge>{' '}
                           <Link href={`/cars/${x.car_id}`} className="text-brand-700">
                             {x.make} {x.model} {x.model_year ?? ''}
                           </Link>
@@ -75,14 +77,14 @@ export default async function RequestsPage({ searchParams }: { searchParams: SP 
                       ))}
                     </div>
                   ) : (
-                    <span className="text-gray-400">لسه</span>
+                    <span className="text-gray-400">{t('لسه')}</span>
                   )}
                 </Td>
                 <Td>
                   <form action={closeRequest}>
                     <input type="hidden" name="request_id" value={r.id} />
                     <input type="hidden" name="status" value="fulfilled" />
-                    <button className="text-xs text-brand-700">اتنفذ</button>
+                    <button className="text-xs text-brand-700">{t('اتنفذ')}</button>
                   </form>
                 </Td>
               </tr>

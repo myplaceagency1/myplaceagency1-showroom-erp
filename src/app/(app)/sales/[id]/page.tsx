@@ -1,6 +1,7 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { Badge, Card, Field, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
 import { docStatusLabel, docStatusTone, methodLabel, saleTypeLabel } from '@/lib/labels'
@@ -8,9 +9,10 @@ import { fmtDate, fmtMoney } from '@/lib/format'
 import { cancelSale, deleteDraftSale, postSale } from '../actions'
 
 export default async function SalePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
+  const t = await getT()
   const { id } = await params
   const sp = await searchParams
-  const { supabase, tenantId, role } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const { data: s } = await supabase
     .from('sales')
     .select(
@@ -42,26 +44,26 @@ export default async function SalePage({ params, searchParams }: { params: Promi
       <PageHeader
         title={
           <span className="flex items-center gap-3">
-            بيع {car.make} {car.model} {car.model_year ?? ''}
-            <Badge tone={docStatusTone[s.status]}>{docStatusLabel[s.status]}</Badge>
+            {t('بيع')} {car.make} {car.model} {car.model_year ?? ''}
+            <Badge tone={docStatusTone[s.status]}>{t(docStatusLabel[s.status])}</Badge>
           </span>
         }
         subtitle={
           <>
-            {fmtDate(s.sale_date)} · {saleTypeLabel[s.sale_type]} ·{' '}
+            {fmtDate(s.sale_date)} · {t(saleTypeLabel[s.sale_type])} ·{' '}
             <Link href={`/cars/${car.id}`} className="text-brand-700">
-              شاسيه {car.vin}
+              {t('شاسيه')} {car.vin}
             </Link>
           </>
         }
         actions={
           <>
             {s.status === 'posted' && Number(custBal?.net_balance) > 0 && (
-              <LinkButton href={`/payments/new?party=${customer.id}&direction=in&sale=${id}`}>تحصيل من العميل</LinkButton>
+              <LinkButton href={`/payments/new?party=${customer.id}&direction=in&sale=${id}`}>{t('تحصيل من العميل')}</LinkButton>
             )}
             {s.status === 'posted' && financier && Number(finBal?.net_balance) > 0 && (
               <LinkButton href={`/payments/new?party=${financier.id}&direction=in&sale=${id}`} variant="secondary">
-                استلام صرف التمويل
+                {t('استلام صرف التمويل')}
               </LinkButton>
             )}
           </>
@@ -70,35 +72,35 @@ export default async function SalePage({ params, searchParams }: { params: Promi
       <Flash sp={sp} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="تفاصيل البيع">
+        <Card title={t('تفاصيل البيع')}>
           <dl className="grid grid-cols-2 gap-y-3 text-sm">
-            <dt className="text-gray-500">العميل</dt>
+            <dt className="text-gray-500">{t('العميل')}</dt>
             <dd>
               <Link href={`/parties/${customer.id}`} className="text-brand-700">
                 {customer.name}
               </Link>
             </dd>
-            <dt className="text-gray-500">سعر البيع</dt>
+            <dt className="text-gray-500">{t('سعر البيع')}</dt>
             <dd className="font-semibold">
               <Money v={s.sale_price} />
             </dd>
             {financier && (
               <>
-                <dt className="text-gray-500">جهة التمويل</dt>
+                <dt className="text-gray-500">{t('جهة التمويل')}</dt>
                 <dd>
                   <Link href={`/parties/${financier.id}`} className="text-brand-700">
                     {financier.name}
                   </Link>
                 </dd>
-                <dt className="text-gray-500">المبلغ الممول</dt>
+                <dt className="text-gray-500">{t('المبلغ الممول')}</dt>
                 <dd>
                   <Money v={s.financed_amount} />
                 </dd>
-                <dt className="text-gray-500">نصيب العميل</dt>
+                <dt className="text-gray-500">{t('نصيب العميل')}</dt>
                 <dd>
                   <Money v={customerShare} />
                 </dd>
-                <dt className="text-gray-500">عمولة التمويل</dt>
+                <dt className="text-gray-500">{t('عمولة التمويل')}</dt>
                 <dd>
                   <Money v={s.financier_commission} />
                 </dd>
@@ -106,7 +108,7 @@ export default async function SalePage({ params, searchParams }: { params: Promi
             )}
             {broker && (
               <>
-                <dt className="text-gray-500">السمسار</dt>
+                <dt className="text-gray-500">{t('السمسار')}</dt>
                 <dd>
                   {broker.name} (<Money v={s.broker_commission} />)
                 </dd>
@@ -114,7 +116,7 @@ export default async function SalePage({ params, searchParams }: { params: Promi
             )}
             {car.ownership === 'consignment' && (
               <>
-                <dt className="text-gray-500">مستحق صاحب الأمانة</dt>
+                <dt className="text-gray-500">{t('مستحق صاحب الأمانة')}</dt>
                 <dd>
                   <Money v={car.consignment_net_price} />
                 </dd>
@@ -122,7 +124,7 @@ export default async function SalePage({ params, searchParams }: { params: Promi
             )}
             {s.status === 'posted' && (
               <>
-                <dt className="text-gray-500">ربح العربية</dt>
+                <dt className="text-gray-500">{t('ربح العربية')}</dt>
                 <dd className="font-semibold">{fmtMoney(prof?.profit)}</dd>
               </>
             )}
@@ -130,53 +132,53 @@ export default async function SalePage({ params, searchParams }: { params: Promi
           {s.notes && <p className="mt-4 text-sm text-gray-600">{s.notes}</p>}
         </Card>
 
-        <Card title="الموقف">
+        <Card title={t('الموقف')}>
           <dl className="grid grid-cols-2 gap-y-3 text-sm">
-            <dt className="text-gray-500">رصيد العميل</dt>
+            <dt className="text-gray-500">{t('رصيد العميل')}</dt>
             <dd className="font-semibold">
               <Money v={custBal?.net_balance} />
             </dd>
             {financier && (
               <>
-                <dt className="text-gray-500">رصيد جهة التمويل</dt>
+                <dt className="text-gray-500">{t('رصيد جهة التمويل')}</dt>
                 <dd className="font-semibold">
                   <Money v={finBal?.net_balance} />
                 </dd>
               </>
             )}
           </dl>
-          <p className="mt-3 text-xs text-gray-500">الرصيد الموجب يعني فيه مبلغ لسه ما اتحصلش.</p>
+          <p className="mt-3 text-xs text-gray-500">{t('الرصيد الموجب يعني فيه مبلغ لسه ما اتحصلش.')}</p>
 
-          {s.status === 'draft' && can.post(role) && (
+          {s.status === 'draft' && allow('sales', 'post') && (
             <div className="mt-5 flex flex-wrap gap-2 border-t border-gray-100 pt-5">
               <form action={postSale}>
                 {hid}
-                <SubmitButton>ترحيل البيع</SubmitButton>
+                <SubmitButton>{t('ترحيل البيع')}</SubmitButton>
               </form>
               <form action={deleteDraftSale}>
                 {hid}
-                <SubmitButton variant="danger" confirm="تمسح المسودة؟">
-                  مسح المسودة
+                <SubmitButton variant="danger" confirm={t('تمسح المسودة؟')}>
+                  {t('مسح المسودة')}
                 </SubmitButton>
               </form>
             </div>
           )}
-          {s.status === 'posted' && can.post(role) && (
+          {s.status === 'posted' && allow('sales', 'post') && (
             <form action={cancelSale} className="mt-5 space-y-3 border-t border-gray-100 pt-5">
               {hid}
-              <Field label="إلغاء البيع" hint="بيتعمل قيد عكسي، والعربية بترجع متاحة. المبالغ المحصلة بتفضل رصيد للعميل.">
-                <input name="reason" placeholder="سبب الإلغاء" required className={inputCls} />
+              <Field label={t('إلغاء البيع')} hint={t('بيتعمل قيد عكسي، والعربية بترجع متاحة. المبالغ المحصلة بتفضل رصيد للعميل.')}>
+                <input name="reason" placeholder={t('سبب الإلغاء')} required className={inputCls} />
               </Field>
-              <SubmitButton variant="danger" confirm="متأكد إنك عايز تلغي البيع؟">
-                إلغاء البيع
+              <SubmitButton variant="danger" confirm={t('متأكد إنك عايز تلغي البيع؟')}>
+                {t('إلغاء البيع')}
               </SubmitButton>
             </form>
           )}
         </Card>
       </div>
 
-      <Card title="المبالغ المحصلة على البيع ده" className="mt-6">
-        <Table head={['التاريخ', 'من', 'المبلغ', 'الطريقة', 'الخزنة', 'الحالة']} empty={!pays?.length}>
+      <Card title={t('المبالغ المحصلة على البيع ده')} className="mt-6">
+        <Table head={[t('التاريخ'), t('من'), t('المبلغ'), t('الطريقة'), t('الخزنة'), t('الحالة')]} empty={!pays?.length}>
           {(pays ?? []).map((p) => (
             <tr key={p.id}>
               <Td>{fmtDate(p.payment_date)}</Td>
@@ -184,10 +186,10 @@ export default async function SalePage({ params, searchParams }: { params: Promi
               <Td>
                 <Money v={p.amount} />
               </Td>
-              <Td>{methodLabel[p.method]}</Td>
+              <Td>{t(methodLabel[p.method])}</Td>
               <Td>{(p.box as { name: string }).name}</Td>
               <Td>
-                <Badge tone={docStatusTone[p.status]}>{docStatusLabel[p.status]}</Badge>
+                <Badge tone={docStatusTone[p.status]}>{t(docStatusLabel[p.status])}</Badge>
               </Td>
             </tr>
           ))}

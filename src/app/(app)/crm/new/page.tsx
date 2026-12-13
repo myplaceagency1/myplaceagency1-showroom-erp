@@ -1,3 +1,4 @@
+import { getT, tm } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { Card, Field, Flash, PageHeader, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
@@ -5,6 +6,7 @@ import { leadSourceLabel } from '@/lib/labels'
 import { createLead } from '../actions'
 
 export default async function NewLead({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   const { data: cars } = await supabase
@@ -17,29 +19,29 @@ export default async function NewLead({ searchParams }: { searchParams: SP }) {
 
   return (
     <>
-      <PageHeader title="عميل محتمل جديد" />
+      <PageHeader title={t('عميل محتمل جديد')} />
       <Flash sp={sp} />
       <Card className="max-w-3xl">
         <form action={createLead} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="الاسم">
+            <Field label={t('الاسم')}>
               <input name="name" required className={inputCls} />
             </Field>
-            <Field label="التليفون">
+            <Field label={t('التليفون')}>
               <input name="phone" dir="ltr" className={inputCls} />
             </Field>
-            <Field label="جه منين">
+            <Field label={t('جه منين')}>
               <select name="source" defaultValue="facebook" className={inputCls}>
-                {Object.entries(leadSourceLabel).map(([k, l]) => (
+                {Object.entries(tm(t, leadSourceLabel)).map(([k, l]) => (
                   <option key={k} value={k}>
                     {l}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="سأل على عربية معينة؟">
+            <Field label={t('سأل على عربية معينة؟')}>
               <select name="car_id" defaultValue={sp.car ?? ''} className={inputCls}>
-                <option value="">لأ</option>
+                <option value="">{t('لأ')}</option>
                 {(cars ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.make} {c.model} {c.model_year ?? ''}
@@ -47,20 +49,20 @@ export default async function NewLead({ searchParams }: { searchParams: SP }) {
                 ))}
               </select>
             </Field>
-            <Field label="عايز إيه" hint="مثلًا: سيدان أوتوماتيك موديل 2020 أو أحدث">
+            <Field label={t('عايز إيه')} hint={t('مثلًا: سيدان أوتوماتيك موديل 2020 أو أحدث')}>
               <input name="interest" className={inputCls} />
             </Field>
-            <Field label="الميزانية">
+            <Field label={t('الميزانية')}>
               <input name="budget" type="number" min={0} step="1000" className={inputCls} />
             </Field>
-            <Field label="أول متابعة">
+            <Field label={t('أول متابعة')}>
               <input name="next_follow_up" type="date" defaultValue={tomorrow} className={inputCls} />
             </Field>
           </div>
-          <Field label="ملاحظات">
+          <Field label={t('ملاحظات')}>
             <textarea name="notes" rows={2} className={inputCls} />
           </Field>
-          <SubmitButton>حفظ</SubmitButton>
+          <SubmitButton>{t('حفظ')}</SubmitButton>
         </form>
       </Card>
     </>

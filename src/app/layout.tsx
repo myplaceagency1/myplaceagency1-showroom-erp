@@ -1,15 +1,23 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { getLang, getT } from '@/lib/i18n'
+import { I18nProvider } from '@/components/i18n-client'
 
-export const metadata: Metadata = {
-  title: 'سيستم المعارض',
-  description: 'إدارة معارض العربيات: المخزون والحسابات والمبيعات',
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT()
+  return {
+    title: t('سيستم المعارض'),
+    description: t('إدارة معارض العربيات: المخزون والحسابات والمبيعات'),
+  }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang()
   return (
-    <html lang="ar" dir="rtl">
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <body className="min-h-screen font-sans antialiased">
+        <I18nProvider lang={lang}>{children}</I18nProvider>
+      </body>
     </html>
   )
 }

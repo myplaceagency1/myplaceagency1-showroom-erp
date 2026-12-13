@@ -1,5 +1,6 @@
-const money = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 2, minimumFractionDigits: 0 })
-const dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' })
+const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 0 })
+// تاريخ بالأرقام بيتقري في العربي والإنجليزي
+const dateFmt = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' })
 
 export function fmtMoney(v: number | string | null | undefined) {
   const n = Number(v ?? 0)

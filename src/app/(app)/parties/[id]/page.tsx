@@ -1,3 +1,4 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getContext } from '@/lib/context'
@@ -7,6 +8,7 @@ import { fmtDate, fmtMoney } from '@/lib/format'
 import { updateParty } from '../actions'
 
 export default async function PartyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
+  const t = await getT()
   const { id } = await params
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
@@ -29,16 +31,16 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
     <>
       <PageHeader
         title={party.name}
-        subtitle="كشف الحساب وبيانات الطرف"
+        subtitle={t('كشف الحساب وبيانات الطرف')}
         actions={
           <>
-            <LinkButton href={`/payments/new?party=${id}&direction=in`}>تحصيل منه</LinkButton>
+            <LinkButton href={`/payments/new?party=${id}&direction=in`}>{t('تحصيل منه')}</LinkButton>
             <LinkButton href={`/payments/new?party=${id}&direction=out`} variant="secondary">
-              دفع له
+              {t('دفع له')}
             </LinkButton>
             {Number(bal?.receivable) > 0 && Number(bal?.payable) > 0 && (
               <LinkButton href={`/settlements?party=${id}`} variant="secondary">
-                مقاصة
+                {t('مقاصة')}
               </LinkButton>
             )}
           </>
@@ -46,17 +48,17 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
       />
       <Flash sp={sp} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label="لينا عنده" value={fmtMoney(bal?.receivable)} />
-        <Stat label="علينا له" value={fmtMoney(bal?.payable)} />
+        <Stat label={t('لينا عنده')} value={fmtMoney(bal?.receivable)} />
+        <Stat label={t('علينا له')} value={fmtMoney(bal?.payable)} />
         <Stat
-          label="الصافي"
+          label={t('الصافي')}
           value={fmtMoney(Math.abs(net))}
-          hint={net > 0 ? 'الطرف مديون للمعرض' : net < 0 ? 'المعرض مديون للطرف' : 'الحساب متقفل'}
+          hint={net > 0 ? t('الطرف مديون للمعرض') : net < 0 ? t('المعرض مديون للطرف') : t('الحساب متقفل')}
         />
       </div>
 
-      <Card title="كشف الحساب" className="mb-6">
-        <Table head={['التاريخ', 'رقم القيد', 'البيان', 'مدين', 'دائن', 'الرصيد']} empty={!lines?.length}>
+      <Card title={t('كشف الحساب')} className="mb-6">
+        <Table head={[t('التاريخ'), t('رقم القيد'), t('البيان'), t('مدين'), t('دائن'), t('الرصيد')]} empty={!lines?.length}>
           {(lines ?? []).map((l, i) => (
             <tr key={i}>
               <Td>{fmtDate(l.entry_date)}</Td>
@@ -64,8 +66,8 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
               <Td>
                 {l.description}
                 {l.car_id && (
-                  <Link href={`/cars/${l.car_id}`} className="mr-2 text-xs text-brand-700">
-                    العربية
+                  <Link href={`/cars/${l.car_id}`} className="ms-2 text-xs text-brand-700">
+                    {t('العربية')}
                   </Link>
                 )}
               </Td>
@@ -80,7 +82,7 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
       </Card>
 
       {!!cars?.length && (
-        <Card title="عربيات أمانة من الطرف ده" className="mb-6">
+        <Card title={t('عربيات أمانة من الطرف ده')} className="mb-6">
           <ul className="space-y-1 text-sm">
             {cars.map((c) => (
               <li key={c.id}>
@@ -93,8 +95,8 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
         </Card>
       )}
 
-      <Card title="بيانات الطرف" className="max-w-3xl">
-        <PartyForm action={updateParty} party={party} submit="حفظ التعديلات" />
+      <Card title={t('بيانات الطرف')} className="max-w-3xl">
+        <PartyForm action={updateParty} party={party} submit={t('حفظ التعديلات')} />
       </Card>
     </>
   )

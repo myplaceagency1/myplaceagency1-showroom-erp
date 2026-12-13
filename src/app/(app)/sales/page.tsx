@@ -1,3 +1,4 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
@@ -5,6 +6,7 @@ import { docStatusLabel, docStatusTone, saleTypeLabel } from '@/lib/labels'
 import { fmtDate } from '@/lib/format'
 
 export default async function SalesPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   let q = supabase
@@ -22,22 +24,22 @@ export default async function SalesPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <PageHeader title="المبيعات" subtitle={<>إجمالي المرحّل في الفترة: <Money v={total} className="font-semibold" /></>} />
+      <PageHeader title={t('المبيعات')} subtitle={<>{t('إجمالي المرحّل في الفترة:')} <Money v={total} className="font-semibold" /></>} />
       <Flash sp={sp} />
       <Card>
         <form className="mb-4 flex flex-wrap items-end gap-2">
           <select name="status" defaultValue={sp.status ?? ''} className={`${inputCls} max-w-[10rem]`}>
-            <option value="">كل الحالات</option>
-            <option value="draft">مسودة</option>
-            <option value="posted">مرحّل</option>
-            <option value="cancelled">ملغي</option>
+            <option value="">{t('كل الحالات')}</option>
+            <option value="draft">{t('مسودة')}</option>
+            <option value="posted">{t('مرحّل')}</option>
+            <option value="cancelled">{t('ملغي')}</option>
           </select>
           <input type="date" name="from" defaultValue={sp.from} className={`${inputCls} max-w-[10rem]`} />
           <input type="date" name="to" defaultValue={sp.to} className={`${inputCls} max-w-[10rem]`} />
-          <button className="rounded-lg border border-gray-300 px-4 py-2 text-sm">عرض</button>
+          <button className="rounded-lg border border-gray-300 px-4 py-2 text-sm">{t('عرض')}</button>
         </form>
-        <p className="mb-3 text-sm text-gray-500">البيع بيبدأ من صفحة العربية، بزرار &quot;بيع العربية&quot;.</p>
-        <Table head={['التاريخ', 'العربية', 'العميل', 'النوع', 'السعر', 'الحالة']} empty={!sales?.length}>
+        <p className="mb-3 text-sm text-gray-500">{t('البيع بيبدأ من صفحة العربية، بزرار "بيع العربية".')}</p>
+        <Table head={[t('التاريخ'), t('العربية'), t('العميل'), t('النوع'), t('السعر'), t('الحالة')]} empty={!sales?.length}>
           {(sales ?? []).map((s) => {
             const car = s.car as unknown as { make: string; model: string; model_year: number | null; vin: string }
             const fin = s.financier as unknown as { name: string } | null
@@ -54,14 +56,14 @@ export default async function SalesPage({ searchParams }: { searchParams: SP }) 
                 </Td>
                 <Td>{(s.customer as unknown as { name: string }).name}</Td>
                 <Td>
-                  {saleTypeLabel[s.sale_type]}
+                  {t(saleTypeLabel[s.sale_type])}
                   {fin && <div className="text-xs text-gray-500">{fin.name}</div>}
                 </Td>
                 <Td>
                   <Money v={s.sale_price} />
                 </Td>
                 <Td>
-                  <Badge tone={docStatusTone[s.status]}>{docStatusLabel[s.status]}</Badge>
+                  <Badge tone={docStatusTone[s.status]}>{t(docStatusLabel[s.status])}</Badge>
                 </Td>
               </tr>
             )

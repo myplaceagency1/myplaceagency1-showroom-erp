@@ -1,3 +1,4 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import type { Tone } from '@/lib/labels'
 
@@ -79,14 +80,15 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
   )
 }
 
-export function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: boolean }) {
+export async function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: boolean }) {
+  const t = await getT()
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200 text-right text-gray-500">
+          <tr className="border-b border-gray-200 text-start text-gray-500">
             {head.map((h) => (
-              <th key={h} className="whitespace-nowrap px-3 py-2 font-medium">
+              <th key={h} className="whitespace-nowrap px-3 py-2 text-start font-medium">
                 {h}
               </th>
             ))}
@@ -94,7 +96,7 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
         </thead>
         <tbody className="divide-y divide-gray-100">{children}</tbody>
       </table>
-      {empty && <p className="py-8 text-center text-sm text-gray-500">لسه مفيش بيانات</p>}
+      {empty && <p className="py-8 text-center text-sm text-gray-500">{t('لسه مفيش بيانات')}</p>}
     </div>
   )
 }
@@ -123,14 +125,15 @@ export function LinkButton({
   )
 }
 
-export function Flash({ sp }: { sp: { error?: string; ok?: string } }) {
+export async function Flash({ sp }: { sp: { error?: string; ok?: string } }) {
+  const t = await getT()
   if (sp.error)
     return (
-      <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{sp.error}</div>
+      <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{t(sp.error)}</div>
     )
   if (sp.ok)
     return (
-      <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{sp.ok}</div>
+      <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{t(sp.ok)}</div>
     )
   return null
 }
@@ -139,7 +142,7 @@ export function Money({ v, className = '' }: { v: number | string | null | undef
   const n = Number(v ?? 0)
   return (
     <span className={`tabular-nums ${n < 0 ? 'text-red-700' : ''} ${className}`}>
-      {new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 2 }).format(n)}
+      {new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n)}
     </span>
   )
 }

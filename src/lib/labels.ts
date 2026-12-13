@@ -96,3 +96,38 @@ export const activityLabel: Record<string, string> = {
   offer: 'عرض سعر',
   note: 'ملاحظة',
 }
+
+export const commissionTypeLabel: Record<string, string> = {
+  none: 'من غير عمولة',
+  percent_price: 'نسبة من سعر البيع',
+  percent_profit: 'نسبة من ربح العربية',
+  fixed_per_car: 'مبلغ ثابت لكل عربية',
+}
+
+export const moduleLabel: Record<string, string> = {
+  dashboard: 'لوحة التحكم',
+  cars: 'العربيات',
+  purchases: 'المشتريات',
+  expenses: 'مصاريف العربيات',
+  reservations: 'الحجوزات',
+  sales: 'المبيعات',
+  crm: 'إدارة العملاء',
+  parties: 'الأطراف',
+  payments: 'المقبوضات والمدفوعات',
+  settlements: 'المقاصة',
+  cash_boxes: 'الخزن والبنوك',
+  accounting: 'الحسابات والقيود',
+  reports: 'التقارير',
+  payroll: 'المرتبات',
+  settings: 'الإعدادات',
+  users: 'الموظفين والصلاحيات',
+}
+export const actionLabel: Record<string, string> = {
+  view: 'عرض',
+  create: 'إضافة',
+  edit: 'تعديل',
+  delete: 'حذف',
+  post: 'اعتماد',
+}
+export const memberStatusLabel: Record<string, string> = { active: 'نشط', suspended: 'موقوف', disabled: 'معطل' }
+export const memberStatusTone: Record<string, Tone> = { active: 'green', suspended: 'amber', disabled: 'red' }

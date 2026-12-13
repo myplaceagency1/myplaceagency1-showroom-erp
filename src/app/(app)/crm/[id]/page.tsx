@@ -1,3 +1,4 @@
+import { getT, tm } from '@/lib/i18n'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getContext } from '@/lib/context'
@@ -7,9 +8,10 @@ import { activityLabel, leadSourceLabel, leadStageLabel, leadStageTone } from '@
 import { fmtDate } from '@/lib/format'
 import { addActivity, addRequest, closeRequest, convertToCustomer, updateLead, updateStage } from '../actions'
 
-const dt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const dt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
 export default async function LeadPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
+  const t = await getT()
   const { id } = await params
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
@@ -42,12 +44,12 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         title={
           <span className="flex flex-wrap items-center gap-3">
             {lead.name}
-            <Badge tone={leadStageTone[lead.stage]}>{leadStageLabel[lead.stage]}</Badge>
+            <Badge tone={leadStageTone[lead.stage]}>{t(leadStageLabel[lead.stage])}</Badge>
           </span>
         }
         subtitle={
           <>
-            {leadSourceLabel[lead.source]}
+            {t(leadSourceLabel[lead.source])}
             {lead.phone && (
               <>
                 {' · '}
@@ -56,26 +58,26 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                 </a>
                 {' · '}
                 <a href={`https://wa.me/${lead.phone.replace(/\D/g, '').replace(/^0/, '20')}`} target="_blank" className="text-brand-700">
-                  واتساب
+                  {t('واتساب')}
                 </a>
               </>
             )}
-            {' · '}اتسجل {fmtDate(lead.created_at)}
+            {' · '}{t('اتسجل')} {fmtDate(lead.created_at)}
           </>
         }
         actions={
           <>
             {party ? (
               <LinkButton href={`/parties/${party.id}`} variant="secondary">
-                حساب العميل
+                {t('حساب العميل')}
               </LinkButton>
             ) : (
               <form action={convertToCustomer}>
                 {hid}
-                <SubmitButton variant="secondary">تسجيله كعميل</SubmitButton>
+                <SubmitButton variant="secondary">{t('تسجيله كعميل')}</SubmitButton>
               </form>
             )}
-            {canSell && <LinkButton href={`/sales/new?car=${car.id}&party=${party.id}`}>بيعله العربية</LinkButton>}
+            {canSell && <LinkButton href={`/sales/new?car=${car.id}&party=${party.id}`}>{t('بيعله العربية')}</LinkButton>}
           </>
         }
       />
@@ -83,12 +85,12 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <Card title="تسجيل متابعة">
+          <Card title={t('تسجيل متابعة')}>
             <form action={addActivity} className="grid gap-4 sm:grid-cols-3">
               {hid}
-              <Field label="النوع">
+              <Field label={t('النوع')}>
                 <select name="kind" className={inputCls}>
-                  {Object.entries(activityLabel).map(([k, l]) => (
+                  {Object.entries(tm(t, activityLabel)).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}
                     </option>
@@ -96,26 +98,26 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                 </select>
               </Field>
               <div className="sm:col-span-2">
-                <Field label="حصل إيه">
-                  <input name="notes" required className={inputCls} placeholder="مثلًا: مهتم بس مستني مرتب الشهر" />
+                <Field label={t('حصل إيه')}>
+                  <input name="notes" required className={inputCls} placeholder={t('مثلًا: مهتم بس مستني مرتب الشهر')} />
                 </Field>
               </div>
-              <Field label="المتابعة الجاية">
+              <Field label={t('المتابعة الجاية')}>
                 <input name="next_follow_up" type="date" defaultValue={lead.next_follow_up ?? ''} className={inputCls} />
               </Field>
               <div className="flex items-end">
-                <SubmitButton>حفظ المتابعة</SubmitButton>
+                <SubmitButton>{t('حفظ المتابعة')}</SubmitButton>
               </div>
             </form>
           </Card>
 
-          <Card title="سجل المتابعات">
+          <Card title={t('سجل المتابعات')}>
             {acts?.length ? (
               <ol className="space-y-3">
                 {acts.map((a) => (
                   <li key={a.id} className="flex gap-3 text-sm">
                     <span className="mt-0.5 shrink-0">
-                      <Badge>{activityLabel[a.kind]}</Badge>
+                      <Badge>{t(activityLabel[a.kind])}</Badge>
                     </span>
                     <div className="flex-1">
                       <p>{a.notes}</p>
@@ -125,11 +127,11 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                 ))}
               </ol>
             ) : (
-              <p className="text-sm text-gray-500">لسه مفيش متابعات.</p>
+              <p className="text-sm text-gray-500">{t('لسه مفيش متابعات.')}</p>
             )}
           </Card>
 
-          <Card title="طلبات عربيات مش موجودة">
+          <Card title={t('طلبات عربيات مش موجودة')}>
             {(reqs ?? []).map((r) => {
               const m = (matches ?? []).filter((x) => x.request_id === r.id)
               return (
@@ -140,7 +142,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                       {r.budget_max && (
                         <span className="font-normal text-gray-600">
                           {' '}
-                          لحد <Money v={r.budget_max} />
+                          {t('لحد')} <Money v={r.budget_max} />
                         </span>
                       )}
                     </span>
@@ -148,10 +150,10 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                       <form action={closeRequest}>
                         <input type="hidden" name="request_id" value={r.id} />
                         <input type="hidden" name="back" value={`/crm/${id}`} />
-                        <button className="text-xs text-gray-600">قفل الطلب</button>
+                        <button className="text-xs text-gray-600">{t('قفل الطلب')}</button>
                       </form>
                     ) : (
-                      <Badge>مقفول</Badge>
+                      <Badge>{t('مقفول')}</Badge>
                     )}
                   </div>
                   {r.status === 'open' &&
@@ -159,7 +161,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                       <ul className="mt-2 space-y-1">
                         {m.map((x) => (
                           <li key={x.car_id}>
-                            <Badge tone="green">مطابقة</Badge>{' '}
+                            <Badge tone="green">{t('مطابقة')}</Badge>{' '}
                             <Link href={`/cars/${x.car_id}`} className="text-brand-700">
                               {x.make} {x.model} {x.model_year ?? ''}
                             </Link>{' '}
@@ -168,7 +170,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-xs text-gray-500">مفيش عربية مطابقة في المخزون دلوقتي.</p>
+                      <p className="mt-1 text-xs text-gray-500">{t('مفيش عربية مطابقة في المخزون دلوقتي.')}</p>
                     ))}
                 </div>
               )
@@ -176,61 +178,61 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             <form action={addRequest} className="grid gap-3 border-t border-gray-100 pt-4 sm:grid-cols-6">
               {hid}
               {party && <input type="hidden" name="party_id" value={party.id} />}
-              <input name="make" required placeholder="الماركة" className={`${inputCls} sm:col-span-2`} />
-              <input name="model" placeholder="الموديل" className={`${inputCls} sm:col-span-2`} />
-              <input name="year_min" type="number" placeholder="من سنة" className={inputCls} />
-              <input name="year_max" type="number" placeholder="لحد سنة" className={inputCls} />
-              <input name="budget_max" type="number" placeholder="أقصى ميزانية" className={`${inputCls} sm:col-span-2`} />
+              <input name="make" required placeholder={t('الماركة')} className={`${inputCls} sm:col-span-2`} />
+              <input name="model" placeholder={t('الموديل')} className={`${inputCls} sm:col-span-2`} />
+              <input name="year_min" type="number" placeholder={t('من سنة')} className={inputCls} />
+              <input name="year_max" type="number" placeholder={t('لحد سنة')} className={inputCls} />
+              <input name="budget_max" type="number" placeholder={t('أقصى ميزانية')} className={`${inputCls} sm:col-span-2`} />
               <select name="condition" className={`${inputCls} sm:col-span-2`}>
-                <option value="">جديدة أو مستعملة</option>
-                <option value="new">جديدة</option>
-                <option value="used">مستعملة</option>
+                <option value="">{t('جديدة أو مستعملة')}</option>
+                <option value="new">{t('جديدة')}</option>
+                <option value="used">{t('مستعملة')}</option>
               </select>
               <div className="sm:col-span-2">
-                <SubmitButton variant="secondary">إضافة طلب</SubmitButton>
+                <SubmitButton variant="secondary">{t('إضافة طلب')}</SubmitButton>
               </div>
             </form>
           </Card>
         </div>
 
         <div className="space-y-6">
-          <Card title="المرحلة">
+          <Card title={t('المرحلة')}>
             <form action={updateStage} className="space-y-3">
               {hid}
               <select name="stage" defaultValue={lead.stage} className={inputCls}>
-                {Object.entries(leadStageLabel).map(([k, l]) => (
+                {Object.entries(tm(t, leadStageLabel)).map(([k, l]) => (
                   <option key={k} value={k}>
                     {l}
                   </option>
                 ))}
               </select>
-              <input name="lost_reason" defaultValue={lead.lost_reason ?? ''} placeholder="لو ما اشتراش: السبب" className={inputCls} />
-              <Field label="المتابعة الجاية">
+              <input name="lost_reason" defaultValue={lead.lost_reason ?? ''} placeholder={t('لو ما اشتراش: السبب')} className={inputCls} />
+              <Field label={t('المتابعة الجاية')}>
                 <input name="next_follow_up" type="date" defaultValue={lead.next_follow_up ?? ''} className={inputCls} />
               </Field>
-              <SubmitButton variant="secondary">تحديث</SubmitButton>
+              <SubmitButton variant="secondary">{t('تحديث')}</SubmitButton>
             </form>
           </Card>
 
-          <Card title="البيانات">
+          <Card title={t('البيانات')}>
             <form action={updateLead} className="space-y-3">
               {hid}
-              <Field label="الاسم">
+              <Field label={t('الاسم')}>
                 <input name="name" required defaultValue={lead.name} className={inputCls} />
               </Field>
-              <Field label="التليفون">
+              <Field label={t('التليفون')}>
                 <input name="phone" dir="ltr" defaultValue={lead.phone ?? ''} className={inputCls} />
               </Field>
-              <Field label="المصدر">
+              <Field label={t('المصدر')}>
                 <select name="source" defaultValue={lead.source} className={inputCls}>
-                  {Object.entries(leadSourceLabel).map(([k, l]) => (
+                  {Object.entries(tm(t, leadSourceLabel)).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="العربية اللي سأل عليها">
+              <Field label={t('العربية اللي سأل عليها')}>
                 <select name="car_id" defaultValue={car?.id ?? ''} className={inputCls}>
                   <option value="">—</option>
                   {car && !(cars ?? []).some((c) => c.id === car.id) && (
@@ -245,16 +247,16 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                   ))}
                 </select>
               </Field>
-              <Field label="عايز إيه">
+              <Field label={t('عايز إيه')}>
                 <input name="interest" defaultValue={lead.interest ?? ''} className={inputCls} />
               </Field>
-              <Field label="الميزانية">
+              <Field label={t('الميزانية')}>
                 <input name="budget" type="number" defaultValue={lead.budget ?? ''} className={inputCls} />
               </Field>
-              <Field label="ملاحظات">
+              <Field label={t('ملاحظات')}>
                 <textarea name="notes" rows={2} defaultValue={lead.notes ?? ''} className={inputCls} />
               </Field>
-              <SubmitButton variant="secondary">حفظ</SubmitButton>
+              <SubmitButton variant="secondary">{t('حفظ')}</SubmitButton>
             </form>
           </Card>
         </div>

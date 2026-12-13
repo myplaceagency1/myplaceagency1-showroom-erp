@@ -1,4 +1,5 @@
-import { can, getContext } from '@/lib/context'
+import { getT, tm } from '@/lib/i18n'
+import { getContext } from '@/lib/context'
 import { listBoxes, listBranches } from '@/lib/lookups'
 import { Card, Field, Flash, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { BoxSelect } from '@/components/pickers'
@@ -38,8 +39,9 @@ async function transfer(fd: FormData) {
 }
 
 export default async function CashBoxesPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
-  const { supabase, tenantId, role } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const [{ data: rows }, boxes, branches] = await Promise.all([
     supabase.from('cash_box_balances').select('*').eq('tenant_id', tenantId).order('name'),
     listBoxes(supabase, tenantId),
@@ -49,23 +51,23 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <PageHeader title="الخزن والبنوك" />
+      <PageHeader title={t('الخزن والبنوك')} />
       <Flash sp={sp} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label="إجمالي النقدية" value={fmtMoney(total)} />
+        <Stat label={t('إجمالي النقدية')} value={fmtMoney(total)} />
       </div>
-      <Card title="الأرصدة" className="mb-6">
-        <Table head={['الخزنة', 'النوع', 'الرصيد', '']} empty={!rows?.length}>
+      <Card title={t('الأرصدة')} className="mb-6">
+        <Table head={[t('الخزنة'), t('النوع'), t('الرصيد'), '']} empty={!rows?.length}>
           {(rows ?? []).map((r) => (
             <tr key={r.cash_box_id}>
               <Td className="font-semibold">{r.name}</Td>
-              <Td>{boxKindLabel[r.kind]}</Td>
+              <Td>{t(boxKindLabel[r.kind])}</Td>
               <Td className="font-semibold">
                 <Money v={r.balance} />
               </Td>
               <Td>
                 <Link href={`/payments?box=${r.cash_box_id}`} className="text-xs text-brand-700">
-                  الحركات
+                  {t('الحركات')}
                 </Link>
               </Td>
             </tr>
@@ -73,13 +75,13 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
         </Table>
       </Card>
       <div className="grid gap-6 lg:grid-cols-2">
-        {can.post(role) && boxes.length > 1 && (
-          <Card title="تحويل بين خزنتين">
+        {allow('cash_boxes', 'post') && boxes.length > 1 && (
+          <Card title={t('تحويل بين خزنتين')}>
             <form action={transfer} className="grid gap-4 sm:grid-cols-2">
-              <Field label="من">
+              <Field label={t('من')}>
                 <BoxSelect name="from" boxes={boxes} />
               </Field>
-              <Field label="إلى">
+              <Field label={t('إلى')}>
                 <select name="to" className={inputCls} defaultValue={boxes[1]?.id}>
                   {boxes.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -88,41 +90,41 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
                   ))}
                 </select>
               </Field>
-              <Field label="المبلغ">
+              <Field label={t('المبلغ')}>
                 <input name="amount" type="number" min={0} step="0.01" required className={inputCls} />
               </Field>
-              <Field label="التاريخ">
+              <Field label={t('التاريخ')}>
                 <input name="date" type="date" defaultValue={today()} className={inputCls} />
               </Field>
               <div className="sm:col-span-2">
-                <Field label="ملاحظات">
+                <Field label={t('ملاحظات')}>
                   <input name="notes" className={inputCls} />
                 </Field>
               </div>
               <div>
-                <SubmitButton>تحويل</SubmitButton>
+                <SubmitButton>{t('تحويل')}</SubmitButton>
               </div>
             </form>
           </Card>
         )}
-        {can.admin(role) && (
-          <Card title="خزنة أو حساب جديد">
+        {allow('cash_boxes', 'create') && (
+          <Card title={t('خزنة أو حساب جديد')}>
             <form action={addBox} className="grid gap-4 sm:grid-cols-2">
-              <Field label="الاسم">
-                <input name="name" required placeholder="بنك مصر - جاري" className={inputCls} />
+              <Field label={t('الاسم')}>
+                <input name="name" required placeholder={t('بنك مصر - جاري')} className={inputCls} />
               </Field>
-              <Field label="النوع">
+              <Field label={t('النوع')}>
                 <select name="kind" className={inputCls}>
-                  {Object.entries(boxKindLabel).map(([k, l]) => (
+                  {Object.entries(tm(t, boxKindLabel)).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="الفرع">
+              <Field label={t('الفرع')}>
                 <select name="branch_id" className={inputCls}>
-                  <option value="">كل الفروع</option>
+                  <option value="">{t('كل الفروع')}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -131,7 +133,7 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
                 </select>
               </Field>
               <div className="flex items-end">
-                <SubmitButton>إضافة</SubmitButton>
+                <SubmitButton>{t('إضافة')}</SubmitButton>
               </div>
             </form>
           </Card>

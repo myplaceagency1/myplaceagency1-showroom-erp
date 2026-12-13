@@ -1,12 +1,12 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { bool, dbError, flash, num, str } from '@/lib/form'
 import { today } from '@/lib/format'
 
 export async function createSale(fd: FormData) {
-  const { supabase, tenantId, role, user } = await getContext()
+  const { supabase, tenantId, allow, user } = await getContext()
   const carId = str(fd, 'car_id')
   const back = `/sales/new?car=${carId ?? ''}`
   const { data: car } = await supabase.from('cars').select('branch_id').eq('id', carId).single()
@@ -39,7 +39,7 @@ export async function createSale(fd: FormData) {
   const path = `/sales/${sale.id}`
 
   const messages: string[] = []
-  if (bool(fd, 'post_now') && can.post(role)) {
+  if (bool(fd, 'post_now') && allow('sales', 'post')) {
     const { error: e } = await supabase.rpc('post_sale', { p_id: sale.id })
     if (e) flash(path, 'error', `البيع اتسجل مسودة وما اترحّلش: ${dbError(e)}`)
     messages.push('اترحّل البيع')
@@ -74,10 +74,10 @@ export async function createSale(fd: FormData) {
       .select('id')
       .single()
     if (e2) flash(path, 'error', `${messages[0]}، لكن التحصيل ما اتسجلش: ${dbError(e2)}`)
-    if (can.post(role)) {
+    if (allow('payments', 'post')) {
       const { error: e3 } = await supabase.rpc('post_payment', { p_id: pay.id })
       messages.push(e3 ? `التحصيل مسودة: ${dbError(e3)}` : 'واترحّل التحصيل')
-    } else messages.push('والتحصيل مسودة')
+    } else messages.push('والتحصيل مستني تأكيد الاستلام')
   }
   redirect(`${path}?ok=${encodeURIComponent(messages.join('، '))}`)
 }

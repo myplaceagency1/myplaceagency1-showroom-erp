@@ -1,6 +1,7 @@
+import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { listBoxes, listParties } from '@/lib/lookups'
 import { Badge, Card, Field, Flash, LinkButton, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { BoxSelect, PartySelect } from '@/components/pickers'
@@ -32,9 +33,10 @@ import {
 } from '../actions'
 
 export default async function CarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
+  const t = await getT()
   const { id } = await params
   const sp = await searchParams
-  const { supabase, tenantId, role } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
 
   const { data: car } = await supabase
     .from('cars')
@@ -63,8 +65,16 @@ export default async function CarPage({ params, searchParams }: { params: Promis
   const draftPurchase = (purchases.data ?? []).find((x) => x.status === 'draft')
   const activeRes = (reservations.data ?? []).find((r) => r.status === 'active')
   const hid = <input type="hidden" name="car_id" value={id} />
-  const operate = can.operate(role)
-  const post = can.post(role)
+  const canEditCar = allow('cars', 'edit')
+  const canSell = allow('sales', 'create')
+  const canReserve = allow('reservations', 'create')
+  const canEndReservation = allow('reservations', 'edit')
+  const canForfeit = allow('reservations', 'post')
+  const canBuy = allow('purchases', 'create')
+  const canPostBuy = allow('purchases', 'post')
+  const canAddExp = allow('expenses', 'create')
+  const canPostExp = allow('expenses', 'post')
+  const canSeeCosts = allow('purchases', 'view')
 
   return (
     <>
@@ -72,42 +82,47 @@ export default async function CarPage({ params, searchParams }: { params: Promis
         title={
           <span className="flex flex-wrap items-center gap-3">
             {car.make} {car.model} {car.trim ?? ''} {car.model_year ?? ''}
-            <Badge tone={carStatusTone[car.status]}>{carStatusLabel[car.status]}</Badge>
+            <Badge tone={carStatusTone[car.status]}>{t(carStatusLabel[car.status])}</Badge>
           </span>
         }
         subtitle={
           <>
-            {conditionLabel[car.condition]} · {ownershipLabel[car.ownership]}
+            {t(conditionLabel[car.condition])} · {t(ownershipLabel[car.ownership])}
             {owner && (
               <>
                 {' '}
-                من{' '}
+                {t('من')}{' '}
                 <Link href={`/parties/${owner.id}`} className="text-brand-700">
                   {owner.name}
                 </Link>
               </>
             )}{' '}
-            · شاسيه <span className="font-mono">{car.vin}</span>
+            {t('· شاسيه')} <span className="font-mono">{car.vin}</span>
           </>
         }
         actions={
-          operate && (
+          (canSell || canEditCar) && (
             <>
-              {inStock && <LinkButton href={`/sales/new?car=${id}`}>بيع العربية</LinkButton>}
-              {(car.status === 'available' || car.status === 'in_maintenance') && (
+              {inStock && canSell && <LinkButton href={`/sales/new?car=${id}`}>{t('بيع العربية')}</LinkButton>}
+              {inStock && car.asking_price && (
+                <LinkButton href={`/calculator?price=${car.asking_price}`} variant="secondary">
+                  {t('حاسبة التقسيط')}
+                </LinkButton>
+              )}
+              {canEditCar && (car.status === 'available' || car.status === 'in_maintenance') && (
                 <form action={setMaintenance}>
                   {hid}
                   <input type="hidden" name="to" value={car.status === 'available' ? 'in_maintenance' : 'available'} />
                   <SubmitButton variant="secondary">
-                    {car.status === 'available' ? 'دخلت الصيانة' : 'خرجت من الصيانة'}
+                    {car.status === 'available' ? t('دخلت الصيانة') : t('خرجت من الصيانة')}
                   </SubmitButton>
                 </form>
               )}
-              {!isOwned && post && ['available', 'in_maintenance', 'draft'].includes(car.status) && (
+              {!isOwned && canEditCar && ['available', 'in_maintenance', 'draft'].includes(car.status) && (
                 <form action={returnConsignment}>
                   {hid}
-                  <SubmitButton variant="danger" confirm="ترجع العربية لصاحبها؟">
-                    رجوعها لصاحبها
+                  <SubmitButton variant="danger" confirm={t('ترجع العربية لصاحبها؟')}>
+                    {t('رجوعها لصاحبها')}
                   </SubmitButton>
                 </form>
               )}
@@ -119,118 +134,118 @@ export default async function CarPage({ params, searchParams }: { params: Promis
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {isOwned ? (
-          <Stat label="التكلفة الحالية" value={fmtMoney(p?.cost_in_stock)} hint="الشراء والمصاريف" />
+          <Stat label={t('التكلفة الحالية')} value={fmtMoney(p?.cost_in_stock)} hint={t('الشراء والمصاريف')} />
         ) : (
-          <Stat label="مستحق صاحب الأمانة" value={fmtMoney(car.consignment_net_price)} hint="عند البيع" />
+          <Stat label={t('مستحق صاحب الأمانة')} value={fmtMoney(car.consignment_net_price)} hint={t('عند البيع')} />
         )}
-        <Stat label="السعر المطلوب" value={car.asking_price ? fmtMoney(car.asking_price) : '—'} hint={car.min_price ? `أقل سعر ${fmtMoney(car.min_price)}` : undefined} />
-        <Stat label="الإيرادات" value={fmtMoney(p?.revenue)} />
-        <Stat label="الربح" value={fmtMoney(p?.profit)} hint={car.status === 'sold' ? 'بعد البيع' : 'لسه ما اتباعتش'} />
+        <Stat label={t('السعر المطلوب')} value={car.asking_price ? fmtMoney(car.asking_price) : '—'} hint={car.min_price ? tf(t, 'أقل سعر {0}', fmtMoney(car.min_price)) : undefined} />
+        <Stat label={t('الإيرادات')} value={fmtMoney(p?.revenue)} />
+        <Stat label={t('الربح')} value={fmtMoney(p?.profit)} hint={car.status === 'sold' ? t('بعد البيع') : t('لسه ما اتباعتش')} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
         {/* الشراء أو استلام الأمانة */}
         {isOwned && !postedPurchase && (
-          <Card title="شراء العربية">
+          <Card title={t('شراء العربية')}>
             {draftPurchase ? (
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <span>
-                  شراء مسودة من {(draftPurchase.seller as { name: string }).name} بـ <Money v={draftPurchase.price} />
+                  {t('شراء مسودة من')} {(draftPurchase.seller as { name: string }).name} {t('بـ')} <Money v={draftPurchase.price} />
                 </span>
-                {post && (
+                {canPostBuy && (
                   <form action={postDraftPurchase}>
                     {hid}
                     <input type="hidden" name="purchase_id" value={draftPurchase.id} />
-                    <SubmitButton>ترحيل الشراء</SubmitButton>
+                    <SubmitButton>{t('ترحيل الشراء')}</SubmitButton>
                   </form>
                 )}
               </div>
-            ) : operate ? (
+            ) : canBuy ? (
               <form action={recordPurchase} className="grid gap-4 sm:grid-cols-3">
                 {hid}
-                <Field label="البائع">
+                <Field label={t('البائع')}>
                   <PartySelect name="seller_party_id" parties={parties} />
                 </Field>
-                <Field label="السعر">
+                <Field label={t('السعر')}>
                   <input name="price" type="number" min={0} step="0.01" required className={inputCls} />
                 </Field>
-                <Field label="التاريخ">
+                <Field label={t('التاريخ')}>
                   <input name="purchase_date" type="date" defaultValue={today()} className={inputCls} />
                 </Field>
                 <div className="sm:col-span-3">
-                  <SubmitButton>تسجيل الشراء</SubmitButton>
+                  <SubmitButton>{t('تسجيل الشراء')}</SubmitButton>
                 </div>
               </form>
             ) : (
-              <p className="text-sm text-gray-500">لسه الشراء ما اتسجلش.</p>
+              <p className="text-sm text-gray-500">{t('لسه الشراء ما اتسجلش.')}</p>
             )}
           </Card>
         )}
         {isOwned && postedPurchase && (
-          <Card title="الشراء">
+          <Card title={t('الشراء')}>
             <p className="text-sm">
-              اتشرت من{' '}
+              {t('اتشرت من')}{' '}
               <Link href={`/parties/${(postedPurchase.seller as { id: string }).id}`} className="text-brand-700">
                 {(postedPurchase.seller as { name: string }).name}
               </Link>{' '}
-              بـ <Money v={postedPurchase.price} className="font-semibold" /> يوم {fmtDate(postedPurchase.purchase_date)}
+              {t('بـ')} <Money v={postedPurchase.price} className="font-semibold" /> {t('يوم')} {fmtDate(postedPurchase.purchase_date)}
             </p>
           </Card>
         )}
-        {!isOwned && car.status === 'draft' && operate && (
-          <Card title="استلام الأمانة">
+        {!isOwned && car.status === 'draft' && canEditCar && (
+          <Card title={t('استلام الأمانة')}>
             <form action={receiveConsignment} className="flex items-center justify-between gap-3">
               {hid}
-              <p className="text-sm text-gray-600">العربية لسه مسودة. استلمها عشان تبقى متاحة للعرض والبيع.</p>
-              <SubmitButton>استلام</SubmitButton>
+              <p className="text-sm text-gray-600">{t('العربية لسه مسودة. استلمها عشان تبقى متاحة للعرض والبيع.')}</p>
+              <SubmitButton>{t('استلام')}</SubmitButton>
             </form>
           </Card>
         )}
 
         {/* الحجز */}
         {activeRes ? (
-          <Card title="حجز نشط">
+          <Card title={t('حجز نشط')}>
             <p className="mb-4 text-sm">
-              محجوزة لـ{' '}
+              {t('محجوزة لـ')}{' '}
               <Link href={`/parties/${(activeRes.party as { id: string }).id}`} className="font-semibold text-brand-700">
                 {(activeRes.party as { name: string }).name}
               </Link>{' '}
-              بعربون <Money v={activeRes.amount} className="font-semibold" />
-              {activeRes.expires_at && <> لحد {fmtDate(activeRes.expires_at)}</>}
+              {t('بعربون')} <Money v={activeRes.amount} className="font-semibold" />
+              {activeRes.expires_at && <> {t('لحد')} {fmtDate(activeRes.expires_at)}</>}
             </p>
-            {operate && (
+            {canEndReservation && (
               <form action={endReservation} className="flex flex-wrap items-end gap-2">
                 {hid}
                 <input type="hidden" name="reservation_id" value={activeRes.id} />
                 <select name="how" className={`${inputCls} max-w-[16rem]`}>
-                  <option value="expired">انتهى الحجز (العربون يفضل رصيد للعميل)</option>
-                  <option value="refunded">إلغاء ورد العربون</option>
-                  {post && <option value="forfeited">مصادرة العربون</option>}
+                  <option value="expired">{t('انتهى الحجز (العربون يفضل رصيد للعميل)')}</option>
+                  <option value="refunded">{t('إلغاء ورد العربون')}</option>
+                  {canForfeit && <option value="forfeited">{t('مصادرة العربون')}</option>}
                 </select>
-                <SubmitButton variant="secondary">إنهاء الحجز</SubmitButton>
+                <SubmitButton variant="secondary">{t('إنهاء الحجز')}</SubmitButton>
               </form>
             )}
           </Card>
         ) : (
           car.status === 'available' &&
-          operate && (
-            <Card title="حجز بعربون">
+          canReserve && (
+            <Card title={t('حجز بعربون')}>
               <form action={reserveCar} className="grid gap-4 sm:grid-cols-2">
                 {hid}
-                <Field label="العميل">
+                <Field label={t('العميل')}>
                   <PartySelect name="party_id" parties={parties} />
                 </Field>
-                <Field label="العربون">
+                <Field label={t('العربون')}>
                   <input name="amount" type="number" min={0} step="0.01" required className={inputCls} />
                 </Field>
-                <Field label="اتقبض في" hint="سيبها فاضية لو لسه ما اتدفعش">
+                <Field label={t('اتقبض في')} hint={t('سيبها فاضية لو لسه ما اتدفعش')}>
                   <BoxSelect name="cash_box_id" boxes={boxes} required={false} />
                 </Field>
-                <Field label="الحجز لحد">
+                <Field label={t('الحجز لحد')}>
                   <input name="expires_at" type="date" className={inputCls} />
                 </Field>
                 <div className="sm:col-span-2">
-                  <SubmitButton>حجز العربية</SubmitButton>
+                  <SubmitButton>{t('حجز العربية')}</SubmitButton>
                 </div>
               </form>
             </Card>
@@ -239,14 +254,14 @@ export default async function CarPage({ params, searchParams }: { params: Promis
       </div>
 
       {/* المصاريف */}
-      <Card title="مصاريف العربية" className="mt-6">
-        <Table head={['التاريخ', 'البند', 'المبلغ', 'اتدفع من', 'الحالة', '']} empty={!expenses.data?.length}>
+      <Card title={t('مصاريف العربية')} className="mt-6">
+        <Table head={[t('التاريخ'), t('البند'), t('المبلغ'), t('اتدفع من'), t('الحالة'), '']} empty={!expenses.data?.length}>
           {(expenses.data ?? []).map((e) => (
             <tr key={e.id}>
               <Td>{fmtDate(e.expense_date)}</Td>
               <Td>
-                {expenseLabel[e.category]}
-                {e.charge_to_owner && <span className="mr-2 text-xs text-gray-500">على صاحب العربية</span>}
+                {t(expenseLabel[e.category])}
+                {e.charge_to_owner && <span className="ms-2 text-xs text-gray-500">{t('على صاحب العربية')}</span>}
                 {e.notes && <div className="text-xs text-gray-500">{e.notes}</div>}
               </Td>
               <Td>
@@ -254,40 +269,40 @@ export default async function CarPage({ params, searchParams }: { params: Promis
               </Td>
               <Td>{(e.box as { name: string } | null)?.name ?? (e.vendor as { name: string } | null)?.name}</Td>
               <Td>
-                <Badge tone={docStatusTone[e.status]}>{docStatusLabel[e.status]}</Badge>
+                <Badge tone={docStatusTone[e.status]}>{t(docStatusLabel[e.status])}</Badge>
               </Td>
               <Td>
-                {e.status === 'draft' && post && (
+                {e.status === 'draft' && canPostExp && (
                   <form action={postDraftExpense}>
                     {hid}
                     <input type="hidden" name="expense_id" value={e.id} />
-                    <button className="text-xs font-semibold text-brand-700">ترحيل</button>
+                    <button className="text-xs font-semibold text-brand-700">{t('ترحيل')}</button>
                   </form>
                 )}
               </Td>
             </tr>
           ))}
         </Table>
-        {operate && inStock && (
+        {canAddExp && inStock && (
           <form action={addExpense} className="mt-5 space-y-4 border-t border-gray-100 pt-5">
             {hid}
             <div className="grid gap-4 sm:grid-cols-4">
-              <Field label="البند">
+              <Field label={t('البند')}>
                 <select name="category" className={inputCls}>
-                  {Object.entries(expenseLabel).map(([k, l]) => (
+                  {Object.entries(tm(t, expenseLabel)).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="المبلغ">
+              <Field label={t('المبلغ')}>
                 <input name="amount" type="number" min={0} step="0.01" required className={inputCls} />
               </Field>
-              <Field label="التاريخ">
+              <Field label={t('التاريخ')}>
                 <input name="expense_date" type="date" defaultValue={today()} className={inputCls} />
               </Field>
-              <Field label="ملاحظة">
+              <Field label={t('ملاحظة')}>
                 <input name="notes" className={inputCls} />
               </Field>
             </div>
@@ -297,7 +312,7 @@ export default async function CarPage({ params, searchParams }: { params: Promis
               options={[
                 {
                   value: 'box',
-                  label: 'اتدفع من خزنة',
+                  label: t('اتدفع من خزنة'),
                   content: (
                     <div className="max-w-xs">
                       <BoxSelect name="cash_box_id" boxes={boxes} />
@@ -306,10 +321,10 @@ export default async function CarPage({ params, searchParams }: { params: Promis
                 },
                 {
                   value: 'vendor',
-                  label: 'على حساب مورد',
+                  label: t('على حساب مورد'),
                   content: (
                     <div className="max-w-xs">
-                      <PartySelect name="vendor_party_id" parties={parties} placeholder="اختار المورد" />
+                      <PartySelect name="vendor_party_id" parties={parties} placeholder={t('اختار المورد')} />
                     </div>
                   ),
                 },
@@ -317,17 +332,17 @@ export default async function CarPage({ params, searchParams }: { params: Promis
             />
             {!isOwned && (
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="charge_to_owner" /> المصروف على صاحب العربية (يتخصم من حسابه)
+                <input type="checkbox" name="charge_to_owner" /> {t('المصروف على صاحب العربية (يتخصم من حسابه)')}
               </label>
             )}
-            <SubmitButton>إضافة المصروف</SubmitButton>
+            <SubmitButton>{t('إضافة المصروف')}</SubmitButton>
           </form>
         )}
       </Card>
 
       {!!sales.data?.length && (
-        <Card title="المبيعات" className="mt-6">
-          <Table head={['التاريخ', 'العميل', 'النوع', 'السعر', 'الحالة']}>
+        <Card title={t('المبيعات')} className="mt-6">
+          <Table head={[t('التاريخ'), t('العميل'), t('النوع'), t('السعر'), t('الحالة')]}>
             {(sales.data ?? []).map((s) => (
               <tr key={s.id}>
                 <Td>
@@ -336,12 +351,12 @@ export default async function CarPage({ params, searchParams }: { params: Promis
                   </Link>
                 </Td>
                 <Td>{(s.customer as { name: string }).name}</Td>
-                <Td>{saleTypeLabel[s.sale_type]}</Td>
+                <Td>{t(saleTypeLabel[s.sale_type])}</Td>
                 <Td>
                   <Money v={s.sale_price} />
                 </Td>
                 <Td>
-                  <Badge tone={docStatusTone[s.status]}>{docStatusLabel[s.status]}</Badge>
+                  <Badge tone={docStatusTone[s.status]}>{t(docStatusLabel[s.status])}</Badge>
                 </Td>
               </tr>
             ))}
@@ -350,48 +365,48 @@ export default async function CarPage({ params, searchParams }: { params: Promis
       )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Card title="تعديل البيانات">
-          {operate ? (
+        <Card title={t('تعديل البيانات')}>
+          {canEditCar ? (
             <form action={updateCar} className="grid gap-4 sm:grid-cols-2">
               {hid}
-              <Field label="السعر المطلوب">
+              <Field label={t('السعر المطلوب')}>
                 <input name="asking_price" type="number" step="0.01" defaultValue={car.asking_price ?? ''} className={inputCls} />
               </Field>
-              <Field label="أقل سعر">
+              <Field label={t('أقل سعر')}>
                 <input name="min_price" type="number" step="0.01" defaultValue={car.min_price ?? ''} className={inputCls} />
               </Field>
-              <Field label="رقم اللوحة">
+              <Field label={t('رقم اللوحة')}>
                 <input name="plate_no" defaultValue={car.plate_no ?? ''} className={inputCls} />
               </Field>
-              <Field label="اللون">
+              <Field label={t('اللون')}>
                 <input name="color" defaultValue={car.color ?? ''} className={inputCls} />
               </Field>
-              <Field label="الكيلومترات">
+              <Field label={t('الكيلومترات')}>
                 <input name="mileage_km" type="number" defaultValue={car.mileage_km ?? ''} className={inputCls} />
               </Field>
-              <Field label="الضمان لحد">
+              <Field label={t('الضمان لحد')}>
                 <input name="warranty_until" type="date" defaultValue={car.warranty_until ?? ''} className={inputCls} />
               </Field>
               <div className="sm:col-span-2">
-                <Field label="ملاحظات">
+                <Field label={t('ملاحظات')}>
                   <textarea name="notes" rows={2} defaultValue={car.notes ?? ''} className={inputCls} />
                 </Field>
               </div>
               <div>
-                <SubmitButton variant="secondary">حفظ</SubmitButton>
+                <SubmitButton variant="secondary">{t('حفظ')}</SubmitButton>
               </div>
             </form>
           ) : (
-            <p className="text-sm text-gray-500">عرض فقط.</p>
+            <p className="text-sm text-gray-500">{t('عرض فقط.')}</p>
           )}
         </Card>
-        <Card title="سجل الحالة والحجوزات">
+        <Card title={t('سجل الحالة والحجوزات')}>
           <ul className="space-y-2 text-sm">
             {(history.data ?? []).map((h) => (
               <li key={h.id} className="flex justify-between gap-2">
                 <span>
-                  {h.from_status ? `${carStatusLabel[h.from_status]} ← ` : ''}
-                  {carStatusLabel[h.to_status]}
+                  {h.from_status ? `${t(carStatusLabel[h.from_status])} ← ` : ''}
+                  {t(carStatusLabel[h.to_status])}
                 </span>
                 <span className="text-gray-500">{fmtDate(h.changed_at)}</span>
               </li>
@@ -401,7 +416,7 @@ export default async function CarPage({ params, searchParams }: { params: Promis
               .map((r) => (
                 <li key={r.id} className="flex justify-between gap-2 text-gray-600">
                   <span>
-                    حجز {(r.party as { name: string }).name} بـ {fmtMoney(r.amount)}: {reservationStatusLabel[r.status]}
+                    {t('حجز')} {(r.party as { name: string }).name} {t('بـ')} {fmtMoney(r.amount)}: {t(reservationStatusLabel[r.status])}
                   </span>
                   <span className="text-gray-500">{fmtDate(r.reserved_at)}</span>
                 </li>

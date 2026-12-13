@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/i18n-client'
 import { useFormStatus } from 'react-dom'
 
 export function SubmitButton({
@@ -13,6 +14,7 @@ export function SubmitButton({
   confirm?: string
   className?: string
 }) {
+  const t = useT()
   const { pending } = useFormStatus()
   const styles = {
     primary: 'bg-brand-600 text-white hover:bg-brand-700',
@@ -28,7 +30,7 @@ export function SubmitButton({
       }}
       className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${styles} ${className}`}
     >
-      {pending ? 'جاري التنفيذ…' : children}
+      {pending ? t('جاري التنفيذ…') : children}
     </button>
   )
 }

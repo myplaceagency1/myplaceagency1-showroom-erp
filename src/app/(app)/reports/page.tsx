@@ -1,5 +1,6 @@
+import { getT, tf } from '@/lib/i18n'
 import Link from 'next/link'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { Card, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { ownershipLabel, saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney, today } from '@/lib/format'
@@ -7,8 +8,9 @@ import { fmtDate, fmtMoney, today } from '@/lib/format'
 type Totals = { code: string; name: string; type: string; system_key: string | null; debit: number; credit: number }
 
 export default async function ReportsPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
-  const { supabase, tenantId, role } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const from = sp.from ?? `${today().slice(0, 7)}-01`
   const to = sp.to ?? today()
 
@@ -22,7 +24,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
       .lte('sale_date', to)
       .order('sale_date'),
     supabase.from('party_balances').select('*').eq('tenant_id', tenantId).neq('net_balance', 0).order('net_balance'),
-    can.post(role)
+    allow('accounting', 'view')
       ? supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to })
       : Promise.resolve({ data: null }),
   ])
@@ -35,56 +37,56 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
   const totalProfit = (prof ?? []).reduce((a, p) => a + Number(p.profit), 0)
 
   const totals = (totalsRes.data ?? []) as Totals[]
-  const revenue = totals.filter((t) => t.type === 'revenue')
-  const expense = totals.filter((t) => t.type === 'expense')
-  const revSum = revenue.reduce((a, t) => a + Number(t.credit) - Number(t.debit), 0)
-  const expSum = expense.reduce((a, t) => a + Number(t.debit) - Number(t.credit), 0)
+  const revenue = totals.filter((x) => x.type === 'revenue')
+  const expense = totals.filter((x) => x.type === 'expense')
+  const revSum = revenue.reduce((a, x) => a + Number(x.credit) - Number(x.debit), 0)
+  const expSum = expense.reduce((a, x) => a + Number(x.debit) - Number(x.credit), 0)
 
   const debtors = (balances ?? []).filter((b) => Number(b.net_balance) > 0).reverse()
   const creditors = (balances ?? []).filter((b) => Number(b.net_balance) < 0)
 
   return (
     <>
-      <PageHeader title="التقارير" subtitle={`من ${fmtDate(from)} إلى ${fmtDate(to)}`} />
+      <PageHeader title={t('التقارير')} subtitle={tf(t, 'من {0} إلى {1}', fmtDate(from), fmtDate(to))} />
       <form className="mb-6 flex flex-wrap items-end gap-2">
         <input type="date" name="from" defaultValue={from} className={`${inputCls} max-w-[10rem]`} />
         <input type="date" name="to" defaultValue={to} className={`${inputCls} max-w-[10rem]`} />
-        <button className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm">عرض</button>
+        <button className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm">{t('عرض')}</button>
       </form>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stat label="عربيات اتباعت" value={sales?.length ?? 0} />
-        <Stat label="ربح العربيات المباعة" value={fmtMoney(totalProfit)} />
-        {can.post(role) && <Stat label="صافي الربح في الفترة" value={fmtMoney(revSum - expSum)} hint="الإيرادات ناقص كل المصروفات" />}
+        <Stat label={t('عربيات اتباعت')} value={sales?.length ?? 0} />
+        <Stat label={t('ربح العربيات المباعة')} value={fmtMoney(totalProfit)} />
+        {allow('accounting', 'view') && <Stat label={t('صافي الربح في الفترة')} value={fmtMoney(revSum - expSum)} hint={t('الإيرادات ناقص كل المصروفات')} />}
       </div>
 
-      {can.post(role) && (
-        <Card title="قائمة الدخل" className="mb-6">
-          <Table head={['الحساب', 'المبلغ']} empty={!totals.length}>
-            {revenue.map((t) => (
-              <tr key={t.code}>
-                <Td>{t.name}</Td>
+      {allow('accounting', 'view') && (
+        <Card title={t('قائمة الدخل')} className="mb-6">
+          <Table head={[t('الحساب'), t('المبلغ')]} empty={!totals.length}>
+            {revenue.map((x) => (
+              <tr key={x.code}>
+                <Td>{t(x.name)}</Td>
                 <Td>
-                  <Money v={Number(t.credit) - Number(t.debit)} />
+                  <Money v={Number(x.credit) - Number(x.debit)} />
                 </Td>
               </tr>
             ))}
             <tr className="bg-gray-50 font-semibold">
-              <Td>إجمالي الإيرادات</Td>
+              <Td>{t('إجمالي الإيرادات')}</Td>
               <Td>
                 <Money v={revSum} />
               </Td>
             </tr>
-            {expense.map((t) => (
-              <tr key={t.code}>
-                <Td>{t.name}</Td>
+            {expense.map((x) => (
+              <tr key={x.code}>
+                <Td>{t(x.name)}</Td>
                 <Td>
-                  <Money v={-(Number(t.debit) - Number(t.credit))} />
+                  <Money v={-(Number(x.debit) - Number(x.credit))} />
                 </Td>
               </tr>
             ))}
             <tr className="bg-gray-50 font-semibold">
-              <Td>صافي الربح</Td>
+              <Td>{t('صافي الربح')}</Td>
               <Td>
                 <Money v={revSum - expSum} />
               </Td>
@@ -93,8 +95,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
         </Card>
       )}
 
-      <Card title="ربحية العربيات المباعة" className="mb-6">
-        <Table head={['التاريخ', 'العربية', 'الملكية', 'العميل', 'النوع', 'سعر البيع', 'الإيرادات', 'التكاليف', 'الربح']} empty={!sales?.length}>
+      <Card title={t('ربحية العربيات المباعة')} className="mb-6">
+        <Table head={[t('التاريخ'), t('العربية'), t('الملكية'), t('العميل'), t('النوع'), t('سعر البيع'), t('الإيرادات'), t('التكاليف'), t('الربح')]} empty={!sales?.length}>
           {(sales ?? []).map((s) => {
             const car = s.car as unknown as { id: string; make: string; model: string; model_year: number | null; ownership: string }
             const p = profit.get(car.id)
@@ -106,9 +108,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
                     {car.make} {car.model} {car.model_year ?? ''}
                   </Link>
                 </Td>
-                <Td>{ownershipLabel[car.ownership]}</Td>
+                <Td>{t(ownershipLabel[car.ownership])}</Td>
                 <Td>{(s.customer as unknown as { name: string }).name}</Td>
-                <Td>{saleTypeLabel[s.sale_type]}</Td>
+                <Td>{t(saleTypeLabel[s.sale_type])}</Td>
                 <Td>
                   <Money v={s.sale_price} />
                 </Td>
@@ -128,8 +130,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
       </Card>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="مديونيات لينا">
-          <Table head={['الطرف', 'المبلغ']} empty={!debtors.length}>
+        <Card title={t('مديونيات لينا')}>
+          <Table head={[t('الطرف'), t('المبلغ')]} empty={!debtors.length}>
             {debtors.map((b) => (
               <tr key={b.party_id}>
                 <Td>
@@ -144,8 +146,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
             ))}
           </Table>
         </Card>
-        <Card title="مديونيات علينا">
-          <Table head={['الطرف', 'المبلغ']} empty={!creditors.length}>
+        <Card title={t('مديونيات علينا')}>
+          <Table head={[t('الطرف'), t('المبلغ')]} empty={!creditors.length}>
             {creditors.map((b) => (
               <tr key={b.party_id}>
                 <Td>

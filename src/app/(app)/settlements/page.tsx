@@ -1,5 +1,6 @@
+import { getT } from '@/lib/i18n'
 import Link from 'next/link'
-import { can, getContext } from '@/lib/context'
+import { getContext } from '@/lib/context'
 import { Badge, Card, Field, Flash, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
 import { docStatusLabel, docStatusTone } from '@/lib/labels'
@@ -24,8 +25,9 @@ async function createSettlement(fd: FormData) {
 }
 
 export default async function SettlementsPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
-  const { supabase, tenantId, role } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const [{ data: rows }, { data: candidates }] = await Promise.all([
     supabase
       .from('settlements')
@@ -46,43 +48,43 @@ export default async function SettlementsPage({ searchParams }: { searchParams: 
   return (
     <>
       <PageHeader
-        title="المقاصة"
-        subtitle="لما يكون ليك عند طرف ولطرف عندك في نفس الوقت (زي معرض تاني)، المقاصة بتقفل الجزء المشترك من غير ما فلوس تتحرك"
+        title={t('المقاصة')}
+        subtitle={t('لما يكون ليك عند طرف ولطرف عندك في نفس الوقت (زي معرض تاني)، المقاصة بتقفل الجزء المشترك من غير ما فلوس تتحرك')}
       />
       <Flash sp={sp} />
-      {can.post(role) && (
-        <Card title="مقاصة جديدة" className="mb-6 max-w-3xl">
+      {allow('settlements', 'post') && (
+        <Card title={t('مقاصة جديدة')} className="mb-6 max-w-3xl">
           {candidates?.length ? (
             <form action={createSettlement} className="grid gap-4 sm:grid-cols-2">
-              <Field label="الطرف">
+              <Field label={t('الطرف')}>
                 <select name="party_id" defaultValue={chosen?.party_id} className={inputCls}>
                   {candidates.map((c) => (
                     <option key={c.party_id} value={c.party_id}>
-                      {c.name} — لينا {Number(c.receivable).toLocaleString('en')} / علينا {Number(c.payable).toLocaleString('en')}
+                      {c.name} {t('— لينا')} {Number(c.receivable).toLocaleString('en')} {t('/ علينا')} {Number(c.payable).toLocaleString('en')}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="المبلغ" hint="الأقل بين اللي لينا واللي علينا">
+              <Field label={t('المبلغ')} hint={t('الأقل بين اللي لينا واللي علينا')}>
                 <input name="amount" type="number" min={0} step="0.01" required defaultValue={suggested} className={inputCls} />
               </Field>
-              <Field label="التاريخ">
+              <Field label={t('التاريخ')}>
                 <input name="date" type="date" defaultValue={today()} className={inputCls} />
               </Field>
-              <Field label="ملاحظات">
+              <Field label={t('ملاحظات')}>
                 <input name="notes" className={inputCls} />
               </Field>
               <div>
-                <SubmitButton>ترحيل المقاصة</SubmitButton>
+                <SubmitButton>{t('ترحيل المقاصة')}</SubmitButton>
               </div>
             </form>
           ) : (
-            <p className="text-sm text-gray-500">مفيش طرف دلوقتي ليك عنده وعليك له في نفس الوقت.</p>
+            <p className="text-sm text-gray-500">{t('مفيش طرف دلوقتي ليك عنده وعليك له في نفس الوقت.')}</p>
           )}
         </Card>
       )}
-      <Card title="المقاصات السابقة">
-        <Table head={['التاريخ', 'الطرف', 'المبلغ', 'ملاحظات', 'الحالة']} empty={!rows?.length}>
+      <Card title={t('المقاصات السابقة')}>
+        <Table head={[t('التاريخ'), t('الطرف'), t('المبلغ'), t('ملاحظات'), t('الحالة')]} empty={!rows?.length}>
           {(rows ?? []).map((r) => (
             <tr key={r.id}>
               <Td>{fmtDate(r.settlement_date)}</Td>
@@ -96,7 +98,7 @@ export default async function SettlementsPage({ searchParams }: { searchParams: 
               </Td>
               <Td className="text-gray-600">{r.notes}</Td>
               <Td>
-                <Badge tone={docStatusTone[r.status]}>{docStatusLabel[r.status]}</Badge>
+                <Badge tone={docStatusTone[r.status]}>{t(docStatusLabel[r.status])}</Badge>
               </Td>
             </tr>
           ))}

@@ -1,3 +1,4 @@
+import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Flash, LinkButton, Money, PageHeader, Stat, inputCls, type SP } from '@/components/ui'
@@ -19,6 +20,7 @@ type Lead = {
 }
 
 export default async function CrmPage({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
   const monthStart = `${today().slice(0, 7)}-01`
@@ -43,21 +45,21 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
     supabase.from('car_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'open'),
   ])
   const leads = (data ?? []) as unknown as Lead[]
-  const t = today()
-  const due = leads.filter((l) => activeStages.includes(l.stage as never) && l.next_follow_up && l.next_follow_up <= t)
+  const todayStr = today()
+  const due = leads.filter((l) => activeStages.includes(l.stage as never) && l.next_follow_up && l.next_follow_up <= todayStr)
   const closed = (wonMonth ?? 0) + (lostMonth ?? 0)
   const rate = closed ? Math.round(((wonMonth ?? 0) / closed) * 100) : null
 
   return (
     <>
       <PageHeader
-        title="إدارة العملاء"
-        subtitle="العملاء المحتملين من أول استفسار لحد الشراء"
+        title={t('إدارة العملاء')}
+        subtitle={t('العملاء المحتملين من أول استفسار لحد الشراء')}
         actions={
           <>
-            <LinkButton href="/crm/new">عميل محتمل جديد</LinkButton>
+            <LinkButton href="/crm/new">{t('عميل محتمل جديد')}</LinkButton>
             <LinkButton href="/crm/requests" variant="secondary">
-              طلبات العربيات ({openRequests ?? 0})
+              {t('طلبات العربيات (')}{openRequests ?? 0})
             </LinkButton>
           </>
         }
@@ -65,23 +67,23 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
       <Flash sp={sp} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="عملاء جدد الشهر ده" value={newThisMonth ?? 0} />
-        <Stat label="متابعات مستحقة النهارده" value={due.length} hint={due.length ? 'متعلّمة بالأحمر في اللوحة' : 'مفيش متأخرات'} />
-        <Stat label="اشتروا الشهر ده" value={wonMonth ?? 0} hint={`وما اشتروش ${lostMonth ?? 0}`} />
-        <Stat label="نسبة التحويل" value={rate === null ? '—' : `${rate}%`} hint="من اللي اتقفلوا الشهر ده" />
+        <Stat label={t('عملاء جدد الشهر ده')} value={newThisMonth ?? 0} />
+        <Stat label={t('متابعات مستحقة النهارده')} value={due.length} hint={due.length ? t('متعلّمة بالأحمر في اللوحة') : t('مفيش متأخرات')} />
+        <Stat label={t('اشتروا الشهر ده')} value={wonMonth ?? 0} hint={tf(t, 'وما اشتروش {0}', lostMonth ?? 0)} />
+        <Stat label={t('نسبة التحويل')} value={rate === null ? '—' : `${rate}%`} hint={t('من اللي اتقفلوا الشهر ده')} />
       </div>
 
       <form className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={sp.q} placeholder="اسم، تليفون، أو العربية المطلوبة" className={`${inputCls} max-w-xs bg-white`} />
+        <input name="q" defaultValue={sp.q} placeholder={t('اسم، تليفون، أو العربية المطلوبة')} className={`${inputCls} max-w-xs bg-white`} />
         <select name="source" defaultValue={sp.source ?? ''} className={`${inputCls} max-w-[11rem]`}>
-          <option value="">كل المصادر</option>
-          {Object.entries(leadSourceLabel).map(([k, l]) => (
+          <option value="">{t('كل المصادر')}</option>
+          {Object.entries(tm(t, leadSourceLabel)).map(([k, l]) => (
             <option key={k} value={k}>
               {l}
             </option>
           ))}
         </select>
-        <button className="rounded-lg border border-gray-300 bg-white px-4 text-sm">عرض</button>
+        <button className="rounded-lg border border-gray-300 bg-white px-4 text-sm">{t('عرض')}</button>
       </form>
 
       <div className="flex gap-4 overflow-x-auto pb-4">
@@ -90,19 +92,19 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
           return (
             <section key={stage} className="w-72 shrink-0 rounded-xl bg-gray-100 p-3">
               <h2 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
-                {leadStageLabel[stage]}
+                {t(leadStageLabel[stage])}
                 <span className="rounded-full bg-white px-2 text-xs text-gray-600">{col.length}</span>
               </h2>
               <div className="space-y-2">
                 {col.map((l) => {
-                  const overdue = l.next_follow_up && l.next_follow_up <= t
+                  const overdue = l.next_follow_up && l.next_follow_up <= todayStr
                   return (
                     <div key={l.id} className={`rounded-lg border bg-white p-3 text-sm ${overdue ? 'border-red-300' : 'border-gray-200'}`}>
                       <Link href={`/crm/${l.id}`} className="font-semibold text-brand-700">
                         {l.name}
                       </Link>
                       <div className="mt-0.5 text-xs text-gray-500">
-                        {leadSourceLabel[l.source]}
+                        {t(leadSourceLabel[l.source])}
                         {l.phone && (
                           <>
                             {' · '}
@@ -115,25 +117,25 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
                       )}
                       {l.budget && (
                         <div className="mt-1 text-xs text-gray-600">
-                          الميزانية <Money v={l.budget} />
+                          {t('الميزانية')} <Money v={l.budget} />
                         </div>
                       )}
                       <div className="mt-2 flex items-center justify-between gap-2">
                         {l.next_follow_up ? (
-                          <Badge tone={overdue ? 'red' : 'gray'}>متابعة {fmtDate(l.next_follow_up)}</Badge>
+                          <Badge tone={overdue ? 'red' : 'gray'}>{t('متابعة')} {fmtDate(l.next_follow_up)}</Badge>
                         ) : (
                           <span />
                         )}
                         <form action={moveStage} className="flex">
                           <input type="hidden" name="lead_id" value={l.id} />
                           <select name="stage" defaultValue={l.stage} className="rounded border border-gray-200 px-1 py-0.5 text-xs">
-                            {Object.entries(leadStageLabel).map(([k, lab]) => (
+                            {Object.entries(tm(t, leadStageLabel)).map(([k, lab]) => (
                               <option key={k} value={k} disabled={k === 'lost'}>
                                 {lab}
                               </option>
                             ))}
                           </select>
-                          <button className="mr-1 rounded border border-gray-200 px-1.5 text-xs">نقل</button>
+                          <button className="ms-1 rounded border border-gray-200 px-1.5 text-xs">{t('نقل')}</button>
                         </form>
                       </div>
                     </div>
@@ -145,7 +147,7 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
         })}
       </div>
       <p className="text-xs text-gray-500">
-        &quot;ما اشتراش&quot; بيتحدد من صفحة العميل عشان تكتب السبب. العملاء اللي اشتروا أو ما اشتروش مش ظاهرين في اللوحة.
+        {t('"ما اشتراش" بيتحدد من صفحة العميل عشان تكتب السبب. العملاء اللي اشتروا أو ما اشتروش مش ظاهرين في اللوحة.')}
       </p>
     </>
   )
