@@ -32,6 +32,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/cars', 'مخزون السيارات', 'car', (c) => c.allow('cars')],
       ['/sales', 'فواتير المبيعات', 'tag', (c) => c.allow('sales')],
       ['/crm', 'العملاء المحتملين', 'lead', (c) => c.allow('crm')],
+      ['/crm/activity', 'نشاط فريق المبيعات', 'activity', (c) => c.allow('crm')],
       ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
     ],
   ],

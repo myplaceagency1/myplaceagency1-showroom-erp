@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Field, Flash, LinkButton, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
-import { activityLabel, leadSourceLabel, leadStageLabel, leadStageTone } from '@/lib/labels'
+import { activityLabel, callResultLabel, interestLabel, interestTone, leadSourceLabel, leadStageLabel, leadStageTone } from '@/lib/labels'
+import { QuickCall } from '@/components/quick-call'
 import { fmtDate } from '@/lib/format'
 import { addActivity, addRequest, closeRequest, convertToCustomer, updateLead, updateStage } from '../actions'
 
@@ -45,6 +46,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
           <span className="flex flex-wrap items-center gap-3">
             {lead.name}
             <Badge tone={leadStageTone[lead.stage]}>{t(leadStageLabel[lead.stage])}</Badge>
+            {lead.interest_level && <Badge tone={interestTone[lead.interest_level]}>{tm(t, interestLabel)[lead.interest_level]}</Badge>}
           </span>
         }
         subtitle={
@@ -63,10 +65,17 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               </>
             )}
             {' · '}{t('اتسجل')} {fmtDate(lead.created_at)}
+            {lead.last_contact_at && (
+              <>
+                {' · '}
+                {t('آخر تواصل')} {fmtDate(lead.last_contact_at)}
+              </>
+            )}
           </>
         }
         actions={
           <>
+            <QuickCall leadId={lead.id} phone={lead.phone} name={lead.name} back={`/crm/${lead.id}`} followUp={lead.next_follow_up} />
             {allow('calendar', 'create') && (
               <LinkButton href={`/calendar/new?lead=${lead.id}${lead.car_id ? `&car=${lead.car_id}` : ''}`} variant="secondary">
                 {t('حدد ميعاد')}
@@ -94,7 +103,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             <form action={addActivity} className="grid gap-4 sm:grid-cols-3">
               {hid}
               <Field label={t('النوع')}>
-                <select name="kind" className={inputCls}>
+                <select name="kind" className={inputCls} defaultValue="call">
                   {Object.entries(tm(t, activityLabel)).map(([k, l]) => (
                     <option key={k} value={k}>
                       {l}
@@ -102,9 +111,28 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                   ))}
                 </select>
               </Field>
-              <div className="sm:col-span-2">
+              <Field label={t('نتيجة المكالمة')} hint={t('للمكالمات بس')}>
+                <select name="result" className={inputCls} defaultValue="answered">
+                  {Object.entries(tm(t, callResultLabel)).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t('العميل مهتم؟')}>
+                <select name="interest" className={inputCls} defaultValue="">
+                  <option value="">—</option>
+                  {Object.entries(tm(t, interestLabel)).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div className="sm:col-span-3">
                 <Field label={t('حصل إيه')}>
-                  <input name="notes" required className={inputCls} placeholder={t('مثلًا: مهتم بس مستني مرتب الشهر')} />
+                  <input name="notes" className={inputCls} placeholder={t('مثلًا: مهتم بس مستني مرتب الشهر')} />
                 </Field>
               </div>
               <Field label={t('المتابعة الجاية')}>
@@ -121,8 +149,10 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               <ol className="space-y-3">
                 {acts.map((a) => (
                   <li key={a.id} className="flex gap-3 text-sm">
-                    <span className="mt-0.5 shrink-0">
+                    <span className="mt-0.5 flex shrink-0 flex-col items-start gap-1">
                       <Badge>{t(activityLabel[a.kind])}</Badge>
+                      {a.result && a.result !== 'answered' && <Badge tone="gray">{tm(t, callResultLabel)[a.result]}</Badge>}
+                      {a.interest && <Badge tone={interestTone[a.interest]}>{tm(t, interestLabel)[a.interest]}</Badge>}
                     </span>
                     <div className="flex-1">
                       <p>{a.notes}</p>

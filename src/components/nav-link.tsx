@@ -7,7 +7,7 @@ import { NavIcon } from './nav-icon'
 /** رابط في القايمة الجانبية الغامقة */
 export function NavLink({ href, icon, children, badge }: { href: string; icon?: string; children: React.ReactNode; badge?: number }) {
   const path = usePathname()
-  const active = path === href || path.startsWith(href + '/')
+  const active = path === href || (path.startsWith(href + '/') && !(href === '/crm' && path.startsWith('/crm/activity')))
   return (
     <Link
       href={href}

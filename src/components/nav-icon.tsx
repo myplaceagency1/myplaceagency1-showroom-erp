@@ -91,6 +91,8 @@ const P: Record<string, React.ReactNode> = {
   spark: <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3ZM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />,
   chat: <path d="M4 5h16v11H9l-5 4V5Z" />,
+  phone: <path d="M5 4h3.5l1.8 4.4-2.2 1.4a11 11 0 0 0 6.1 6.1l1.4-2.2L20 15.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" />,
+  activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
   plus: <path d="M12 5v14M5 12h14" />,
   tree: (
     <>

@@ -180,3 +180,22 @@ export const sourceTypeLabel: Record<string, string> = {
   reversal: 'قيد عكسي',
   payroll: 'رواتب',
 }
+
+export const callResultLabel: Record<string, string> = {
+  answered: 'رد',
+  no_answer: 'ما ردش',
+  busy: 'مشغول / قفل',
+  wrong_number: 'رقم غلط',
+}
+export const interestLabel: Record<string, string> = {
+  very_interested: 'مهتم جدًا',
+  interested: 'مهتم',
+  thinking: 'محتاج يفكر',
+  not_interested: 'مش مهتم',
+}
+export const interestTone: Record<string, Tone> = {
+  very_interested: 'green',
+  interested: 'blue',
+  thinking: 'amber',
+  not_interested: 'red',
+}

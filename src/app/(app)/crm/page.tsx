@@ -2,7 +2,8 @@ import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Flash, LinkButton, Money, PageHeader, Stat, inputCls, type SP } from '@/components/ui'
-import { activeStages, leadSourceLabel, leadStageLabel } from '@/lib/labels'
+import { activeStages, interestLabel, interestTone, leadSourceLabel, leadStageLabel } from '@/lib/labels'
+import { QuickCall } from '@/components/quick-call'
 import { fmtDate, today } from '@/lib/format'
 import { moveStage } from './actions'
 
@@ -12,6 +13,8 @@ type Lead = {
   phone: string | null
   source: string
   stage: string
+  interest_level: string | null
+  last_contact_at: string | null
   interest: string | null
   budget: number | null
   next_follow_up: string | null
@@ -27,7 +30,7 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
 
   let q = supabase
     .from('leads')
-    .select('id, name, phone, source, stage, interest, budget, next_follow_up, updated_at, car:cars!leads_tenant_id_car_id_fkey(make, model)')
+    .select('id, name, phone, source, stage, interest, budget, next_follow_up, updated_at, interest_level, last_contact_at, car:cars!leads_tenant_id_car_id_fkey(make, model)')
     .eq('tenant_id', tenantId)
     .order('next_follow_up', { ascending: true, nullsFirst: false })
     .order('updated_at', { ascending: false })
@@ -58,6 +61,9 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
         actions={
           <>
             <LinkButton href="/crm/new">{t('عميل محتمل جديد')}</LinkButton>
+            <LinkButton href="/crm/activity" variant="secondary">
+              {t('نشاط فريق المبيعات')}
+            </LinkButton>
             <LinkButton href="/crm/import" variant="secondary">
               {t('استيراد ليدز من إكسيل')}
             </LinkButton>
@@ -106,9 +112,17 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
                   const overdue = l.next_follow_up && l.next_follow_up <= todayStr
                   return (
                     <div key={l.id} className={`rounded-lg border bg-white p-3 text-sm ${overdue ? 'border-red-300' : 'border-gray-200'}`}>
-                      <Link href={`/crm/${l.id}`} className="font-semibold text-brand-700">
-                        {l.name}
-                      </Link>
+                      <div className="flex items-start justify-between gap-2">
+                        <Link href={`/crm/${l.id}`} className="font-semibold text-brand-700">
+                          {l.name}
+                        </Link>
+                        <QuickCall leadId={l.id} phone={l.phone} name={l.name} back="/crm" followUp={l.next_follow_up} compact />
+                      </div>
+                      {l.interest_level && (
+                        <div className="mt-1">
+                          <Badge tone={interestTone[l.interest_level]}>{tm(t, interestLabel)[l.interest_level]}</Badge>
+                        </div>
+                      )}
                       <div className="mt-0.5 text-xs text-gray-500">
                         {t(leadSourceLabel[l.source])}
                         {l.phone && (

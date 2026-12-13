@@ -48,24 +48,30 @@ export async function moveStage(fd: FormData) {
   redirect('/crm')
 }
 
+const RESULTS = ['answered', 'no_answer', 'busy', 'wrong_number']
+const INTERESTS = ['very_interested', 'interested', 'thinking', 'not_interested']
+
 export async function addActivity(fd: FormData) {
   const { supabase, tenantId } = await getContext()
   const id = str(fd, 'lead_id')!
-  const { error } = await supabase.from('lead_activities').insert({
-    tenant_id: tenantId,
-    lead_id: id,
-    kind: str(fd, 'kind') ?? 'note',
-    notes: str(fd, 'notes'),
-  })
-  if (error) flash(leadPath(id), 'error', dbError(error))
+  const back = str(fd, 'back') ?? leadPath(id)
+  const kind = str(fd, 'kind') ?? 'note'
+  const result = kind === 'call' && RESULTS.includes(str(fd, 'result') ?? '') ? str(fd, 'result') : null
+  const reached = kind !== 'note' && (kind !== 'call' || (result ?? 'answered') === 'answered')
+  const interest = reached && INTERESTS.includes(str(fd, 'interest') ?? '') ? str(fd, 'interest') : null
+  const notes = str(fd, 'notes')
+  if (kind === 'note' && !notes) flash(back, 'error', 'اكتب الملاحظة')
+  const { error } = await supabase.from('lead_activities').insert({ tenant_id: tenantId, lead_id: id, kind, result, interest, notes })
+  if (error) flash(back, 'error', dbError(error))
   const next = str(fd, 'next_follow_up')
   const { data: lead } = await supabase.from('leads').select('stage').eq('id', id).single()
-  const patch: Record<string, unknown> = { next_follow_up: next }
-  if (lead?.stage === 'new') patch.stage = 'contacted'
-  if (str(fd, 'kind') === 'test_drive' && ['new', 'contacted', 'visit'].includes(lead?.stage)) patch.stage = 'test_drive'
-  if (str(fd, 'kind') === 'visit' && ['new', 'contacted'].includes(lead?.stage)) patch.stage = 'visit'
-  await supabase.from('leads').update(patch).eq('id', id)
-  flash(leadPath(id), 'ok', 'اتسجلت المتابعة')
+  const patch: Record<string, unknown> = {}
+  if (fd.has('next_follow_up')) patch.next_follow_up = next
+  if (reached && lead?.stage === 'new') patch.stage = 'contacted'
+  if (kind === 'test_drive' && ['new', 'contacted', 'visit'].includes(lead?.stage)) patch.stage = 'test_drive'
+  if (kind === 'visit' && ['new', 'contacted'].includes(lead?.stage)) patch.stage = 'visit'
+  if (Object.keys(patch).length) await supabase.from('leads').update(patch).eq('id', id)
+  flash(back, 'ok', kind === 'call' ? 'اتسجلت المكالمة' : 'اتسجلت المتابعة')
 }
 
 export async function updateLead(fd: FormData) {
