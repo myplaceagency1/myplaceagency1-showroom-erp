@@ -8,6 +8,12 @@
   --color-brand-100: #d9e8ff;
   --color-brand-600: #1f5fd1;
   --color-brand-700: #1a4fae;
+  --color-ignite-50: #fff1f2;
+  --color-ignite-100: #ffe1e4;
+  --color-ignite-400: #ff4d5e;
+  --color-ignite-500: #ee1b31;
+  --color-ignite-600: #d10f25;
+  --color-ignite-700: #ad0c1f;
 }
 
 :root {
@@ -105,6 +111,10 @@ html.dark {
   --color-gray-600: oklch(70.7% 0.022 261.325);
   --color-brand-50: #13264a;
   --color-brand-100: #1c3566;
+  --color-ignite-50: #2c0a10;
+  --color-ignite-100: #43101a;
+  --color-ignite-600: #ff5466;
+  --color-ignite-700: #ff7a87;
 }
 html.dark .bg-white {
   background-color: var(--surface);

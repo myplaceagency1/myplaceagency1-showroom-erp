@@ -1,0 +1,240 @@
+/* الصفحة التعريفية — حركات وتأثيرات */
+.lp {
+  font-family: 'Alexandria Variable', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --accent: var(--color-ignite-500);
+}
+
+/* ظهور مع النزول (بيشتغل بس لما الجافاسكريبت يكون شغال) */
+.lp-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 80ms);
+}
+.lp-motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* نور الماوس على الكروت */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spot]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 13%, transparent), transparent 45%);
+}
+[data-spot]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 60%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+[data-spot]:hover::before,
+[data-spot]:hover::after {
+  opacity: 1;
+}
+
+/* ميل الكروت */
+[data-tilt] {
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+[data-tilt] .lp-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(500px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.14), transparent 45%);
+}
+[data-tilt]:hover .lp-glare {
+  opacity: 1;
+}
+[data-magnet] {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* المسرح: كشاف بيتبع الماوس، العربية بتتحرك عكسه شوية */
+.lp-stage {
+  --sx: 0.5;
+  --sy: 0.4;
+  --wheel: 0deg;
+}
+.lp-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(34rem 26rem at calc(var(--sx) * 100%) calc(var(--sy) * 100%), rgba(255, 238, 205, 0.13), transparent 70%),
+    radial-gradient(60rem 40rem at calc(var(--sx) * 100%) -10%, rgba(238, 27, 49, 0.1), transparent 70%);
+}
+.lp-car {
+  transform: translate3d(calc((var(--sx) - 0.5) * -26px), calc((var(--sy) - 0.4) * -10px), 0) rotate(calc((var(--sx) - 0.5) * -1.2deg));
+}
+.lp-tag {
+  transform: translate3d(calc((var(--sx) - 0.5) * 34px), calc((var(--sy) - 0.4) * 22px), 0);
+}
+.lp-tag-2 {
+  transform: translate3d(calc((var(--sx) - 0.5) * 48px), calc((var(--sy) - 0.4) * -18px), 0);
+}
+.lp-stage .lp-wheel {
+  transform: rotate(var(--wheel));
+}
+.lp-beam {
+  transform-origin: 100% 50%;
+  transform: rotate(calc((var(--sy) - 0.45) * 22deg));
+  opacity: calc(0.45 + (1 - var(--sx)) * 0.55);
+}
+.lp-paint-swatch[aria-pressed='true'] {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* في الإنجليزي العربية بتبص ناحية اليمين عشان الشعاع مايعديش على الكلام */
+[dir='ltr'] .lp-flip {
+  transform: scaleX(-1);
+}
+
+/* الطريق: العربية بتمشي مع النزول */
+[data-road] {
+  --p: 0;
+  --wheel: 0deg;
+}
+.lp-road-car {
+  inset-inline-start: calc(var(--p) * (100% - 7rem));
+}
+[dir='ltr'] .lp-road-car svg {
+  transform: scaleX(-1);
+}
+[data-road] .lp-wheel {
+  transform: rotate(var(--wheel));
+}
+.lp-road-fill {
+  width: calc(var(--p) * 100%);
+}
+.lp-stop {
+  transition:
+    border-color 0.3s,
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+
+/* يوم في معرضك */
+[data-day] {
+  --p: 0;
+}
+.lp-day-fill {
+  height: calc(var(--p) * 100%);
+}
+[data-day] [data-time] {
+  opacity: 0.45;
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+[data-day] [data-time][data-active] {
+  opacity: 1;
+  transform: translateX(calc(var(--lp-dir, 1) * -6px));
+}
+[dir='rtl'] [data-day] {
+  --lp-dir: -1;
+}
+[data-day] [data-time] .lp-dot {
+  transition:
+    transform 0.3s,
+    background 0.3s,
+    box-shadow 0.3s;
+}
+[data-day] [data-time][data-active] .lp-dot {
+  transform: scale(1.35);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+/* شريط ماركات بيتحرك */
+.lp-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lp-marquee 38s linear infinite;
+}
+.lp-marquee:hover .lp-marquee-track {
+  animation-play-state: paused;
+}
+.lp-marquee-track.rev {
+  animation-direction: reverse;
+}
+@keyframes lp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+[dir='rtl'] .lp-marquee-track {
+  animation-name: lp-marquee-rtl;
+}
+@keyframes lp-marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* خطوط الطريق في الهيرو */
+.lp-lanes {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 38px, transparent 38px 76px);
+  animation: lp-lanes 1.4s linear infinite;
+}
+@keyframes lp-lanes {
+  to {
+    background-position: 76px 0;
+  }
+}
+.lp-float {
+  animation: lp-float 6s ease-in-out infinite;
+}
+@keyframes lp-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+.lp-pulse {
+  animation: lp-pulse 2.4s ease-in-out infinite;
+}
+@keyframes lp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
