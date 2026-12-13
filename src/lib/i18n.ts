@@ -5,7 +5,8 @@ import { translate, tm, tf, type Lang } from './i18n-shared'
 export type { Lang }
 export { translate, tm, tf }
 
-export const getLang = cache(async (): Promise<Lang> => ((await cookies()).get('lang')?.value === 'en' ? 'en' : 'ar'))
+// الإنجليزي هو اللغة الأساسية، والعربي بيتفعل لما المستخدم يختاره
+export const getLang = cache(async (): Promise<Lang> => ((await cookies()).get('lang')?.value === 'ar' ? 'ar' : 'en'))
 
 import type { T } from './i18n-shared'
 export type { T }
