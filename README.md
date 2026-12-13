@@ -18,6 +18,7 @@
    - `20261213000007_approvals_payroll.sql`
    - `20261213000008_own_payments.sql`
    - `20261213000009_payroll_employees.sql`
+   - `20261213000012_sales_activity.sql` — نتيجة المكالمات واهتمام العميل وتقرير نشاط البياعين
    - `20261213000011_whatsapp.sql` — ربط واتساب بيزنس ومحادثات العملاء
    - `20261213000010_calendar_demo.sql` — التقويم والمواعيد، وطلبات العرض التجريبي من الصفحة التعريفية
 3. من **Authentication > URL Configuration** حط رابط الموقع في Site URL، وضيف `https://موقعك/auth/confirm` في Redirect URLs (وكمان `http://localhost:3000/auth/confirm` للتجربة).
