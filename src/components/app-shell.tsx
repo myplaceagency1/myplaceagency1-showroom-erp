@@ -85,6 +85,9 @@ export async function AppShell({
                 <NavLink href="/platform" icon="globe">
                   {t('إدارة المنصة')}
                 </NavLink>
+                <NavLink href="/platform/bulletin" icon="tag">
+                  {t('إدارة نشرة السوق')}
+                </NavLink>
               </div>
             )}
           </nav>

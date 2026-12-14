@@ -24,6 +24,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/dashboard', 'لوحة التحكم', 'home', (c) => c.allow('dashboard')],
       ['/approvals', 'اعتماد المستندات', 'approve', (c) => c.allow('payments', 'post') || c.allow('sales', 'post')],
       ['/calendar', 'التقويم والمواعيد', 'calendar', (c) => c.allow('calendar')],
+      ['/bulletin', 'نشرة السوق والأسعار', 'tag', () => true],
     ],
   ],
   [
