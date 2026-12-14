@@ -4,6 +4,7 @@
 const FILES = new Set([
   'toyota', 'hyundai', 'kia', 'nissan', 'chery', 'mg', 'changan', 'geely', 'byd', 'chevrolet', 'mitsubishi', 'renault', 'peugeot', 'citroen', 'skoda', 'volkswagen',
   'suzuki', 'haval', 'jetour', 'baic', 'jac', 'xpeng', 'mercedes-benz', 'bmw', 'audi', 'jeep', 'ford', 'opel', 'proton', 'exeed', 'leapmotor', 'foton',
+  'soueast', 'jaecoo', 'zeekr', 'dongfeng', 'bestune', 'mazda', 'omoda', 'avatr', 'deepal',
 ])
 
 // الأسامي العربي والشائعة للماركة ← اسم الملف
@@ -13,6 +14,8 @@ const ALIAS: Record<string, string> = {
   سكودا: 'skoda', 'فولكس فاجن': 'volkswagen', فولكس: 'volkswagen', vw: 'volkswagen', سوزوكي: 'suzuki', هافال: 'haval', جيتور: 'jetour', بايك: 'baic', جاك: 'jac',
   'اكس بينج': 'xpeng', مرسيدس: 'mercedes-benz', 'مرسيدس بنز': 'mercedes-benz', mercedes: 'mercedes-benz', 'بي إم دبليو': 'bmw', 'بي ام دبليو': 'bmw', أودي: 'audi',
   اودي: 'audi', جيب: 'jeep', فورد: 'ford', أوبل: 'opel', اوبل: 'opel', بروتون: 'proton', إكسيد: 'exeed', اكسيد: 'exeed', 'ليب موتور': 'leapmotor', فوتون: 'foton',
+  ساوايست: 'soueast', سوايست: 'soueast', سوإيست: 'soueast', جايكو: 'jaecoo', زيكر: 'zeekr', 'دونج فينج': 'dongfeng', 'دونغ فنغ': 'dongfeng',
+  بستيون: 'bestune', مازدا: 'mazda', أومودا: 'omoda', اومودا: 'omoda', أفاتر: 'avatr', افاتر: 'avatr', ديبال: 'deepal',
 }
 
 export const brandSlug = (name: string) => {
