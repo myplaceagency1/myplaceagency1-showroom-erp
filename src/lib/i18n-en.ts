@@ -1279,4 +1279,12 @@ export const en: Record<string, string> = {
   "هدف كل بائع النهارده والشهر ده، والعملاء اللي محتاجين حد يكلمهم": "Each salesperson's targets for today and this month, and leads that need a call",
   "هدف مخصص": "Custom target",
   "هدفي النهارده": "My targets today",
+  "لوحة المتابعة": "Pipeline",
+  "ما اشتروش": "Didn't buy",
+  "كل العملاء": "All leads",
+  "العربية / الطلب": "Car / request",
+  "آخر تحديث": "Last update",
+  "ملف العميل وكشف حسابه": "Customer file & statement",
+  "العميل اتنقل لـ\"اشتروا\" واتسجل في العملاء": "Moved to \"Bought\" and saved as a customer",
+  "\"ما اشتراش\" بيتحدد من صفحة العميل عشان تكتب السبب. اللي اشتروا وما اشتروش موجودين في التبويبات اللي فوق.": "\"Didn't buy\" is set from the lead page so you can write the reason. Bought and didn't-buy leads are in the tabs above.",
 }

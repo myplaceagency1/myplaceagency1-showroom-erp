@@ -2,7 +2,8 @@ import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { Badge, Flash, LinkButton, Money, PageHeader, Stat, inputCls, type SP } from '@/components/ui'
-import { activeStages, interestLabel, interestTone, leadSourceLabel, leadStageLabel } from '@/lib/labels'
+import { activeStages, interestLabel, interestTone, leadSourceLabel, leadStageLabel, leadStageTone } from '@/lib/labels'
+import { Table, Td } from '@/components/ui'
 import { QuickCall } from '@/components/quick-call'
 import { fmtDate, today } from '@/lib/format'
 import { moveStage } from './actions'
@@ -48,6 +49,29 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
     supabase.from('car_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('status', 'open'),
   ])
   const leads = (data ?? []) as unknown as Lead[]
+  const view = ['won', 'lost', 'all'].includes(sp.v ?? '') ? sp.v! : 'board'
+  let lq = supabase
+    .from('leads')
+    .select(
+      'id, name, phone, source, stage, interest, budget, interest_level, lost_reason, party_id, updated_at, created_at, last_contact_at, car:cars!leads_tenant_id_car_id_fkey(make, model)',
+    )
+    .eq('tenant_id', tenantId)
+    .order('updated_at', { ascending: false })
+    .limit(500)
+  if (view === 'won' || view === 'lost') lq = lq.eq('stage', view)
+  if (sp.source) lq = lq.eq('source', sp.source)
+  if (sp.q) {
+    const term = sp.q.replace(/[,()%*]/g, ' ').trim()
+    if (term) lq = lq.or(`name.ilike.*${term}*,phone.ilike.*${term}*,interest.ilike.*${term}*`)
+  }
+  const { data: listData } = view === 'board' ? { data: [] } : await lq
+  const listRows = (listData ?? []) as unknown as (Lead & { lost_reason: string | null; party_id: string | null; created_at: string })[]
+  const tabs: [string, string][] = [
+    ['board', 'لوحة المتابعة'],
+    ['won', 'اشتروا'],
+    ['lost', 'ما اشتروش'],
+    ['all', 'كل العملاء'],
+  ]
   const todayStr = today()
   const due = leads.filter((l) => activeStages.includes(l.stage as never) && l.next_follow_up && l.next_follow_up <= todayStr)
   const closed = (wonMonth ?? 0) + (lostMonth ?? 0)
@@ -81,11 +105,20 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label={t('عملاء جدد الشهر ده')} value={newThisMonth ?? 0} />
         <Stat label={t('متابعات مستحقة النهارده')} value={due.length} hint={due.length ? t('متعلّمة بالأحمر في اللوحة') : t('مفيش متأخرات')} />
-        <Stat label={t('اشتروا الشهر ده')} value={wonMonth ?? 0} hint={tf(t, 'وما اشتروش {0}', lostMonth ?? 0)} />
+        <Stat label={t('اشتروا الشهر ده')} value={wonMonth ?? 0} hint={tf(t, 'وما اشتروش {0}', lostMonth ?? 0)} href="/crm?v=won" />
         <Stat label={t('نسبة التحويل')} value={rate === null ? '—' : `${rate}%`} hint={t('من اللي اتقفلوا الشهر ده')} />
       </div>
 
+      <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1 text-sm">
+        {tabs.map(([k, l]) => (
+          <Link key={k} href={k === 'board' ? '/crm' : `/crm?v=${k}`} className={`whitespace-nowrap rounded-lg px-4 py-2 font-medium ${view === k ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+            {t(l)}
+          </Link>
+        ))}
+      </div>
+
       <form className="mb-4 flex flex-wrap gap-2">
+        {view !== 'board' && <input type="hidden" name="v" value={view} />}
         <input name="q" defaultValue={sp.q} placeholder={t('اسم، تليفون، أو العربية المطلوبة')} className={`${inputCls} max-w-xs bg-white`} />
         <select name="source" defaultValue={sp.source ?? ''} className={`${inputCls} max-w-[11rem]`}>
           <option value="">{t('كل المصادر')}</option>
@@ -98,6 +131,42 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
         <button className="rounded-lg border border-gray-300 bg-white px-4 text-sm">{t('عرض')}</button>
       </form>
 
+      {view !== 'board' && (
+        <Table
+          head={[t('العميل'), t('التليفون'), t('المرحلة'), t('الاهتمام'), t('العربية / الطلب'), t('الميزانية'), view === 'won' ? t('تاريخ الشراء') : view === 'lost' ? t('السبب') : t('آخر تحديث'), '']}
+          empty={!listRows.length}
+        >
+          {listRows.map((l) => (
+            <tr key={l.id}>
+              <Td>
+                <Link href={`/crm/${l.id}`} className="font-medium text-brand-700 hover:underline">
+                  {l.name}
+                </Link>
+                <div className="text-xs text-gray-500">{t(leadSourceLabel[l.source])}</div>
+              </Td>
+              <Td>
+                <span dir="ltr">{l.phone ?? '—'}</span>
+              </Td>
+              <Td>
+                <Badge tone={leadStageTone[l.stage]}>{tm(t, leadStageLabel)[l.stage]}</Badge>
+              </Td>
+              <Td>{l.interest_level ? <Badge tone={interestTone[l.interest_level]}>{tm(t, interestLabel)[l.interest_level]}</Badge> : '—'}</Td>
+              <Td className="max-w-56 truncate">{l.car ? `${l.car.make} ${l.car.model}` : (l.interest ?? '—')}</Td>
+              <Td>{l.budget ? <Money v={l.budget} /> : '—'}</Td>
+              <Td className={view === 'lost' ? 'max-w-56 whitespace-normal text-gray-600' : ''}>{view === 'lost' ? (l.lost_reason ?? '—') : fmtDate(l.updated_at)}</Td>
+              <Td>
+                {l.party_id && (
+                  <Link href={`/parties/${l.party_id}`} className="text-xs text-brand-700 hover:underline">
+                    {t('ملف العميل وكشف حسابه')}
+                  </Link>
+                )}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      )}
+
+      {view === 'board' && (
       <div className="flex gap-4 overflow-x-auto pb-4">
         {activeStages.map((stage) => {
           const col = leads.filter((l) => l.stage === stage)
@@ -166,9 +235,12 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
           )
         })}
       </div>
-      <p className="text-xs text-gray-500">
-        {t('"ما اشتراش" بيتحدد من صفحة العميل عشان تكتب السبب. العملاء اللي اشتروا أو ما اشتروش مش ظاهرين في اللوحة.')}
-      </p>
+      )}
+      {view === 'board' && (
+        <p className="text-xs text-gray-500">
+          {t('"ما اشتراش" بيتحدد من صفحة العميل عشان تكتب السبب. اللي اشتروا وما اشتروش موجودين في التبويبات اللي فوق.')}
+        </p>
+      )}
     </>
   )
 }

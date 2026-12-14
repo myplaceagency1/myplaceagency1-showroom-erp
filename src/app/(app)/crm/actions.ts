@@ -26,6 +26,27 @@ export async function createLead(fd: FormData) {
   redirect(`${leadPath(data.id)}?ok=${encodeURIComponent('اتسجل العميل المحتمل')}`)
 }
 
+/** العميل اللي اشترى بيتسجل لوحده كعميل في الأطراف عشان بياناته وكشف حسابه يفضلوا موجودين */
+async function ensureCustomer(supabase: Awaited<ReturnType<typeof getContext>>['supabase'], tenantId: string, leadId: string) {
+  const { data: lead } = await supabase.from('leads').select('name, phone, party_id').eq('id', leadId).single()
+  if (!lead || lead.party_id) return
+  let partyId: string | null = null
+  if (lead.phone) {
+    const { data: same } = await supabase.from('parties').select('id').eq('tenant_id', tenantId).eq('phone', lead.phone).limit(1)
+    partyId = same?.[0]?.id ?? null
+    if (partyId) await supabase.from('parties').update({ is_customer: true }).eq('id', partyId)
+  }
+  if (!partyId) {
+    const { data: party } = await supabase
+      .from('parties')
+      .insert({ tenant_id: tenantId, name: lead.name, phone: lead.phone, is_customer: true })
+      .select('id')
+      .single()
+    partyId = party?.id ?? null
+  }
+  if (partyId) await supabase.from('leads').update({ party_id: partyId }).eq('id', leadId)
+}
+
 export async function updateStage(fd: FormData) {
   const { supabase, tenantId } = await getContext()
   const id = str(fd, 'lead_id')!
@@ -37,14 +58,21 @@ export async function updateStage(fd: FormData) {
     .update({ stage, lost_reason: stage === 'lost' ? lostReason : null, next_follow_up: str(fd, 'next_follow_up') })
     .eq('id', id)
   if (error) flash(leadPath(id), 'error', dbError(error))
+  if (stage === 'won') await ensureCustomer(supabase, tenantId, id)
   await supabase.from('lead_activities').insert({ tenant_id: tenantId, lead_id: id, kind: 'note', notes: `المرحلة اتغيرت` + (lostReason ? `: ${lostReason}` : '') })
   flash(leadPath(id), 'ok', 'اتحدثت المرحلة')
 }
 
 export async function moveStage(fd: FormData) {
-  const { supabase } = await getContext()
-  const { error } = await supabase.from('leads').update({ stage: str(fd, 'stage') }).eq('id', str(fd, 'lead_id'))
+  const { supabase, tenantId } = await getContext()
+  const id = str(fd, 'lead_id')!
+  const stage = str(fd, 'stage')
+  const { error } = await supabase.from('leads').update({ stage }).eq('id', id)
   if (error) flash('/crm', 'error', dbError(error))
+  if (stage === 'won') {
+    await ensureCustomer(supabase, tenantId, id)
+    flash('/crm?v=won', 'ok', 'العميل اتنقل لـ"اشتروا" واتسجل في العملاء')
+  }
   redirect('/crm')
 }
 
