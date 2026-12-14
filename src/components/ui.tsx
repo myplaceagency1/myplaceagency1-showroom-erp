@@ -145,6 +145,7 @@ export async function Table({
         noMatch: t('مفيش نتايج للبحث ده'),
         more: t('اعرض أكتر ({0} باقيين)'),
         count: t('{0} من {1}'),
+        excel: t('تصدير إكسيل'),
       }}
     >
       {empty ? null : children}

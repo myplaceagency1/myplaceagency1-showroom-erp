@@ -1,6 +1,8 @@
 import { LogoMark } from '@/components/logo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
+import { PHOTOS } from '@/components/landing/photos'
 import '@fontsource-variable/alexandria'
 import '@/components/landing/landing.css'
 import { getLang, getT } from '@/lib/i18n'
@@ -23,7 +25,6 @@ import {
   FLOW,
   MAKES,
   NAV_LINKS,
-  PAINTS,
   PLANS,
   ROLES,
   SECURITY,
@@ -138,31 +139,14 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </div>
 
           <div className="relative h-[22rem] sm:h-[26rem] lg:h-[30rem]">
-            {/* أرضية المعرض */}
-            <div aria-hidden className="absolute inset-x-[4%] bottom-[11%] h-24 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,240,210,.20),transparent)]" />
-            <div aria-hidden className="absolute inset-x-[12%] bottom-[15%] h-12 rounded-[50%] border border-white/10 shadow-[0_0_60px_rgba(255,255,255,.05)_inset]" />
-            {/* العربية وانعكاسها وشعاع الفانوس */}
-            <div className="lp-car absolute inset-x-[0%] bottom-[19%] sm:inset-x-[2%]">
-              <div className="lp-flip relative">
-              <div
-                aria-hidden
-                className="lp-beam absolute top-[46%] h-[34%] w-[120%]"
-                style={{
-                  right: '91%',
-                  background: 'linear-gradient(270deg, rgba(255,247,214,.42), rgba(255,247,214,.08) 55%, transparent 90%)',
-                  clipPath: 'polygon(100% 42%, 0 0, 0 100%, 100% 58%)',
-                  filter: 'blur(5px)',
-                  mixBlendMode: 'screen',
-                }}
-              />
-              <Car id="hero" className="relative w-full drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[86%] h-[45%] overflow-hidden opacity-20 [mask-image:linear-gradient(#000,transparent_65%)]">
-                <Car id="hero-r" className="w-full -scale-y-100 blur-[1.5px]" />
-              </div>
-              </div>
+            {/* صورة حقيقية من صالة العرض بتتحرك مع الماوس */}
+            <div className="lp-car absolute inset-[3%] overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_40px_80px_rgba(0,0,0,.55)]">
+              <Image src={PHOTOS.hero.src} alt={t(PHOTOS.hero.alt)} fill priority sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,11,0)_45%,rgba(8,9,11,.75))]" />
+              <div aria-hidden className="absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/10" />
             </div>
             {/* تيكت السعر */}
-            <div className="lp-tag lp-float absolute top-[2%] start-[0%] rounded-2xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm shadow-2xl backdrop-blur-md">
+            <div className="lp-tag lp-float absolute top-[0%] start-[0%] rounded-2xl border border-white/10 bg-white/[.06] px-4 py-3 text-sm shadow-2xl backdrop-blur-md">
               <div className="text-xs text-zinc-400">{t('سعر البيع')}</div>
               <div className="font-bold tabular-nums" dir="ltr">
                 1,250,000 {t('ج.م')}
@@ -178,25 +162,6 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 +86,500
               </div>
               <div className="text-xs text-zinc-500">{t('بعد مصاريف التجهيز')}</div>
-            </div>
-            {/* ألوان العربية */}
-            <div className="absolute inset-x-0 bottom-1 flex items-center justify-center gap-3">
-              <span className="text-xs text-zinc-500">{t('غيّر اللون')}:</span>
-              {PAINTS.map(([name, c1, c2, hi], i) => (
-                <button
-                  key={name}
-                  type="button"
-                  title={t(name)}
-                  aria-label={t(name)}
-                  aria-pressed={i === 0}
-                  data-paint={`${c1},${c2},${hi}`}
-                  className="lp-paint-swatch h-6 w-6 rounded-full border border-white/30 transition hover:scale-110"
-                  style={{ background: `linear-gradient(135deg, ${hi}, ${c1} 45%, ${c2})` }}
-                />
-              ))}
-              <span data-paint-label className="w-20 text-xs text-zinc-400">
-                {t(PAINTS[0][0])}
-              </span>
             </div>
           </div>
         </div>
@@ -257,6 +222,31 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       </section>
 
       {/* السيستم من جوه: لوحة بتميل مع الماوس */}
+      {/* من صالة العرض لتسليم المفتاح: صور حقيقية */}
+      <section className="pb-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHead kicker={t('على أرض المعرض')} title={t('معمول لشغل الصالة الحقيقي، مش للمكتب بس')} sub={t('البياع بيسجل العميل والمكالمة من موبايله، والمحاسب بيعتمد الفلوس من مكتبه، والمدير شايف كل حاجة في نفس اللحظة.')} />
+          <div className="mt-12 grid gap-4 lg:grid-cols-3 lg:grid-rows-2">
+            {(
+              [
+                [PHOTOS.showroom, 'المخزون كله قدامك', 'كل عربية بتكلفتها ومصاريفها وأيامها في المعرض وربحها المتوقع.', 'lg:col-span-2 lg:row-span-2 min-h-[20rem] lg:min-h-[34rem]'],
+                [PHOTOS.deal, 'البيعة بتتقفل صح', 'فاتورة وعقد وقيد في الحسابات تلقائيًا، كاش أو تقسيط أو تمويل بنكي.', 'min-h-[16rem]'],
+                [PHOTOS.handover, 'تسليم من غير لخبطة', 'المفتاح مايتسلمش غير لما الفلوس تتحصل والمستند يتعتمد.', 'min-h-[16rem]'],
+              ] as const
+            ).map(([ph, title, body, cls], i) => (
+              <figure key={title} data-reveal style={{ ['--d' as string]: i }} className={`group relative overflow-hidden rounded-3xl bg-gray-900 ${cls}`}>
+                <Image src={ph.src} alt={t(ph.alt)} fill sizes={i === 0 ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, 100vw'} className="object-cover transition duration-700 group-hover:scale-[1.04]" />
+                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(0,0,0,.78))]" />
+                <figcaption className="absolute inset-x-0 bottom-0 p-6 text-white">
+                  <div className="text-lg font-bold">{t(title)}</div>
+                  <p className="mt-1 max-w-md text-sm text-zinc-300">{t(body)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="relative overflow-hidden bg-[#08090b] py-24 text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50rem_24rem_at_50%_0%,rgba(238,27,49,.18),transparent)]" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
@@ -514,8 +504,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 </li>
               ))}
             </ul>
-            <div className="mt-10 hidden opacity-80 lg:block">
-              <Car id="demo" className="w-80" />
+            <div className="relative mt-10 hidden aspect-[16/10] max-w-md overflow-hidden rounded-3xl border border-white/10 lg:block">
+              <Image src={PHOTOS.keys.src} alt={t(PHOTOS.keys.alt)} fill sizes="28rem" className="object-cover" />
             </div>
           </div>
           <div data-reveal className="rounded-3xl bg-white p-6 text-gray-900 shadow-2xl sm:p-8">
@@ -642,6 +632,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             </span>
           </div>
         </div>
+        <p className="mx-auto mt-6 max-w-7xl px-4 text-[11px] text-gray-400 sm:px-6">
+          {t('الصور')}: {[PHOTOS.hero, PHOTOS.showroom, PHOTOS.handover].map((p) => p.credit).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}
+        </p>
       </footer>
     </div>
   )

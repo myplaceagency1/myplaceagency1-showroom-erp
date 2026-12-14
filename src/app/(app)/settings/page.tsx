@@ -6,6 +6,50 @@ import { dbError, flash, str } from '@/lib/form'
 import { headers } from 'next/headers'
 import { randomBytes } from 'node:crypto'
 import { aiEnabled } from '@/lib/ai/client'
+import { adminClient } from '@/lib/supabase/admin'
+import { sendDigest } from '@/lib/digest'
+
+const splitList = (v: string | null) =>
+  (v ?? '')
+    .split(/[\s,،;]+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+
+async function saveNotify(fd: FormData) {
+  'use server'
+  const { supabase, tenantId } = await getContext()
+  const emails = splitList(str(fd, 'emails'))
+  const bad = emails.find((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
+  if (bad) flash('/settings#notify', 'error', `الإيميل ده مش مظبوط: ${bad}`)
+  // أرقام واتساب بالصيغة الدولية من غير + (زي 201001234567)
+  const numbers = splitList(str(fd, 'whatsapp_numbers')).map((n) => n.replace(/[^0-9]/g, '').replace(/^0(?=1)/, '20'))
+  const { error } = await supabase.from('notify_settings').upsert({
+    tenant_id: tenantId,
+    daily_digest: fd.get('daily_digest') === 'on',
+    emails,
+    whatsapp_numbers: numbers,
+    wa_template: str(fd, 'wa_template'),
+    wa_template_lang: str(fd, 'wa_template_lang') ?? 'ar',
+    updated_at: new Date().toISOString(),
+  })
+  if (error) flash('/settings#notify', 'error', dbError(error))
+  flash('/settings#notify', 'ok', 'اتحفظت إعدادات التنبيهات')
+}
+
+async function testNotify() {
+  'use server'
+  const { supabase, tenantId, tenantName, allow } = await getContext()
+  if (!allow('settings', 'edit')) flash('/settings#notify', 'error', 'مش مسموحلك')
+  const db = adminClient()
+  if (!db) flash('/settings#notify', 'error', 'لازم SUPABASE_SERVICE_ROLE_KEY في Vercel علشان الإرسال يشتغل')
+  const { data: s } = await supabase.from('notify_settings').select('tenant_id, emails, whatsapp_numbers, wa_template, wa_template_lang').eq('tenant_id', tenantId).maybeSingle()
+  if (!s || (!s.emails.length && !s.whatsapp_numbers.length)) flash('/settings#notify', 'error', 'احفظ إيميل أو رقم واتساب الأول')
+  const r = await sendDigest(db!, s!, tenantName)
+  const failed = Object.entries(r).filter(([, v]) => v !== 'sent' && v !== 'skipped')
+  if ('skipped' in r && r.skipped) flash('/settings#notify', 'ok', 'مفيش تنبيهات النهارده، فماتبعتش حاجة')
+  if (failed.length) flash('/settings#notify', 'error', failed.map(([k, v]) => `${k}: ${v}`).join(' · '))
+  flash('/settings#notify', 'ok', 'اتبعت الملخص')
+}
 
 async function updateTenant(fd: FormData) {
   'use server'
@@ -62,6 +106,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
     supabase.from('branches').select('*').eq('tenant_id', tenantId).order('created_at'),
   ])
   const { data: waRows } = await supabase.rpc('whatsapp_status', { p_tenant: tenantId })
+  const { data: notify } = await supabase.from('notify_settings').select('*').eq('tenant_id', tenantId).maybeSingle()
+  const resendKey = !!process.env.RESEND_API_KEY
   const wa = (waRows as { phone_number_id: string; display_phone: string | null; verify_token: string; agent_enabled: boolean; agent_instructions: string | null; has_app_secret: boolean }[] | null)?.[0]
   const h = await headers()
   const webhookUrl = `https://${h.get('x-forwarded-host') ?? h.get('host')}/api/whatsapp/webhook`
@@ -173,6 +219,54 @@ export default async function SettingsPage({ searchParams }: { searchParams: SP 
                   <SubmitButton variant="danger" confirm={t('متأكد إنك عايز تلغي ربط واتساب؟')}>
                     {t('إلغاء الربط')}
                   </SubmitButton>
+                </form>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card title={t('التنبيهات والملخص اليومي')} className="xl:col-span-2">
+          <div id="notify" className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+            <form action={saveNotify} className="grid gap-4 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
+                <input type="checkbox" name="daily_digest" defaultChecked={notify?.daily_digest ?? false} disabled={!owner} />
+                {t('ابعت ملخص يومي الصبح بالتنبيهات: الشيكات المستحقة، المستندات المستنية اعتماد، الحجوزات اللي بتخلص، وطلبات الاستيراد الواصلة')}
+              </label>
+              <Field label={t('الإيميلات (افصل بينهم بفاصلة)')}>
+                <input name="emails" dir="ltr" defaultValue={(notify?.emails ?? []).join(', ')} className={inputCls} placeholder="owner@showroom.com" disabled={!owner} />
+              </Field>
+              <Field label={t('أرقام واتساب (افصل بينهم بفاصلة)')}>
+                <input name="whatsapp_numbers" dir="ltr" defaultValue={(notify?.whatsapp_numbers ?? []).join(', ')} className={inputCls} placeholder="01001234567" disabled={!owner} />
+              </Field>
+              <Field label={t('اسم قالب واتساب المعتمد (اختياري)')}>
+                <input name="wa_template" dir="ltr" defaultValue={notify?.wa_template ?? ''} className={inputCls} placeholder="daily_summary" disabled={!owner} />
+              </Field>
+              <Field label={t('لغة القالب')}>
+                <input name="wa_template_lang" dir="ltr" defaultValue={notify?.wa_template_lang ?? 'ar'} className={inputCls} disabled={!owner} />
+              </Field>
+              {owner && (
+                <div className="flex flex-wrap gap-2 sm:col-span-2">
+                  <SubmitButton>{t('حفظ إعدادات التنبيهات')}</SubmitButton>
+                </div>
+              )}
+            </form>
+            <div className="space-y-3 rounded-xl bg-gray-50 p-4 text-sm">
+              <p className="text-gray-600">{t('جرس التنبيهات فوق بيشتغل لكل موظف حسب صلاحياته من غير أي إعداد. الملخص اليومي بيتبعت الساعة 6:43 الصبح بتوقيت القاهرة.')}</p>
+              <p className="text-gray-600">{t('واتساب بيمنع إن المعرض يبدأ رسالة من غير قالب معتمد من Meta. اعمل قالب فيه متغير واحد {{1}} وحط اسمه هنا.')}</p>
+              <ul className="space-y-1 border-t border-gray-200 pt-3 text-xs">
+                <li className={resendKey ? 'text-green-700' : 'text-red-700'}>
+                  {resendKey ? '✓' : '✗'} RESEND_API_KEY {t('(للإيميل)')}
+                </li>
+                <li className={serviceKey ? 'text-green-700' : 'text-red-700'}>
+                  {serviceKey ? '✓' : '✗'} SUPABASE_SERVICE_ROLE_KEY
+                </li>
+                <li className={notify?.last_sent_at ? 'text-green-700' : 'text-gray-500'}>
+                  {notify?.last_sent_at ? `✓ ${t('آخر إرسال')} ${new Date(notify.last_sent_at).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })}` : t('لسه ماتبعتش ملخص')}
+                </li>
+              </ul>
+              {owner && notify && (
+                <form action={testNotify}>
+                  <SubmitButton variant="secondary">{t('ابعت ملخص تجريبي دلوقتي')}</SubmitButton>
                 </form>
               )}
             </div>

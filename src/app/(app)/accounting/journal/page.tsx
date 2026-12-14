@@ -1,4 +1,5 @@
 import { PrintButton } from '@/components/print-button'
+import { ExportButton } from '@/components/export-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getT, tf, tm } from '@/lib/i18n'
@@ -64,7 +65,7 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, '{0} قيد في الفترة. كل قيد بيتعمل تلقائيًا من المستند بتاعه، والتصحيح بقيد عكسي.', count ?? 0)} actions={<PrintButton />} />
+      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, '{0} قيد في الفترة. كل قيد بيتعمل تلقائيًا من المستند بتاعه، والتصحيح بقيد عكسي.', count ?? 0)} actions={<><ExportButton label={t('تصدير إكسيل')} target="#journal-export" /><PrintButton /></>} />
       <AccTabs active="/accounting/journal" />
       <PeriodForm from={from} to={to}>
         <label className="text-sm">
@@ -80,7 +81,7 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
         </label>
       </PeriodForm>
 
-      <div className="space-y-4">
+      <div id="journal-export" className="space-y-4" data-export-prefix-head={JSON.stringify([t('رقم القيد'), t('التاريخ'), t('البيان')])}>
         {entries.map((e) => {
           const lines = [...e.journal_lines].sort((a, b) => Number(b.debit) - Number(a.debit))
           const total = lines.reduce((s, l) => s + Number(l.debit), 0)
@@ -107,7 +108,7 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
               }
             >
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm" data-export-prefix={JSON.stringify([String(e.entry_no), e.entry_date, e.description ?? ''])}>
                   <thead>
                     <tr className="border-b border-gray-200 text-gray-500">
                       <th className="px-3 py-2 text-start font-medium">{t('الحساب')}</th>
@@ -130,7 +131,7 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
                         <td className="px-3 py-2">{Number(l.credit) > 0 && <Money v={l.credit} />}</td>
                       </tr>
                     ))}
-                    <tr className="bg-gray-50 font-semibold">
+                    <tr className="bg-gray-50 font-semibold" data-export-skip="">
                       <td className="px-3 py-2" colSpan={2}>
                         {t('الإجمالي')}
                       </td>

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getT, tf } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { Badge, Card, PageHeader, Td, inputCls, type SP } from '@/components/ui'
+import { ExportButton } from '@/components/export-button'
 import { TZ, localToUtc, addDays, todayLocal } from '@/lib/tz'
 
 const PAGE = 50
@@ -136,7 +137,7 @@ export default async function AuditPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <PageHeader title={t('سجل الحركات')} subtitle={t('مين عمل إيه وإمتى، على كل حاجة اتسجلت أو اتعدلت في السيستم')} />
+      <PageHeader title={t('سجل الحركات')} subtitle={t('مين عمل إيه وإمتى، على كل حاجة اتسجلت أو اتعدلت في السيستم')} actions={<ExportButton label={t('تصدير إكسيل')} />} />
 
       <form className="mb-4 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 print:hidden">
         <input type="date" name="from" defaultValue={from} className={inputCls} aria-label={t('من')} />

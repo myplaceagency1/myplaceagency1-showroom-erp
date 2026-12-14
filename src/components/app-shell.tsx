@@ -9,6 +9,7 @@ import { Assistant } from '@/components/assistant'
 import { aiEnabled } from '@/lib/ai/client'
 import { LogoMark } from '@/components/logo'
 import { CommandPalette } from '@/components/command-palette'
+import { NotificationBell } from '@/components/notification-bell'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -131,6 +132,7 @@ export async function AppShell({
                   hint: t('↑ ↓ للتنقل · Enter للفتح · Esc للقفل'),
                 }}
               />
+              <NotificationBell labels={{ title: t('التنبيهات'), empty: t('مفيش حاجة محتاجة انتباهك دلوقتي.'), markAll: t('اعتبرهم اتقروا'), button: t('التنبيهات') }} />
               <div className="hidden md:block">
                 <ThemeSwitch initial={theme} compact />
               </div>

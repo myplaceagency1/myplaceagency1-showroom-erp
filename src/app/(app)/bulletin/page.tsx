@@ -5,6 +5,7 @@ import { Card, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { PrintButton } from '@/components/print-button'
 import { fmtDate } from '@/lib/format'
 import { BrandLogo } from '@/components/brand-logo'
+import { ExportButton } from '@/components/export-button'
 
 const sourceName = (url: string) => (/contactcars\.com/.test(url) ? 'كونتكت كارز' : new URL(url).hostname.replace(/^www\./, ''))
 
@@ -40,7 +41,12 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
       <PageHeader
         title={t('نشرة السوق')}
         subtitle={last ? tf(t, 'آخر مواصفات وأسعار رسمية وأخبار ووكلاء · آخر تحديث للأسعار {0}', fmtDate(last)) : t('آخر مواصفات وأسعار رسمية وأخبار ووكلاء')}
-        actions={<PrintButton />}
+        actions={
+          <>
+            {tab === 'prices' && <ExportButton label={t('تصدير إكسيل')} target="#bulletin-prices" />}
+            <PrintButton />
+          </>
+        }
       />
       <div className="mb-6 flex gap-1 rounded-xl border border-gray-200 bg-white p-1 text-sm print:hidden">
         {(
@@ -96,7 +102,7 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
             }
           >
             {shown.length ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" id="bulletin-prices">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 text-gray-500">
