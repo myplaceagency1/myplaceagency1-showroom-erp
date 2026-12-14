@@ -1629,4 +1629,6 @@ export const en: Record<string, string> = {
   "لازم SUPABASE_SERVICE_ROLE_KEY في Vercel علشان الإرسال يشتغل": "SUPABASE_SERVICE_ROLE_KEY must be set in Vercel for sending to work",
   "احفظ إيميل أو رقم واتساب الأول": "Save an email or WhatsApp number first",
   "مش مسموحلك": "Not allowed",
+  "المخزون": "Inventory",
+  "العملاء وفريق المبيعات": "Customers & sales team",
 }

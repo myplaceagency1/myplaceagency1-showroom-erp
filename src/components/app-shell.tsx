@@ -10,6 +10,7 @@ import { aiEnabled } from '@/lib/ai/client'
 import { LogoMark } from '@/components/logo'
 import { CommandPalette } from '@/components/command-palette'
 import { NotificationBell } from '@/components/notification-bell'
+import { NavGroup } from '@/components/nav-group'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -67,19 +68,23 @@ export async function AppShell({
 
           {tenantSwitcher}
 
-          <nav className="flex-1 space-y-5">
-            {groups.map(([title, items]) => (
-              <div key={title ?? 'main'}>
-                {title && <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-slate-500">{t(title)}</div>}
-                <div className="space-y-0.5">
-                  {items.map(([href, label, icon]) => (
-                    <NavLink key={href} href={href} icon={icon} badge={href === '/approvals' ? pending : 0}>
-                      {t(label)}
-                    </NavLink>
-                  ))}
+          <nav className="flex-1 space-y-4">
+            {groups.map(([title, items]) => {
+              const links = items.map(([href, label, icon]) => (
+                <NavLink key={href} href={href} icon={icon} badge={href === '/approvals' ? pending : 0}>
+                  {t(label)}
+                </NavLink>
+              ))
+              return title ? (
+                <NavGroup key={title} id={title} title={t(title)} hrefs={items.map(([h]) => h)}>
+                  {links}
+                </NavGroup>
+              ) : (
+                <div key="main" className="space-y-0.5">
+                  {links}
                 </div>
-              </div>
-            ))}
+              )
+            })}
             {isPlatformAdmin && (
               <div>
                 <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-slate-500">{t('المنصة')}</div>

@@ -28,16 +28,26 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     ],
   ],
   [
-    'المخزون والمبيعات',
+    'المخزون',
     [
       ['/cars', 'مخزون السيارات', 'car', (c) => c.allow('cars')],
       ['/cars/consignment', 'مخزون الأمانات', 'contacts', (c) => c.allow('cars')],
       ['/imports', 'استيراد حسب الطلب', 'globe', (c) => c.allow('cars')],
-      ['/sales', 'فواتير المبيعات', 'tag', (c) => c.allow('sales')],
+    ],
+  ],
+  [
+    'المبيعات',
+    [
+      ['/sales', 'فواتير المبيعات', 'invoice', (c) => c.allow('sales')],
+      ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
+    ],
+  ],
+  [
+    'العملاء وفريق المبيعات',
+    [
       ['/crm', 'العملاء المحتملين', 'lead', (c) => c.allow('crm')],
       ['/crm/activity', 'نشاط فريق المبيعات', 'activity', (c) => c.allow('crm')],
-      ['/crm/targets', 'الأهداف والتنبيهات', 'approve', (c) => c.allow('crm')],
-      ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
+      ['/crm/targets', 'الأهداف والتنبيهات', 'target', (c) => c.allow('crm')],
     ],
   ],
   [
@@ -45,7 +55,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     [
       ['/payments', 'سندات القبض والصرف', 'cash', (c) => c.allow('payments') || c.allow('payments', 'create')],
       ['/cash-boxes', 'الخزائن والحسابات البنكية', 'bank', (c) => c.allow('cash_boxes')],
-      ['/cheques', 'الشيكات', 'journal', (c) => c.allow('payments') || c.allow('cash_boxes')],
+      ['/cheques', 'الشيكات', 'cheque', (c) => c.allow('payments') || c.allow('cash_boxes')],
       ['/finance', 'رأس المال والعهد والسلف', 'wallet', (c) => c.allow('cash_boxes') || c.allow('payments', 'create')],
       ['/settlements', 'المقاصات', 'swap', (c) => c.allow('settlements')],
     ],
