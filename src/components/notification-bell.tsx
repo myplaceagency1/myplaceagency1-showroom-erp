@@ -88,11 +88,11 @@ export function NotificationBell({ labels }: { labels: Labels }) {
         onClick={() => setOpen((o) => !o)}
         aria-label={labels.button}
         aria-expanded={open}
-        className="relative grid h-10 w-10 place-items-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+        className="relative grid h-10 w-10 place-items-center rounded-xl text-gray-600 hover:bg-gray-100"
       >
-        <NavIcon name="bell" className="h-5 w-5" />
+        <NavIcon name="bell" />
         {unread > 0 && (
-          <span className="absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums">
+          <span className="absolute top-1 end-1 grid h-4 min-w-4 place-items-center rounded-full bg-ignite-500 px-1 text-[10px] font-bold text-white tabular-nums">
             {unread > 9 ? '9+' : unread}
           </span>
         )}

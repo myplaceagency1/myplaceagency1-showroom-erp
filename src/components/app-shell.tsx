@@ -137,14 +137,6 @@ export async function AppShell({
                 <ThemeSwitch initial={theme} compact />
               </div>
               <LangSwitch className="hidden md:block" />
-              {canApprove && (
-                <Link href="/approvals" className="relative grid h-10 w-10 place-items-center rounded-xl text-gray-600 hover:bg-gray-100" aria-label={t('الموافقات')}>
-                  <NavIcon name="bell" />
-                  {pending > 0 && (
-                    <span className="absolute top-1.5 end-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-ignite-500 px-1 text-[10px] font-bold text-white">{pending}</span>
-                  )}
-                </Link>
-              )}
               <details className="relative">
                 <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-gray-100">
                   <span className="hidden text-end sm:block">
