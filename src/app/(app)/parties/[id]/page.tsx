@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -34,6 +35,7 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
         subtitle={t('كشف الحساب وبيانات الطرف')}
         actions={
           <>
+            <PrintButton label="طباعة كشف الحساب" />
             <LinkButton href={`/payments/new?party=${id}&direction=in`}>{t('تحصيل منه')}</LinkButton>
             <LinkButton href={`/payments/new?party=${id}&direction=out`} variant="secondary">
               {t('دفع له')}

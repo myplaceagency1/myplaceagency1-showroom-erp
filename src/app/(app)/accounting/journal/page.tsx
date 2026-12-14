@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getT, tf, tm } from '@/lib/i18n'
@@ -63,7 +64,7 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, '{0} قيد في الفترة. كل قيد بيتعمل تلقائيًا من المستند بتاعه، والتصحيح بقيد عكسي.', count ?? 0)} />
+      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, '{0} قيد في الفترة. كل قيد بيتعمل تلقائيًا من المستند بتاعه، والتصحيح بقيد عكسي.', count ?? 0)} actions={<PrintButton />} />
       <AccTabs active="/accounting/journal" />
       <PeriodForm from={from} to={to}>
         <label className="text-sm">

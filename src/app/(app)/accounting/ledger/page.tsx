@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getT, tf, tm } from '@/lib/i18n'
@@ -65,6 +66,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: SP })
       <PageHeader
         title={t('الحسابات العامة')}
         subtitle={acc ? tf(t, 'دفتر أستاذ حساب {0} من {1} لحد {2}', `${acc.code} ${t(acc.name)}`, fmtDate(from), fmtDate(to)) : undefined}
+        actions={<PrintButton />}
       />
       <AccTabs active="/accounting/ledger" />
       <PeriodForm from={from} to={to}>

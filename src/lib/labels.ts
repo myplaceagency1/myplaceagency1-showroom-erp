@@ -55,6 +55,8 @@ export const partyFlags = [
   ['is_agent', 'وكيل'],
   ['is_financier', 'جهة تمويل'],
   ['is_broker', 'سمسار'],
+  ['is_partner', 'شريك'],
+  ['is_employee', 'موظف'],
 ] as const
 
 export type Tone = 'gray' | 'green' | 'amber' | 'blue' | 'red'

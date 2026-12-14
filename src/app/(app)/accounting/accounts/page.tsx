@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getT, tm } from '@/lib/i18n'
@@ -59,7 +60,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHeader title={t('الحسابات العامة')} subtitle={t('دليل الحسابات بأرصدتها الحالية. السيستم بيقيد على الحسابات دي تلقائيًا مع كل حركة.')} />
+      <PageHeader title={t('الحسابات العامة')} subtitle={t('دليل الحسابات بأرصدتها الحالية. السيستم بيقيد على الحسابات دي تلقائيًا مع كل حركة.')} actions={<PrintButton />} />
       <AccTabs active="/accounting/accounts" />
       <Flash sp={sp} />
       <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">

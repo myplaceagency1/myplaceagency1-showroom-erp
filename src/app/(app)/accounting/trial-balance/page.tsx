@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import { redirect } from 'next/navigation'
 import { getT, tf, tm } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
@@ -47,7 +48,7 @@ export default async function TrialBalance({ searchParams }: { searchParams: SP 
 
   return (
     <>
-      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, 'ميزان المراجعة من {0} لحد {1}', fmtDate(from), fmtDate(to))} />
+      <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, 'ميزان المراجعة من {0} لحد {1}', fmtDate(from), fmtDate(to))} actions={<PrintButton />} />
       <AccTabs active="/accounting/trial-balance" />
       <PeriodForm from={from} to={to} />
       <Card

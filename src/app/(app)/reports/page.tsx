@@ -1,3 +1,4 @@
+import { PrintButton } from '@/components/print-button'
 import { AccTabs } from '../accounting/shared'
 import { getT, tf } from '@/lib/i18n'
 import Link from 'next/link'
@@ -48,7 +49,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <PageHeader title={t('القوائم المالية والتقارير')} subtitle={tf(t, 'من {0} إلى {1}', fmtDate(from), fmtDate(to))} />
+      <PageHeader title={t('القوائم المالية والتقارير')} subtitle={tf(t, 'من {0} إلى {1}', fmtDate(from), fmtDate(to))} actions={<PrintButton />} />
       {allow('accounting') && <AccTabs active="/reports" />}
       <form className="mb-6 flex flex-wrap items-end gap-2">
         <input type="date" name="from" defaultValue={from} className={`${inputCls} max-w-[10rem]`} />

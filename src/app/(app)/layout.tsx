@@ -44,6 +44,8 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     [
       ['/payments', 'سندات القبض والصرف', 'cash', (c) => c.allow('payments') || c.allow('payments', 'create')],
       ['/cash-boxes', 'الخزائن والحسابات البنكية', 'bank', (c) => c.allow('cash_boxes')],
+      ['/cheques', 'الشيكات', 'journal', (c) => c.allow('payments') || c.allow('cash_boxes')],
+      ['/finance', 'رأس المال والعهد والسلف', 'wallet', (c) => c.allow('cash_boxes') || c.allow('payments', 'create')],
       ['/settlements', 'المقاصات', 'swap', (c) => c.allow('settlements')],
     ],
   ],
@@ -54,6 +56,8 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/accounting/journal', 'القيود اليومية', 'journal', (c) => c.allow('accounting')],
       ['/accounting/ledger', 'دفتر الأستاذ', 'book', (c) => c.allow('accounting')],
       ['/accounting/trial-balance', 'ميزان المراجعة', 'scale', (c) => c.allow('accounting')],
+      ['/accounting/expenses', 'تحليل المصروفات', 'chart', (c) => c.allow('accounting') || c.allow('reports')],
+      ['/accounting/import', 'قيد يدوي ورفع من إكسيل', 'upload', (c) => c.allow('accounting', 'create')],
       ['/parties', 'حسابات العملاء والموردين', 'contacts', (c) => c.allow('parties')],
       ['/reports', 'القوائم المالية والتقارير', 'chart', (c) => c.allow('reports')],
     ],
