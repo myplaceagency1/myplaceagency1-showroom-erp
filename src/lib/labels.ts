@@ -199,3 +199,25 @@ export const interestTone: Record<string, Tone> = {
   thinking: 'amber',
   not_interested: 'red',
 }
+
+export const importStatusLabel: Record<string, string> = {
+  requested: 'طلب جديد',
+  ordered: 'اتطلبت من المورد',
+  shipped: 'اتشحنت',
+  at_port: 'وصلت الميناء',
+  customs: 'في الجمرك',
+  arrived: 'وصلت المعرض',
+  delivered: 'اتسلمت للعميل',
+  cancelled: 'اتلغى',
+}
+export const importStatusTone: Record<string, Tone> = {
+  requested: 'gray',
+  ordered: 'blue',
+  shipped: 'blue',
+  at_port: 'amber',
+  customs: 'amber',
+  arrived: 'green',
+  delivered: 'green',
+  cancelled: 'red',
+}
+export const importFlow = ['requested', 'ordered', 'shipped', 'at_port', 'customs', 'arrived', 'delivered'] as const

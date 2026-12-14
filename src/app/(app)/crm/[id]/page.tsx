@@ -75,6 +75,11 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         }
         actions={
           <>
+            {allow('cars', 'create') && (
+              <LinkButton href={`/imports/new?lead=${lead.id}`} variant="secondary">
+                {t('طلب استيراد')}
+              </LinkButton>
+            )}
             <QuickCall leadId={lead.id} phone={lead.phone} name={lead.name} back={`/crm/${lead.id}`} followUp={lead.next_follow_up} />
             {allow('calendar', 'create') && (
               <LinkButton href={`/calendar/new?lead=${lead.id}${lead.car_id ? `&car=${lead.car_id}` : ''}`} variant="secondary">

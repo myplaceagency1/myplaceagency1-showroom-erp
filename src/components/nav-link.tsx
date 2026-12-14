@@ -7,7 +7,9 @@ import { NavIcon } from './nav-icon'
 /** رابط في القايمة الجانبية الغامقة */
 export function NavLink({ href, icon, children, badge }: { href: string; icon?: string; children: React.ReactNode; badge?: number }) {
   const path = usePathname()
-  const active = path === href || (path.startsWith(href + '/') && !(href === '/crm' && (path.startsWith('/crm/activity') || path.startsWith('/crm/targets'))))
+  // الأقسام اللي ليها رابط خاص بيها جوه قسم تاني
+  const own = ['/crm/activity', '/crm/targets', '/cars/consignment']
+  const active = path === href || (path.startsWith(href + '/') && !own.some((o) => o !== href && o.startsWith(href + '/') && path.startsWith(o)))
   return (
     <Link
       href={href}
