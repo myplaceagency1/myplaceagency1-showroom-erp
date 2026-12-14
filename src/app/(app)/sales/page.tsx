@@ -42,7 +42,7 @@ export default async function SalesPage({ searchParams }: { searchParams: SP }) 
           <input type="date" name="to" defaultValue={sp.to} className={`${inputCls} max-w-[10rem]`} />
           <button className="rounded-lg border border-gray-300 px-4 py-2 text-sm">{t('عرض')}</button>
         </form>
-        <p className="mb-3 text-sm text-gray-500">{t('البيع بيبدأ من صفحة العربية، بزرار "بيع العربية".')}</p>
+        <p className="mb-3 text-sm text-gray-500">{t('تقدر تعمل فاتورة من زرار «فاتورة بيع جديدة»، أو من صفحة العربية نفسها.')}</p>
         <Table head={[t('التاريخ'), t('العربية'), t('العميل'), t('النوع'), t('السعر'), t('الحالة')]} empty={!sales?.length}>
           {(sales ?? []).map((s) => {
             const car = s.car as unknown as { make: string; model: string; model_year: number | null; vin: string }

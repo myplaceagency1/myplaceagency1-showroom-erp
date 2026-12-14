@@ -1,6 +1,9 @@
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { NavIcon } from './nav-icon'
+import { DataTable } from './data-table'
+import { Toast } from './toast'
+import { Suspense } from 'react'
 import type { Tone } from '@/lib/labels'
 
 export const inputCls =
@@ -65,14 +68,14 @@ export function Badge({ tone = 'gray', children }: { tone?: Tone; children: Reac
     gray: 'bg-gray-100 text-gray-700',
     green: 'bg-green-50 text-green-700',
     amber: 'bg-amber-50 text-amber-800',
-    blue: 'bg-brand-50 text-brand-700',
+    blue: 'bg-sky-50 text-sky-700',
     red: 'bg-red-50 text-red-700',
   }[tone]
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${t}`}>{children}</span>
 }
 
 const statTone = {
-  blue: 'bg-brand-50 text-brand-700',
+  blue: 'bg-sky-50 text-sky-700',
   green: 'bg-green-50 text-green-700',
   amber: 'bg-amber-50 text-amber-700',
   red: 'bg-red-50 text-red-700',
@@ -118,24 +121,34 @@ export function Stat({
   )
 }
 
-export async function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: boolean }) {
+export async function Table({
+  head,
+  children,
+  empty,
+  emptyText,
+  emptyAction,
+}: {
+  head: string[]
+  children: React.ReactNode
+  empty?: boolean
+  emptyText?: string
+  emptyAction?: React.ReactNode
+}) {
   const t = await getT()
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-gray-200 text-start text-gray-500">
-            {head.map((h) => (
-              <th key={h} className="whitespace-nowrap px-3 py-2 text-start font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">{children}</tbody>
-      </table>
-      {empty && <p className="py-8 text-center text-sm text-gray-500">{t('لسه مفيش بيانات')}</p>}
-    </div>
+    <DataTable
+      head={head}
+      emptyAction={emptyAction}
+      labels={{
+        search: t('بحث في الجدول…'),
+        empty: t(emptyText ?? 'لسه مفيش بيانات'),
+        noMatch: t('مفيش نتايج للبحث ده'),
+        more: t('اعرض أكتر ({0} باقيين)'),
+        count: t('{0} من {1}'),
+      }}
+    >
+      {empty ? null : children}
+    </DataTable>
   )
 }
 
@@ -173,7 +186,9 @@ export async function Flash({ sp }: { sp: { error?: string; ok?: string } }) {
     )
   if (sp.ok)
     return (
-      <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{t(sp.ok)}</div>
+      <Suspense>
+        <Toast text={t(sp.ok)} />
+      </Suspense>
     )
   return null
 }

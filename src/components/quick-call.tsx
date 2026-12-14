@@ -52,7 +52,7 @@ export function QuickCall({ leadId, phone, name, back, followUp, compact = false
               </div>
             </div>
             <button type="button" onClick={() => dlg.current?.close()} className="rounded-lg px-2 text-gray-500 hover:bg-gray-100" aria-label={t('إغلاق')}>
-              ✕
+              <NavIcon name="close" className="h-4 w-4" />
             </button>
           </div>
           <fieldset>

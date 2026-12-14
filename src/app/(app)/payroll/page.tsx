@@ -1,3 +1,4 @@
+import { NavIcon } from '@/components/nav-icon'
 import { getLang, getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -162,7 +163,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: SP }
           <div className="flex flex-wrap gap-2 text-sm">
             {(history ?? []).map((h) => (
               <Link key={h.id} href={back(h.period.slice(0, 7))} className="rounded-full border border-gray-200 bg-white px-3 py-1">
-                {h.period.slice(0, 7)} {h.status === 'posted' ? '✓' : ''}
+                {h.period.slice(0, 7)} {h.status === 'posted' && <NavIcon name="check" className="inline h-3.5 w-3.5 text-green-600" />}
               </Link>
             ))}
           </div>

@@ -133,7 +133,7 @@ export default async function TargetsPage({ searchParams }: { searchParams: SP }
                   )}
                 </div>
               ))}
-              {!list.length && <p className="text-sm text-gray-500">{t('مفيش تنبيهات. الفريق ماشي كويس 👌')}</p>}
+              {!list.length && <p className="text-sm text-gray-500">{t('مفيش تنبيهات. الفريق ماشي كويس.')}</p>}
             </div>
           </Card>
 

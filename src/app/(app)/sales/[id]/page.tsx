@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Field, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
+import { NavIcon } from '@/components/nav-icon'
 import { docStatusLabel, docStatusTone, methodLabel, saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
 import { cancelSale, deleteDraftSale, postSale } from '../actions'
@@ -59,7 +60,8 @@ export default async function SalePage({ params, searchParams }: { params: Promi
         actions={
           <>
             <LinkButton href={`/sales/${id}/invoice`} variant="secondary">
-              🖨 {t('طباعة الفاتورة')}
+              <NavIcon name="print" className="me-2 h-4 w-4" />
+              {t('طباعة الفاتورة')}
             </LinkButton>
             {s.status === 'posted' && Number(custBal?.net_balance) > 0 && (
               <LinkButton href={`/payments/new?party=${customer.id}&direction=in&sale=${id}`}>{t('تحصيل من العميل')}</LinkButton>

@@ -7,6 +7,8 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import type { Theme } from '@/lib/theme'
 import { Assistant } from '@/components/assistant'
 import { aiEnabled } from '@/lib/ai/client'
+import { LogoMark } from '@/components/logo'
+import { CommandPalette } from '@/components/command-palette'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -55,9 +57,7 @@ export async function AppShell({
       <aside className="fixed inset-y-0 start-0 z-50 w-72 -translate-x-full overflow-y-auto bg-[#0d1117] text-slate-300 transition-transform peer-checked:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:translate-x-0 rtl:translate-x-full rtl:peer-checked:translate-x-0 lg:rtl:translate-x-0">
         <div className="flex min-h-full flex-col px-3 py-4">
           <Link href="/dashboard" className="mb-5 flex items-center gap-3 px-2">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ignite-500 text-white shadow-lg shadow-ignite-500/30">
-              <NavIcon name="car" />
-            </span>
+            <LogoMark className="h-10 w-10 shrink-0 drop-shadow-[0_6px_14px_rgba(238,27,49,.3)]" />
             <span className="min-w-0">
               <span className="block truncate font-bold text-white">{tenantName}</span>
               <span className="block text-xs text-slate-500">{brand}</span>
@@ -118,6 +118,19 @@ export async function AppShell({
               <div className="text-xs text-gray-500">{t('إليك اللي بيحصل في المعرض النهارده')}</div>
             </div>
             <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
+              <CommandPalette
+                pages={groups.flatMap(([g, items]) => items.map(([href, label, icon]) => ({ href, label: t(label), icon, group: g ? t(g) : '' })))}
+                labels={{
+                  placeholder: t('دوّر على صفحة أو عربية أو عميل…'),
+                  pages: t('صفحة'),
+                  car: t('عربية'),
+                  party: t('عميل/مورد'),
+                  lead: t('عميل محتمل'),
+                  none: t('مفيش نتايج'),
+                  button: t('بحث سريع'),
+                  hint: t('↑ ↓ للتنقل · Enter للفتح · Esc للقفل'),
+                }}
+              />
               <div className="hidden md:block">
                 <ThemeSwitch initial={theme} compact />
               </div>

@@ -70,7 +70,13 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/payroll', 'الرواتب والعمولات', 'wallet', (c) => c.allow('payroll')],
     ],
   ],
-  ['النظام', [['/settings', 'إعدادات النظام', 'settings', (c) => c.allow('settings')]]],
+  [
+    'النظام',
+    [
+      ['/settings', 'إعدادات النظام', 'settings', (c) => c.allow('settings')],
+      ['/audit', 'سجل الحركات', 'clock', (c) => c.allow('users', 'edit')],
+    ],
+  ],
 ]
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

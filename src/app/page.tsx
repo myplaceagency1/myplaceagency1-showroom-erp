@@ -1,3 +1,4 @@
+import { LogoMark } from '@/components/logo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import '@fontsource-variable/alexandria'
@@ -649,9 +650,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
 function Logo({ brand, small = false }: { brand: string; small?: boolean }) {
   return (
     <Link href="/" className={`flex items-center gap-2 font-extrabold ${small ? 'text-base text-gray-800' : 'text-lg'}`}>
-      <span className={`grid place-items-center rounded-xl bg-ignite-500 text-white ${small ? 'h-7 w-7' : 'h-9 w-9'}`}>
-        <Icon name="car" className={small ? 'h-4 w-4' : 'h-5 w-5'} />
-      </span>
+      <LogoMark className={small ? 'h-7 w-7' : 'h-9 w-9'} />
       {brand}
     </Link>
   )

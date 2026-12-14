@@ -148,7 +148,7 @@ export function Assistant({ enabled }: { enabled: boolean }) {
                 </button>
               )}
               <button onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 hover:bg-white/15" aria-label={t('إغلاق')}>
-                ✕
+                <NavIcon name="close" className="h-4 w-4" />
               </button>
             </div>
           </div>

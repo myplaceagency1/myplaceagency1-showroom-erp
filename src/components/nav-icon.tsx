@@ -124,6 +124,15 @@ const P: Record<string, React.ReactNode> = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  search: <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15ZM21 21l-5.2-5.2" />,
+  print: <path d="M7 9V3.5h10V9M7 17H4.5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H17M7 14h10v6.5H7V14Z" />,
+  alert: <path d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17.2v.1" />,
+  inbox: <path d="M3.5 13.5 6 5h12l2.5 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5.5ZM3.5 13.5H8.5l1.2 2.5h4.6l1.2-2.5h5" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  sortUp: <path d="M8 15l4-4 4 4" />,
+  sortDown: <path d="M8 10l4 4 4-4" />,
+  sort: <path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4" />,
 }
 
 export function NavIcon({ name, className = 'h-5 w-5' }: { name: string; className?: string }) {

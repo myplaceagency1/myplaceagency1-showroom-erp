@@ -162,7 +162,7 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
                   </div>
                   {b.hotline && (
                     <a href={`tel:${b.hotline}`} className="mt-3 inline-block font-bold tabular-nums text-brand-700" dir="ltr">
-                      ☎ {b.hotline}
+                      {b.hotline}
                     </a>
                   )}
                   {br.length > 0 && (

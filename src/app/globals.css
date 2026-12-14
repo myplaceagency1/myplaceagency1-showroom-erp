@@ -4,10 +4,10 @@
 
 @theme {
   --font-sans: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif;
-  --color-brand-50: #eef5ff;
-  --color-brand-100: #d9e8ff;
-  --color-brand-600: #1f5fd1;
-  --color-brand-700: #1a4fae;
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe1e4;
+  --color-brand-600: #d4142a;
+  --color-brand-700: #a90f22;
   --color-ignite-50: #fff1f2;
   --color-ignite-100: #ffe1e4;
   --color-ignite-400: #ff4d5e;
@@ -109,8 +109,8 @@ html.dark {
   --color-blue-700: oklch(80.9% 0.105 251.813);
   --color-gray-400: oklch(44.6% 0.03 256.802);
   --color-gray-600: oklch(70.7% 0.022 261.325);
-  --color-brand-50: #13264a;
-  --color-brand-100: #1c3566;
+  --color-brand-50: #2c0a10;
+  --color-brand-100: #43101a;
   --color-ignite-50: #2c0a10;
   --color-ignite-100: #43101a;
   --color-ignite-600: #ff5466;
@@ -121,10 +121,10 @@ html.dark .bg-white {
 }
 html.dark .text-brand-700,
 html.dark .hover\:text-brand-700:hover {
-  color: #8fb6ff;
+  color: #ff7a87;
 }
 html.dark .border-brand-600 {
-  border-color: #3b79e6;
+  border-color: #ff5466;
 }
 html.dark input,
 html.dark select,
