@@ -1578,4 +1578,6 @@ export const en: Record<string, string> = {
   "تقدر تعمل فاتورة من زرار «فاتورة بيع جديدة»، أو من صفحة العربية نفسها.": "Create an invoice with the “New sales invoice” button, or from the car's own page.",
   "الأسعار الرسمية من الوكيل كما هي منشورة على كونتكت كارز، وممكن تتغير. اضغط على المصدر علشان تشوف الصفحة الأصلية.": "Official agent prices as published on ContactCars; they may change. Click the source to open the original page.",
   "كونتكت كارز": "ContactCars",
+  "مفيش سعر رسمي": "No official price",
+  "كونتكت كارز مش منزّل سعر وكيل رسمي للماركة دي حاليًا. أول ما يتنشر هيظهر هنا بعد المراجعة.": "ContactCars has no official agent price for this brand right now. It will appear here once published and reviewed.",
 }

@@ -74,7 +74,7 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
               >
                 <BrandLogo nameEn={b.name_en} className="mb-1.5 h-11 w-14" />
                 <span className="text-sm font-bold">{name(b)}</span>
-                <span className="text-[11px] text-gray-500">{count.get(b.id) ? tf(t, '{0} فئة', count.get(b.id)!) : t('لسه')}</span>
+                <span className="text-[11px] text-gray-500">{count.get(b.id) ? tf(t, '{0} فئة', count.get(b.id)!) : t('مفيش سعر رسمي')}</span>
               </Link>
             ))}
           </div>
@@ -147,7 +147,7 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
                 </table>
               </div>
             ) : (
-              <p className="py-8 text-center text-sm text-gray-500">{t('لسه مفيش أسعار للماركة دي في النشرة. بتتحدث أول بأول بعد مراجعتها.')}</p>
+              <p className="py-8 text-center text-sm text-gray-500">{t('كونتكت كارز مش منزّل سعر وكيل رسمي للماركة دي حاليًا. أول ما يتنشر هيظهر هنا بعد المراجعة.')}</p>
             )}
             {shown.length > 0 && (
               <p className="mt-4 text-xs text-gray-500">{t('الأسعار الرسمية من الوكيل كما هي منشورة على كونتكت كارز، وممكن تتغير. اضغط على المصدر علشان تشوف الصفحة الأصلية.')}</p>
