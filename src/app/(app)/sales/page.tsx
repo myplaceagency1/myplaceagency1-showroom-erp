@@ -1,14 +1,14 @@
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
-import { Badge, Card, Flash, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
+import { Badge, Card, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { docStatusLabel, docStatusTone, saleTypeLabel } from '@/lib/labels'
 import { fmtDate } from '@/lib/format'
 
 export default async function SalesPage({ searchParams }: { searchParams: SP }) {
   const t = await getT()
   const sp = await searchParams
-  const { supabase, tenantId } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   let q = supabase
     .from('sales')
     .select('id, sale_date, sale_type, sale_price, status, car:cars!sales_tenant_id_car_id_fkey(id, make, model, model_year, vin), customer:parties!sales_tenant_id_customer_party_id_fkey(name), financier:parties!sales_tenant_id_financier_party_id_fkey(name)')
@@ -24,7 +24,11 @@ export default async function SalesPage({ searchParams }: { searchParams: SP }) 
 
   return (
     <>
-      <PageHeader title={t('فواتير المبيعات')} subtitle={<>{t('إجمالي المرحّل في الفترة:')} <Money v={total} className="font-semibold" /></>} />
+      <PageHeader
+        title={t('فواتير المبيعات')}
+        subtitle={<>{t('إجمالي المرحّل في الفترة:')} <Money v={total} className="font-semibold" /></>}
+        actions={allow('sales', 'create') && <LinkButton href="/sales/new">{t('+ فاتورة بيع جديدة')}</LinkButton>}
+      />
       <Flash sp={sp} />
       <Card>
         <form className="mb-4 flex flex-wrap items-end gap-2">

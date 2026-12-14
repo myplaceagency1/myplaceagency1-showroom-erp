@@ -58,6 +58,9 @@ export default async function SalePage({ params, searchParams }: { params: Promi
         }
         actions={
           <>
+            <LinkButton href={`/sales/${id}/invoice`} variant="secondary">
+              🖨 {t('طباعة الفاتورة')}
+            </LinkButton>
             {s.status === 'posted' && Number(custBal?.net_balance) > 0 && (
               <LinkButton href={`/payments/new?party=${customer.id}&direction=in&sale=${id}`}>{t('تحصيل من العميل')}</LinkButton>
             )}

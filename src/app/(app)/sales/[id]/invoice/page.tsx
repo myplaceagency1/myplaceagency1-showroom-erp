@@ -1,0 +1,149 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getT } from '@/lib/i18n'
+import { getContext } from '@/lib/context'
+import { Money } from '@/components/ui'
+import { PrintButton } from '@/components/print-button'
+import { fmtDate } from '@/lib/format'
+import { methodLabel, saleTypeLabel } from '@/lib/labels'
+
+/** فاتورة بيع جاهزة للطباعة */
+export default async function SaleInvoice({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT()
+  const { id } = await params
+  const { supabase, tenantId } = await getContext()
+  const [{ data: s }, { data: tenant }] = await Promise.all([
+    supabase
+      .from('sales')
+      .select(
+        '*, car:cars!sales_tenant_id_car_id_fkey(make, model, trim, model_year, vin, engine_no, plate_no, color, mileage_km, condition), customer:parties!sales_tenant_id_customer_party_id_fkey(name, phone, national_id, address), financier:parties!sales_tenant_id_financier_party_id_fkey(name)',
+      )
+      .eq('id', id)
+      .eq('tenant_id', tenantId)
+      .single(),
+    supabase.from('tenants').select('name, commercial_register, tax_card').eq('id', tenantId).single(),
+  ])
+  if (!s) notFound()
+  const { data: pays } = await supabase.from('payments').select('amount, method, payment_date, direction, status').eq('sale_id', id).eq('status', 'posted').order('payment_date')
+  type Car = { make: string; model: string; trim: string | null; model_year: number | null; vin: string | null; engine_no: string | null; plate_no: string | null; color: string | null; mileage_km: number | null; condition: string }
+  const car = s.car as Car
+  const customer = s.customer as { name: string; phone: string | null; national_id?: string | null; address?: string | null }
+  const financier = s.financier as { name: string } | null
+  const paid = (pays ?? []).filter((p) => p.direction === 'in').reduce((a, p) => a + Number(p.amount), 0)
+  const customerShare = Number(s.sale_price) - Number(s.financed_amount ?? 0)
+  const no = String(id).slice(0, 8).toUpperCase()
+  const row = (k: string, v: React.ReactNode) =>
+    v ? (
+      <tr>
+        <td className="w-40 border border-gray-300 bg-gray-50 px-3 py-2 font-medium">{t(k)}</td>
+        <td className="border border-gray-300 px-3 py-2">{v}</td>
+      </tr>
+    ) : null
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-4 flex justify-between print:hidden">
+        <Link href={`/sales/${id}`} className="text-sm text-brand-700">
+          ← {t('رجوع للبيعة')}
+        </Link>
+        <PrintButton label="طباعة الفاتورة" />
+      </div>
+      <div className="rounded-xl border border-gray-300 bg-white p-8 text-gray-900 print:border-0 print:p-0">
+        <div className="flex items-start justify-between border-b-2 border-gray-800 pb-4">
+          <div>
+            <h1 className="text-2xl font-extrabold">{tenant?.name}</h1>
+            <div className="mt-1 space-y-0.5 text-xs text-gray-600">
+              {tenant?.commercial_register && <div>{t('سجل تجاري')}: {tenant.commercial_register}</div>}
+              {tenant?.tax_card && <div>{t('بطاقة ضريبية')}: {tenant.tax_card}</div>}
+            </div>
+          </div>
+          <div className="text-end">
+            <div className="text-xl font-bold">{t('فاتورة بيع سيارة')}</div>
+            <div className="mt-1 text-sm">
+              {t('رقم')}: <span dir="ltr">{no}</span>
+            </div>
+            <div className="text-sm">
+              {t('التاريخ')}: {fmtDate(s.sale_date)}
+            </div>
+            {s.status !== 'posted' && <div className="mt-1 text-xs font-bold text-red-700">{t('مسودة — لم تُعتمد بعد')}</div>}
+          </div>
+        </div>
+
+        <h2 className="mt-6 mb-2 font-bold">{t('بيانات المشتري')}</h2>
+        <table className="w-full border-collapse text-sm">
+          <tbody>
+            {row('الاسم', customer.name)}
+            {row('التليفون', customer.phone && <span dir="ltr">{customer.phone}</span>)}
+            {row('الرقم القومي', customer.national_id)}
+            {row('العنوان', customer.address)}
+          </tbody>
+        </table>
+
+        <h2 className="mt-6 mb-2 font-bold">{t('بيانات السيارة')}</h2>
+        <table className="w-full border-collapse text-sm">
+          <tbody>
+            {row('السيارة', `${car.make} ${car.model} ${car.trim ?? ''} ${car.model_year ?? ''}`)}
+            {row('الحالة', t(car.condition === 'new' ? 'زيرو' : 'مستعملة'))}
+            {row('اللون', car.color)}
+            {row('رقم الشاسيه', car.vin && <span dir="ltr">{car.vin}</span>)}
+            {row('رقم الموتور', car.engine_no && <span dir="ltr">{car.engine_no}</span>)}
+            {row('رقم اللوحة', car.plate_no)}
+            {row('العداد', car.mileage_km != null ? `${car.mileage_km.toLocaleString('en-US')} ${t('كم')}` : null)}
+          </tbody>
+        </table>
+
+        <h2 className="mt-6 mb-2 font-bold">{t('الحساب')}</h2>
+        <table className="w-full border-collapse text-sm">
+          <tbody>
+            {row('طريقة البيع', t(saleTypeLabel[s.sale_type]))}
+            {row('سعر البيع', <Money v={s.sale_price} className="font-bold" />)}
+            {financier && row('جهة التمويل', financier.name)}
+            {Number(s.financed_amount) > 0 && row('مبلغ التمويل', <Money v={s.financed_amount} />)}
+            {Number(s.financed_amount) > 0 && row('المطلوب من العميل', <Money v={customerShare} />)}
+            {row('المدفوع', <Money v={paid} />)}
+            {row('المتبقي على العميل', <Money v={Math.max(0, customerShare - paid)} className="font-bold" />)}
+          </tbody>
+        </table>
+
+        {!!pays?.length && (
+          <>
+            <h2 className="mt-6 mb-2 font-bold">{t('الدفعات')}</h2>
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-gray-50">
+                  {['التاريخ', 'طريقة الدفع', 'المبلغ'].map((h) => (
+                    <th key={h} className="border border-gray-300 px-3 py-2 text-start">
+                      {t(h)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {pays.map((p, i) => (
+                  <tr key={i}>
+                    <td className="border border-gray-300 px-3 py-2">{fmtDate(p.payment_date)}</td>
+                    <td className="border border-gray-300 px-3 py-2">{t(methodLabel[p.method] ?? p.method)}</td>
+                    <td className="border border-gray-300 px-3 py-2">
+                      <Money v={p.amount} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {s.notes && <p className="mt-6 text-sm">{s.notes}</p>}
+
+        <div className="mt-16 grid grid-cols-2 gap-10 text-center text-sm">
+          <div>
+            <div className="border-t border-gray-500 pt-2">{t('توقيع المشتري')}</div>
+          </div>
+          <div>
+            <div className="border-t border-gray-500 pt-2">{t('توقيع وختم المعرض')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
