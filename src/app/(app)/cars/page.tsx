@@ -1,5 +1,6 @@
 import { getT, tm, tf } from '@/lib/i18n'
 import Link from 'next/link'
+import { BrandLogo, hasBrandLogo } from '@/components/brand-logo'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { carStatusLabel, carStatusTone, conditionLabel, ownershipLabel } from '@/lib/labels'
@@ -61,7 +62,8 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
             return (
               <tr key={c.id} className="hover:bg-gray-50">
                 <Td>
-                  <Link href={`/cars/${c.id}`} className="font-semibold text-brand-700">
+                  <Link href={`/cars/${c.id}`} className="inline-flex items-center gap-2 font-semibold text-brand-700">
+                    {hasBrandLogo(c.make) && <BrandLogo nameEn={c.make} className="h-7 w-8 p-1" />}
                     {c.make} {c.model} {c.trim ?? ''} {c.model_year ?? ''}
                   </Link>
                   <div className="text-xs text-gray-500">

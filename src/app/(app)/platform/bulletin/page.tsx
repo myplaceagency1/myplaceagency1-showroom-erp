@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BrandLogo } from '@/components/brand-logo'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { getT } from '@/lib/i18n'
@@ -251,7 +252,8 @@ export default async function BulletinAdmin({ searchParams }: { searchParams: SP
             <div className="max-h-96 space-y-2 overflow-y-auto">
               {(brands ?? []).map((b) => (
                 <details key={b.id} className="rounded-lg border border-gray-100 px-3 py-2 text-sm">
-                  <summary className="cursor-pointer">
+                  <summary className="flex cursor-pointer items-center gap-2">
+                    <BrandLogo nameEn={b.name_en} className="h-7 w-8 p-1" />
                     {b.name_ar} {b.agent_name && <span className="text-xs text-gray-500">· {b.agent_name}</span>}
                   </summary>
                   <form action={saveBrand} className="mt-2 grid gap-2">

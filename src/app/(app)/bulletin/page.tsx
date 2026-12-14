@@ -4,6 +4,9 @@ import { getContext } from '@/lib/context'
 import { Card, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { PrintButton } from '@/components/print-button'
 import { fmtDate } from '@/lib/format'
+import { BrandLogo } from '@/components/brand-logo'
+
+const sourceName = (url: string) => (/contactcars\.com/.test(url) ? 'كونتكت كارز' : new URL(url).hostname.replace(/^www\./, ''))
 
 type Brand = { id: string; name_ar: string; name_en: string; agent_name: string | null; hotline: string | null; website: string | null; refreshed_at: string | null }
 type Model = { id: string; brand_id: string; model: string; trim: string; model_year: number; price: number | null; prev_price: number | null; price_updated_at: string | null; source_url: string | null }
@@ -69,12 +72,29 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
                   brand?.id === b.id && !q ? 'border-amber-400 bg-amber-50' : 'border-gray-200 bg-white'
                 } ${count.get(b.id) ? '' : 'opacity-50'}`}
               >
+                <BrandLogo nameEn={b.name_en} className="mb-1.5 h-11 w-14" />
                 <span className="text-sm font-bold">{name(b)}</span>
                 <span className="text-[11px] text-gray-500">{count.get(b.id) ? tf(t, '{0} فئة', count.get(b.id)!) : t('لسه')}</span>
               </Link>
             ))}
           </div>
-          <Card title={q ? tf(t, 'نتايج البحث عن "{0}"', sp.q!) : brand ? `${name(brand)}${brand.agent_name ? ` · ${brand.agent_name}` : ''}` : t('الأسعار')}>
+          <Card
+            title={
+              q ? (
+                tf(t, 'نتايج البحث عن "{0}"', sp.q!)
+              ) : brand ? (
+                <span className="flex items-center gap-3">
+                  <BrandLogo nameEn={brand.name_en} className="h-10 w-12" />
+                  <span>
+                    {name(brand)}
+                    {brand.agent_name ? ` · ${brand.agent_name}` : ''}
+                  </span>
+                </span>
+              ) : (
+                t('الأسعار')
+              )
+            }
+          >
             {shown.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -95,7 +115,16 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
                       const b = brands.find((x) => x.id === m.brand_id)
                       return (
                         <tr key={m.id}>
-                          {q && <td className="px-3 py-2">{b && name(b)}</td>}
+                          {q && (
+                            <td className="px-3 py-2">
+                              {b && (
+                                <span className="flex items-center gap-2">
+                                  <BrandLogo nameEn={b.name_en} className="h-7 w-8" />
+                                  {name(b)}
+                                </span>
+                              )}
+                            </td>
+                          )}
                           <td className="px-3 py-2 font-semibold">{m.model}</td>
                           <td className="px-3 py-2">{m.trim || '—'}</td>
                           <td className="px-3 py-2 tabular-nums">{m.model_year}</td>
@@ -107,7 +136,7 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
                           <td className="px-3 py-2">
                             {m.source_url && (
                               <a href={m.source_url} target="_blank" rel="noreferrer" className="text-xs text-brand-700 hover:underline">
-                                {t('المصدر')}
+                                {t(sourceName(m.source_url))}
                               </a>
                             )}
                           </td>
@@ -120,6 +149,9 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
             ) : (
               <p className="py-8 text-center text-sm text-gray-500">{t('لسه مفيش أسعار للماركة دي في النشرة. بتتحدث أول بأول بعد مراجعتها.')}</p>
             )}
+            {shown.length > 0 && (
+              <p className="mt-4 text-xs text-gray-500">{t('الأسعار الرسمية من الوكيل كما هي منشورة على كونتكت كارز، وممكن تتغير. اضغط على المصدر علشان تشوف الصفحة الأصلية.')}</p>
+            )}
           </Card>
         </>
       )}
@@ -129,6 +161,10 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
           {(news ?? []).map((n) => (
             <article key={n.id} className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="mb-2 flex items-center gap-2 text-xs text-gray-500">
+                {(() => {
+                  const nb = brands.find((x) => x.id === n.brand_id)
+                  return nb ? <BrandLogo nameEn={nb.name_en} className="h-8 w-10" /> : null
+                })()}
                 {n.published_at && <span>{fmtDate(n.published_at)}</span>}
                 {n.source_name && <span>· {n.source_name}</span>}
               </div>
@@ -154,9 +190,12 @@ export default async function BulletinPage({ searchParams }: { searchParams: SP 
               return (
                 <div key={b.id} className="rounded-2xl border border-gray-200 bg-white p-5">
                   <div className="flex items-start justify-between">
-                    <div>
+                    <div className="flex items-center gap-3">
+                      <BrandLogo nameEn={b.name_en} className="h-12 w-14" />
+                      <div>
                       <div className="text-lg font-bold">{name(b)}</div>
                       <div className="text-sm text-gray-600">{b.agent_name}</div>
+                      </div>
                     </div>
                     {br.length > 0 && <span className="text-xs text-gray-500">{tf(t, '{0} فرع', br.length)}</span>}
                   </div>

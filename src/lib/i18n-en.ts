@@ -1576,4 +1576,6 @@ export const en: Record<string, string> = {
   "ينتهي في": "Expires at",
   "↑ ↓ للتنقل · Enter للفتح · Esc للقفل": "↑ ↓ to move · Enter to open · Esc to close",
   "تقدر تعمل فاتورة من زرار «فاتورة بيع جديدة»، أو من صفحة العربية نفسها.": "Create an invoice with the “New sales invoice” button, or from the car's own page.",
+  "الأسعار الرسمية من الوكيل كما هي منشورة على كونتكت كارز، وممكن تتغير. اضغط على المصدر علشان تشوف الصفحة الأصلية.": "Official agent prices as published on ContactCars; they may change. Click the source to open the original page.",
+  "كونتكت كارز": "ContactCars",
 }

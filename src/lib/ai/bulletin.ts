@@ -38,26 +38,37 @@ const SUBMIT_PRICES: Anthropic.Tool = {
 export async function refreshBrandPrices(db: SupabaseClient, brand: Brand): Promise<{ found: number; queued: number; error?: string }> {
   const ai = aiClient()
   if (!ai) return { found: 0, queued: 0, error: 'not_configured' }
-  const year = new Date().getFullYear()
-  const res = await ai.messages.create({
-    model: AI_MODEL,
-    max_tokens: 8000,
-    tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 6 } as unknown as Anthropic.Tool, SUBMIT_PRICES],
-    system:
-      'You collect official new-car prices in Egypt for a price bulletin used by car showrooms. ' +
-      'Prefer the official Egyptian agent/distributor website; otherwise use well-known Egyptian car price sites and say which page. ' +
-      'Only include prices you actually saw on a page in this search, with that page as source_url. Never estimate or carry over old prices. ' +
-      'Prices are in Egyptian pounds (EGP). When done, call submit_prices exactly once.',
-    messages: [
-      {
-        role: 'user',
-        content: `Find the current official prices in Egypt for every ${brand.name_en} (${brand.name_ar}) model and trim, model years ${year - 1}–${year + 1}. Then call submit_prices.`,
-      },
-    ],
-  })
+  const slug = brand.name_en.trim().toLowerCase().replace(/\s+/g, '-').replace(/-benz$/, '')
+  const start = `https://www.contactcars.com/ar/new-cars/${slug}`
+  const tools = [
+    { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 8, allowed_domains: ['contactcars.com', 'www.contactcars.com'] },
+    { type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_domains: ['contactcars.com', 'www.contactcars.com'] },
+    SUBMIT_PRICES,
+  ] as unknown as Anthropic.Tool[]
+  const system =
+    'You collect official new-car prices in Egypt for a price bulletin used by car showrooms. ' +
+    'Your ONLY source is ContactCars (contactcars.com). Use the official agent price ("السعر الرسمي" / "سعر الوكيل" / "Official Price"), ' +
+    'never the market average ("متوسط سعر السوق"), never dealer ads, and skip rows labelled "other trims" / "فئات اخرى". ' +
+    'Only include prices you actually read on a ContactCars page in this session, with that page as source_url. Never estimate. ' +
+    'Prices are in Egyptian pounds (EGP). When done, call submit_prices exactly once.'
+  const messages: Anthropic.MessageParam[] = [
+    {
+      role: 'user',
+      content:
+        `Open ${start} (the ContactCars price list for ${brand.name_en} / ${brand.name_ar}). If it does not load, search contactcars.com for the brand's new-car price page. ` +
+        'Read every model, trim and model year with an official price, follow pagination if there is more than one page, then call submit_prices. ' +
+        'Write model and trim names in English as the agent writes them.',
+    },
+  ]
+  let res = await ai.messages.create({ model: AI_MODEL, max_tokens: 12000, tools, system, messages })
+  // الأدوات اللي بتشتغل على سيرفرات Anthropic ممكن توقف في النص وتستنى نكمّل
+  for (let i = 0; i < 3 && res.stop_reason === 'pause_turn'; i++) {
+    messages.push({ role: 'assistant', content: res.content })
+    res = await ai.messages.create({ model: AI_MODEL, max_tokens: 12000, tools, system, messages })
+  }
   const call = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use' && b.name === 'submit_prices')
   const items = ((call?.input as { items?: Found[] })?.items ?? []).filter(
-    (i) => i.model && Number.isFinite(i.price_egp) && i.price_egp > 50000 && i.price_egp < 100_000_000 && /^https?:\/\//.test(i.source_url ?? ''),
+    (i) => i.model && Number.isFinite(i.price_egp) && i.price_egp > 50000 && i.price_egp < 100_000_000 && /^https:\/\/(www\.)?contactcars\.com\//.test(i.source_url ?? ''),
   )
   const { data: current } = await db.from('bulletin_models').select('model, trim, model_year, price').eq('brand_id', brand.id)
   const key = (m: { model: string; trim: string; model_year: number }) => `${m.model.trim().toLowerCase()}|${(m.trim ?? '').trim().toLowerCase()}|${m.model_year}`
