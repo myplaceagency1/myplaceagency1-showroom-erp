@@ -90,7 +90,7 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
           </form>
         </Card>
         <Card title={t('الدخول بخطوتين')}>
-          <TwoFactor on={mfaOn} txt={mfaTxt} />
+          <TwoFactor on={mfaOn} txt={mfaTxt} inputCls={inputCls} />
         </Card>
         <Card title={t('شكل الواجهة واللغة')}>
           <div className="space-y-4">

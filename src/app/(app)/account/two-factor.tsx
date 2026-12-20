@@ -2,12 +2,11 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { inputCls } from '@/components/ui'
 import { startMfa, confirmMfa, cancelMfa, turnOffMfa } from './mfa-actions'
 
 type Txt = Record<string, string>
 
-export function TwoFactor({ on, txt }: { on: boolean; txt: Txt }) {
+export function TwoFactor({ on, txt, inputCls }: { on: boolean; txt: Txt; inputCls: string }) {
   const router = useRouter()
   const [setup, setSetup] = useState<{ id: string; qr: string; secret: string } | null>(null)
   const [code, setCode] = useState('')
