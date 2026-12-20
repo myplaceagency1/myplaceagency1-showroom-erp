@@ -1652,4 +1652,6 @@ export const en: Record<string, string> = {
   "اتلغى.": "Turned off.",
   "إلغاء الخطوتين": "Turn off two-step",
   "الكود غلط أو خلص وقته. اكتب الكود اللي ظاهر دلوقتي.": "Wrong or expired code. Enter the code the app shows now.",
+  "يشوف عملاء الكل في إدارة العملاء": "Sees everyone's leads in CRM",
+  "من غيرها، الموظف بيشوف بس العملاء المحتملين المتسجلين باسمه أو اللي هو ضافهم، ومتابعاتهم.": "Without it, the employee sees only the leads assigned to them or that they added, and their follow-ups.",
 }

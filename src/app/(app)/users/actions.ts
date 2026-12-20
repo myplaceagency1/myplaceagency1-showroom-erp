@@ -77,6 +77,8 @@ export async function saveRole(fd: FormData) {
     const acts = Object.keys(actionLabel).filter((a) => fd.get(`${m}.${a}`) === 'on')
     if (acts.length) perms[m] = acts.includes('view') ? acts : ['view', ...acts]
   }
+  // يشوف عملاء الكل في إدارة العملاء (من غيرها بيشوف العملاء المحتملين بتوعه بس)
+  if (fd.get('crm.all') === 'on') perms.crm = [...(perms.crm ?? ['view']), 'all']
   const { error } = await supabase
     .from('roles')
     .update({ permissions: perms, name_ar: str(fd, 'name_ar'), name_en: str(fd, 'name_en') })

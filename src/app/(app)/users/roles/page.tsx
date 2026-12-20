@@ -103,6 +103,13 @@ export default async function RolesPage({ searchParams }: { searchParams: SP }) 
                   </tbody>
                 </table>
               </div>
+              <label className="mt-4 flex items-start gap-2 text-sm">
+                <input type="checkbox" name="crm.all" defaultChecked={isOwner || Boolean(current.permissions.crm?.includes('all'))} disabled={isOwner} className="mt-0.5 h-4 w-4" />
+                <span>
+                  <b>{t('يشوف عملاء الكل في إدارة العملاء')}</b>
+                  <span className="block text-xs text-gray-500">{t('من غيرها، الموظف بيشوف بس العملاء المحتملين المتسجلين باسمه أو اللي هو ضافهم، ومتابعاتهم.')}</span>
+                </span>
+              </label>
               <p className="mt-3 text-xs text-gray-500">
                 {t('"اعتماد" يعني تأكيد الحركة المالية وترحيلها للحسابات، زي تأكيد استلام فلوس أو اعتماد صرف أو ترحيل بيع. أي صلاحية في قسم بتدّي عرض القسم تلقائيًا.')}
               </p>
