@@ -1,5 +1,6 @@
 // ترجمة الواجهة للإنجليزي: المفتاح هو النص العربي زي ما هو مكتوب في الكود
 export const en: Record<string, string> = {
+  'دي كلمة سر مؤقتة من المعرض. اختار كلمة سر خاصة بيك عشان تكمل.': 'This is a temporary password from the showroom. Choose your own password to continue.',
   " (أعلى من المعلنة، لأن الفايدة الثابتة بتتحسب على المبلغ كله طول المدة)": "(higher than advertised, because flat interest is charged on the full amount for the whole term)",
   " إلى ": "to ",
   " العربية محجوزة، والعربون هيتخصم تلقائيًا من حساب العميل.": "This car is reserved; the deposit will be deducted from the customer's balance automatically.",

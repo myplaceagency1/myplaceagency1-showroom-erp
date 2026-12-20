@@ -24,7 +24,7 @@ async function changePassword(fd: FormData) {
   const p = (fd.get('password') as string) ?? ''
   if (p.length < 8) flash('/account', 'error', 'كلمة السر لازم تكون 8 حروف على الأقل')
   if (p !== fd.get('confirm')) flash('/account', 'error', 'كلمتين السر مش زي بعض')
-  const { error } = await supabase.auth.updateUser({ password: p })
+  const { error } = await supabase.auth.updateUser({ password: p, data: { must_change_password: false } })
   if (error) flash('/account', 'error', error.message)
   flash('/account', 'ok', 'اتغيرت كلمة السر')
 }
@@ -40,6 +40,11 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
     <>
       <PageHeader title={t('حسابي')} subtitle={tf(t, '{0} في {1}', lang === 'en' ? roleName?.name_en : roleName?.name_ar, tenantName)} />
       <Flash sp={sp} />
+      {sp.force ? (
+        <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+          {t('دي كلمة سر مؤقتة من المعرض. اختار كلمة سر خاصة بيك عشان تكمل.')}
+        </p>
+      ) : null}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card title={t('بياناتي')}>
           <form action={saveProfile} className="space-y-4">

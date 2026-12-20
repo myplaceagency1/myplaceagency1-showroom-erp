@@ -36,6 +36,13 @@ export async function middleware(request: NextRequest) {
     url.search = ''
     return NextResponse.redirect(url)
   }
+  // كلمة سر مؤقتة من المعرض: لازم الموظف يغيّرها الأول قبل أي صفحة تانية
+  if (user?.user_metadata?.must_change_password && !isPublic && !path.startsWith('/account') && !path.startsWith('/api')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/account'
+    url.search = '?force=1'
+    return NextResponse.redirect(url)
+  }
   if (user && (path === '/login' || path === '/signup')) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
