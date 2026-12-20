@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_PATHS = ['/login', '/signup', '/auth', '/api/whatsapp/webhook', '/api/bulletin/refresh', '/api/notify/daily']
+const PUBLIC_PATHS = ['/login', '/signup', '/mfa', '/auth', '/api/whatsapp/webhook', '/api/bulletin/refresh', '/api/notify/daily']
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -35,6 +35,16 @@ export async function middleware(request: NextRequest) {
     url.pathname = '/login'
     url.search = ''
     return NextResponse.redirect(url)
+  }
+  // الدخول بخطوتين شغال ولسه ما كتبش الكود: مفيش أي صفحة غير صفحة الكود (والبيانات نفسها مقفولة من قاعدة البيانات)
+  if (user && !path.startsWith('/mfa') && !path.startsWith('/api') && !path.startsWith('/auth')) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/mfa'
+      url.search = ''
+      return NextResponse.redirect(url)
+    }
   }
   // كلمة سر مؤقتة من المعرض: لازم الموظف يغيّرها الأول قبل أي صفحة تانية
   if (user?.user_metadata?.must_change_password && !isPublic && !path.startsWith('/account') && !path.startsWith('/api')) {

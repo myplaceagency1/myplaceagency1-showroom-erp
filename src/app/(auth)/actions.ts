@@ -12,6 +12,20 @@ export async function login(fd: FormData) {
     password: (fd.get('password') as string) ?? '',
   })
   if (error) flash('/login', 'error', 'الإيميل أو كلمة السر غلط')
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') redirect('/mfa')
+  redirect('/dashboard')
+}
+
+// الخطوة التانية: الكود من التطبيق
+export async function verifyMfa(fd: FormData) {
+  const supabase = await createClient()
+  const code = String(fd.get('code') ?? '').replace(/\D/g, '')
+  const { data: f } = await supabase.auth.mfa.listFactors()
+  const factor = f?.totp?.find((x) => x.status === 'verified')
+  if (!factor) redirect('/dashboard')
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code })
+  if (error) flash('/mfa', 'error', 'الكود غلط أو خلص وقته. اكتب الكود اللي ظاهر دلوقتي.')
   redirect('/dashboard')
 }
 

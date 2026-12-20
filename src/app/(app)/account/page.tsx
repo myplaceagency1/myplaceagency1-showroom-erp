@@ -6,6 +6,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { LangSwitch } from '@/components/lang-switch'
 import { getTheme } from '@/lib/theme'
 import { dbError, flash, str } from '@/lib/form'
+import { TwoFactor } from './two-factor'
 
 async function saveProfile(fd: FormData) {
   'use server'
@@ -36,6 +37,20 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
   const sp = await searchParams
   const { supabase, user, roleName, tenantName } = await getContext()
   const { data: p } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+  const { data: factors } = await supabase.auth.mfa.listFactors()
+  const mfaOn = (factors?.totp ?? []).some((f) => f.status === 'verified')
+  const mfaTxt = {
+    about: t('بعد كلمة السر، السيستم هيطلب كود من 6 أرقام بيتغير كل 30 ثانية في تطبيق على موبايلك. لو حد عرف كلمة السر بتاعتك مش هيقدر يدخل من غير الموبايل.'),
+    status: t('الحالة'), on: t('شغال'), off: t('مقفول'),
+    turnOn: t('تشغيل الدخول بخطوتين'), turnOff: t('إلغاء الدخول بخطوتين'),
+    step1: t('نزّل Google Authenticator أو Microsoft Authenticator على موبايلك.'),
+    step2: t('من التطبيق اختار إضافة حساب، وصوّر الكود ده.'),
+    step3: t('اكتب الـ 6 أرقام اللي هتظهر في التطبيق.'),
+    qrAlt: t('كود QR للتطبيق'), manual: t('مش عارف تصوّر؟ اكتب المفتاح ده في التطبيق:'),
+    code: t('الكود'), confirm: t('تأكيد وتشغيل'), cancel: t('إلغاء'),
+    done: t('تمام. من المرة الجاية هيطلب منك الكود بعد كلمة السر.'),
+    sureOff: t('متأكد إنك عايز تلغي الدخول بخطوتين؟ حسابك هيبقى محمي بكلمة السر بس.'), offDone: t('اتلغى.'),
+  }
   return (
     <>
       <PageHeader title={t('حسابي')} subtitle={tf(t, '{0} في {1}', lang === 'en' ? roleName?.name_en : roleName?.name_ar, tenantName)} />
@@ -73,6 +88,9 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
             </Field>
             <SubmitButton>{t('تغيير')}</SubmitButton>
           </form>
+        </Card>
+        <Card title={t('الدخول بخطوتين')}>
+          <TwoFactor on={mfaOn} txt={mfaTxt} />
         </Card>
         <Card title={t('شكل الواجهة واللغة')}>
           <div className="space-y-4">
