@@ -727,7 +727,7 @@ function DashboardMock({ t }: { t: T }) {
             {bars.map((h, i) => (
               <span
                 key={i}
-                className={`flex-1 rounded-t transition-all hover:opacity-100 ${i === bars.length - 1 ? 'bg-ignite-500' : 'bg-ignite-500/35 hover:bg-ignite-500/70'}`}
+                className={`flex-1 rounded-t transition-opacity hover:opacity-100 ${i === bars.length - 1 ? 'bg-ignite-500' : 'bg-ignite-500/35 hover:bg-ignite-500/70'}`}
                 style={{ height: `${h}%` }}
               />
             ))}

@@ -13,7 +13,7 @@ export function Progress({ done, target, label }: { done: number; target: number
         </div>
       )}
       <div className="h-2 overflow-hidden rounded-full bg-gray-200">
-        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full transition-colors ${color}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   )

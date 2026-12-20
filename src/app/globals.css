@@ -27,6 +27,8 @@ html,
 body {
   background: var(--page);
   color: var(--ink);
+  /* no sideways shake on phones when something is a little too wide */
+  overflow-x: clip;
 }
 
 /* الوضع الداكن: بنقلب درجات الألوان الفاتحة والغامقة عشان كل الشاشات تشتغل من غير ما نعدّلها واحدة واحدة */
