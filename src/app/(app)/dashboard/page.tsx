@@ -92,7 +92,8 @@ export default async function Dashboard() {
     <>
       <PageHeader title={t('لوحة التحكم')} subtitle={tf(t, 'النهارده {0}', fmtDate(day))} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <Stat lead href={allow('cash_boxes') ? '/cash-boxes' : undefined} label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
         <Stat
           icon="car"
           tone="blue"
@@ -101,7 +102,6 @@ export default async function Dashboard() {
           value={stockRows.length}
           hint={tf(t, '{0} ملك المعرض بتكلفة {1} · {2} أمانة', owned.length, fmtMoney(stockValue), stockRows.length - owned.length)}
         />
-        <Stat icon="bank" tone="green" href={allow('cash_boxes') ? '/cash-boxes' : undefined} label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
         <Stat
           icon="contacts"
           tone="amber"
