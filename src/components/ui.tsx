@@ -1,6 +1,5 @@
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
-import { NavIcon } from './nav-icon'
 import { DataTable } from './data-table'
 import { Toast } from './toast'
 import { Suspense } from 'react'
@@ -82,13 +81,13 @@ const statTone = {
   gray: 'bg-gray-100 text-gray-600',
 }
 
+// One lead number per screen; no coloured icon tiles (icon and tone are kept for old callers and ignored).
 export function Stat({
   label,
   value,
   hint,
-  icon,
-  tone = 'blue',
   href,
+  lead = false,
 }: {
   label: string
   value: React.ReactNode
@@ -96,24 +95,18 @@ export function Stat({
   icon?: string
   tone?: keyof typeof statTone
   href?: string
+  lead?: boolean
 }) {
   const body = (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <div className="text-sm text-gray-500">{label}</div>
-        <div className="mt-2 text-2xl font-bold tabular-nums">{value}</div>
-        {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
-      </div>
-      {icon && (
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${statTone[tone]}`}>
-          <NavIcon name={icon} />
-        </span>
-      )}
+    <div className="min-w-0">
+      <div className="text-sm text-gray-500">{label}</div>
+      <div className={`mt-2 font-bold tabular-nums ${lead ? 'text-4xl tracking-tight' : 'text-2xl'}`}>{value}</div>
+      {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
     </div>
   )
-  const cls = 'block rounded-2xl border border-gray-200 bg-white p-5 transition'
+  const cls = `block rounded-2xl border border-gray-200 bg-white p-5 transition ${lead ? 'sm:col-span-2' : ''}`
   return href ? (
-    <Link href={href} className={`${cls} hover:-translate-y-0.5 hover:shadow-md`}>
+    <Link href={href} className={`${cls} hover:border-brand-300`}>
       {body}
     </Link>
   ) : (

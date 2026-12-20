@@ -124,7 +124,7 @@ export function Assistant({ enabled }: { enabled: boolean }) {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 end-5 z-40 flex items-center gap-2 rounded-full bg-gradient-to-br from-brand-600 to-indigo-700 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-brand-600/30 transition hover:scale-105 print:hidden"
+        className="fixed bottom-5 end-5 z-40 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-105 print:hidden"
         aria-expanded={open}
       >
         <NavIcon name="spark" className="h-5 w-5" />
@@ -133,7 +133,7 @@ export function Assistant({ enabled }: { enabled: boolean }) {
 
       {open && (
         <div className="fixed inset-x-3 bottom-20 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl sm:inset-x-auto sm:end-5 sm:w-[26rem] print:hidden">
-          <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-l from-brand-600 to-indigo-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between border-b border-gray-100 bg-brand-600 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <NavIcon name="spark" className="h-5 w-5" />
               <div>
