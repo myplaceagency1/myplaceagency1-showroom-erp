@@ -55,6 +55,11 @@ export default async function AccountPage({ searchParams }: { searchParams: SP }
     <>
       <PageHeader title={t('حسابي')} subtitle={tf(t, '{0} في {1}', lang === 'en' ? roleName?.name_en : roleName?.name_ar, tenantName)} />
       <Flash sp={sp} />
+      {sp.reset ? (
+        <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+          {t('اكتب كلمة السر الجديدة في «تغيير كلمة السر» تحت.')}
+        </p>
+      ) : null}
       {sp.force ? (
         <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
           {t('دي كلمة سر مؤقتة من المعرض. اختار كلمة سر خاصة بيك عشان تكمل.')}

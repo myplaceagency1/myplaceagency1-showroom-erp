@@ -15,5 +15,8 @@ export async function GET(request: NextRequest) {
   } else if (token_hash && type) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash })).error
   }
-  return NextResponse.redirect(new URL(ok ? '/onboarding' : '/login?error=' + encodeURIComponent('رابط التأكيد غير صالح'), url.origin))
+  const reset = ok && (type === 'recovery' || request.cookies.get('pw_reset')?.value === '1')
+  const res = NextResponse.redirect(new URL(reset ? '/account?reset=1' : ok ? '/onboarding' : '/login?error=' + encodeURIComponent('رابط التأكيد غير صالح'), url.origin))
+  if (reset) res.cookies.delete('pw_reset')
+  return res
 }
