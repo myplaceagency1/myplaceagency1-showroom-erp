@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { AppShell, type ShellGroup } from '@/components/app-shell'
+import { SubscriptionNotice } from '@/components/subscription-notice'
 import { getTheme } from '@/lib/theme'
 import { logout } from '../(auth)/actions'
 
@@ -94,11 +95,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getContext()
   const lang = await getLang()
   const theme = await getTheme()
-  const [{ count: pending }, { data: me }] = await Promise.all([
+  const [{ count: pending }, { data: me }, { data: sub }] = await Promise.all([
     ctx.allow('payments', 'post')
       ? ctx.supabase.from('payments').select('id', { count: 'exact', head: true }).eq('tenant_id', ctx.tenantId).eq('status', 'draft')
       : Promise.resolve({ count: 0 }),
-    ctx.supabase.from('profiles').select('full_name, is_platform_admin').eq('id', ctx.user.id).single(),
+    ctx.supabase.from('profiles').select('full_name').eq('id', ctx.user.id).single(),
+    ctx.supabase.rpc('my_subscription', { p_tenant: ctx.tenantId }),
   ])
   const groups: ShellGroup[] = GROUPS.map(
     ([title, items]) => [title, items.filter(([, , , show]) => show(ctx)).map(([h, l, i]) => [h, l, i] as const)] as const,
@@ -114,7 +116,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       groups={groups}
       pending={pending ?? 0}
       canApprove={ctx.allow('payments', 'post')}
-      isPlatformAdmin={!!me?.is_platform_admin}
+      notice={sub && <SubscriptionNotice {...sub} />}
       logout={logout}
       tenantSwitcher={
         ctx.memberships.length > 1 && (

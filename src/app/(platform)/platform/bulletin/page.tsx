@@ -1,9 +1,7 @@
-import Link from 'next/link'
 import { BrandLogo } from '@/components/brand-logo'
-import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { getT } from '@/lib/i18n'
-import { getContext } from '@/lib/context'
+import { getPlatform } from '@/lib/platform'
 import { Card, Field, Flash, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
 import { dbError, flash, num, str } from '@/lib/form'
@@ -12,12 +10,7 @@ import { refreshBrandPrices, refreshNews } from '@/lib/ai/bulletin'
 
 const back = '/platform/bulletin'
 
-async function admin() {
-  const ctx = await getContext()
-  const { data } = await ctx.supabase.from('profiles').select('is_platform_admin').eq('id', ctx.user.id).single()
-  if (!data?.is_platform_admin) redirect('/dashboard')
-  return ctx
-}
+const admin = getPlatform
 
 async function decidePrice(fd: FormData) {
   'use server'
@@ -108,7 +101,7 @@ export default async function BulletinAdmin({ searchParams }: { searchParams: SP
 
   return (
     <>
-      <PageHeader title={t('إدارة نشرة السوق')} subtitle={t('الأسعار اللي الذكاء الاصطناعي بيلاقيها بتستنى موافقتك قبل ما تظهر لكل المعارض')} actions={<Link href="/bulletin" className="text-sm text-brand-700">{t('عرض النشرة')}</Link>} />
+      <PageHeader title={t('إدارة نشرة السوق')} subtitle={t('الأسعار اللي الذكاء الاصطناعي بيلاقيها بتستنى موافقتك قبل ما تظهر لكل المعارض')} />
       <Flash sp={sp} />
       {!aiEnabled() && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">

@@ -24,11 +24,17 @@ export const getContext = cache(async () => {
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data } = await supabase
+  const membershipsQuery = supabase
     .from('memberships')
     .select('tenant_id, status, role:roles!memberships_tenant_id_role_id_fkey(key, name_ar, name_en, permissions), tenants(name)')
     .eq('user_id', user.id)
     .eq('status', 'active')
+  const [{ data }, { data: me }] = await Promise.all([
+    membershipsQuery,
+    supabase.from('profiles').select('is_platform_admin').eq('id', user.id).single(),
+  ])
+  // حساب إدارة المنصة مالوش دعوة بشاشات المعارض
+  if (me?.is_platform_admin) redirect('/platform')
   const memberships = (data ?? []) as unknown as Membership[]
   if (!memberships.length) redirect('/onboarding')
 
