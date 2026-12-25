@@ -28,6 +28,8 @@ export default async function Onboarding({ searchParams }: { searchParams: SP })
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  const { data: me } = await supabase.from('profiles').select('is_platform_admin').eq('id', user.id).single()
+  if (me?.is_platform_admin) redirect('/platform')
   const { count } = await supabase.from('memberships').select('*', { count: 'exact', head: true }).eq('user_id', user.id)
   const hasShowroom = (count ?? 0) > 0
 

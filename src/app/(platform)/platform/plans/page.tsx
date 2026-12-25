@@ -1,0 +1,48 @@
+import { getT, tf } from '@/lib/i18n'
+import { Card, Field, Flash, PageHeader, inputCls, type SP } from '@/components/ui'
+import { SubmitButton } from '@/components/submit'
+import { dbError, flash, num, str } from '@/lib/form'
+import { getPlatform, getSubscribers } from '@/lib/platform'
+
+async function savePlan(fd: FormData) {
+  'use server'
+  const { supabase } = await getPlatform()
+  const id = str(fd, 'id')
+  const row = { name: str(fd, 'name'), monthly_price: num(fd, 'monthly_price'), max_users: num(fd, 'max_users'), max_branches: num(fd, 'max_branches') }
+  if (!row.name || row.monthly_price === null || row.monthly_price < 0) flash('/platform/plans', 'error', 'اكتب اسم الباقة وسعرها')
+  const { error } = id ? await supabase.from('plans').update(row).eq('id', id) : await supabase.from('plans').insert(row)
+  if (error) flash('/platform/plans', 'error', dbError(error))
+  flash('/platform/plans', 'ok', 'الباقة اتحفظت')
+}
+
+export default async function Plans({ searchParams }: { searchParams: SP }) {
+  const t = await getT()
+  const sp = await searchParams
+  const { supabase } = await getPlatform()
+  const [{ data: plans }, subs] = await Promise.all([supabase.from('plans').select('*').order('monthly_price'), getSubscribers()])
+  type Plan = { id?: string; name?: string; monthly_price?: number; max_users?: number | null; max_branches?: number | null }
+  const form = (p: Plan) => (
+    <form action={savePlan} className="space-y-4">
+      {p.id && <input type="hidden" name="id" value={p.id} />}
+      <Field label={t('اسم الباقة')}><input name="name" required defaultValue={p.name ?? ''} className={inputCls} /></Field>
+      <Field label={t('السعر في الشهر (ج.م)')}><input name="monthly_price" inputMode="decimal" required defaultValue={p.monthly_price ?? ''} className={inputCls} /></Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label={t('أقصى عدد مستخدمين')}><input name="max_users" type="number" min={1} placeholder={t('من غير حد')} defaultValue={p.max_users ?? ''} className={inputCls} /></Field>
+        <Field label={t('أقصى عدد فروع')}><input name="max_branches" type="number" min={1} placeholder={t('من غير حد')} defaultValue={p.max_branches ?? ''} className={inputCls} /></Field>
+      </div>
+      <SubmitButton variant="secondary">{p.id ? t('حفظ') : t('إضافة باقة')}</SubmitButton>
+    </form>
+  )
+  return (
+    <>
+      <PageHeader title={t('الباقات')} subtitle={t('حدود المستخدمين والفروع بتتطبق على المعارض أوتوماتيك. أسعار صفحة الموقع منفصلة ومش بتتغير من هنا.')} />
+      <Flash sp={sp} />
+      <div className="grid gap-6 md:grid-cols-2">
+        {(plans ?? []).map((p) => (
+          <Card key={p.id} title={t(p.name)} actions={<span className="text-sm text-gray-500">{tf(t, '{0} معرض', String(subs.filter((s) => s.plan_id === p.id).length))}</span>}>{form(p)}</Card>
+        ))}
+        <Card title={t('باقة جديدة')}>{form({})}</Card>
+      </div>
+    </>
+  )
+}

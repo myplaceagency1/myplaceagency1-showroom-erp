@@ -1,7 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { flash, str } from '@/lib/form'
 
@@ -45,6 +45,16 @@ export async function signup(fd: FormData) {
   if (error) flash('/signup', 'error', error.message)
   if (!data.session) flash('/login', 'ok', 'بعتنالك رسالة تأكيد على الإيميل، افتحها وبعدين سجل دخول')
   redirect('/onboarding')
+}
+
+// نسيت كلمة السر: نفس الرد سواء الإيميل متسجل أو لأ، عشان محدش يعرف مين عنده حساب
+export async function requestReset(fd: FormData) {
+  const supabase = await createClient()
+  const origin = (await headers()).get('origin') ?? ''
+  ;(await cookies()).set('pw_reset', '1', { path: '/', maxAge: 3600, httpOnly: true, sameSite: 'lax' })
+  const { error } = await supabase.auth.resetPasswordForEmail(str(fd, 'email') ?? '', { redirectTo: `${origin}/auth/confirm` })
+  if (error?.status === 429) flash('/forgot', 'error', 'طلبت كذا مرة ورا بعض. استنى شوية وجرّب تاني.')
+  flash('/forgot', 'ok', 'لو الإيميل ده متسجل عندنا، هتوصلك رسالة فيها رابط لتغيير كلمة السر. افتحه من نفس الجهاز والمتصفح.')
 }
 
 export async function logout() {

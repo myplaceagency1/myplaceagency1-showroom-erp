@@ -18,6 +18,9 @@ export default async function LoginPage({ searchParams }: { searchParams: SP }) 
         <Field label={t('كلمة السر')}>
           <input name="password" type="password" required dir="ltr" className={inputCls} />
         </Field>
+        <Link href="/forgot" className="block text-sm font-semibold text-brand-700">
+          {t('نسيت كلمة السر؟')}
+        </Link>
         <SubmitButton className="w-full">{t('دخول')}</SubmitButton>
       </form>
       <p className="mt-4 text-center text-sm text-gray-600">

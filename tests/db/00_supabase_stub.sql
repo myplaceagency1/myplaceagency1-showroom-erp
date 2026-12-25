@@ -1,0 +1,14 @@
+create schema if not exists auth;
+create schema if not exists extensions;
+create table if not exists auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', created_at timestamptz default now());
+create table if not exists auth.mfa_factors(id uuid primary key default gen_random_uuid(), user_id uuid, status text);
+create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
+create or replace function auth.role() returns text language sql stable as $$ select 'authenticated' $$;
+create or replace function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('aal', coalesce(nullif(current_setting('request.jwt.claim.aal', true),''),'aal1')) $$;
+create schema if not exists storage;
+create table if not exists storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+alter table storage.objects enable row level security;
+create or replace function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name,'/') $$;
+create extension if not exists pgcrypto;
+alter table auth.users add column if not exists last_sign_in_at timestamptz, add column if not exists email_confirmed_at timestamptz, add column if not exists encrypted_password text, add column if not exists updated_at timestamptz, add column if not exists phone text;

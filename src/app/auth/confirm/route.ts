@@ -15,5 +15,13 @@ export async function GET(request: NextRequest) {
   } else if (token_hash && type) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash })).error
   }
-  return NextResponse.redirect(new URL(ok ? '/onboarding' : '/login?error=' + encodeURIComponent('رابط التأكيد غير صالح'), url.origin))
+  const reset = ok && (type === 'recovery' || request.cookies.get('pw_reset')?.value === '1')
+  let account = '/account'
+  if (reset) {
+    const { data } = await supabase.from('profiles').select('is_platform_admin').eq('id', (await supabase.auth.getUser()).data.user?.id ?? '').single()
+    if (data?.is_platform_admin) account = '/platform/account'
+  }
+  const res = NextResponse.redirect(new URL(reset ? account + '?reset=1' : ok ? '/onboarding' : '/login?error=' + encodeURIComponent('رابط التأكيد غير صالح'), url.origin))
+  if (reset) res.cookies.delete('pw_reset')
+  return res
 }

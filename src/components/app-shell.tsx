@@ -25,7 +25,7 @@ export async function AppShell({
   groups,
   pending,
   canApprove,
-  isPlatformAdmin,
+  notice,
   tenantSwitcher,
   logout,
 }: {
@@ -38,7 +38,7 @@ export async function AppShell({
   groups: ShellGroup[]
   pending: number
   canApprove: boolean
-  isPlatformAdmin: boolean
+  notice?: React.ReactNode
   tenantSwitcher?: React.ReactNode
   logout: () => Promise<void>
 }) {
@@ -85,17 +85,6 @@ export async function AppShell({
                 </div>
               )
             })}
-            {isPlatformAdmin && (
-              <div>
-                <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wide text-slate-500">{t('المنصة')}</div>
-                <NavLink href="/platform" icon="globe">
-                  {t('إدارة المنصة')}
-                </NavLink>
-                <NavLink href="/platform/bulletin" icon="tag">
-                  {t('إدارة نشرة السوق')}
-                </NavLink>
-              </div>
-            )}
           </nav>
 
           <div className="mt-6 border-t border-white/5 pt-3">
@@ -170,7 +159,10 @@ export async function AppShell({
             </div>
           </div>
         </header>
-        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">{children}</main>
+        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
+          {notice}
+          {children}
+        </main>
         <Assistant enabled={aiEnabled()} />
       </div>
     </div>
