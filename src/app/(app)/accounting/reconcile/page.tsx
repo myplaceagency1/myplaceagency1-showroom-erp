@@ -5,7 +5,7 @@ import { listBoxes } from '@/lib/lookups'
 import { Card, Field, Flash, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
 import { fmtDate, fmtMoney } from '@/lib/format'
-import { AccTabs, isDate, today } from '../shared'
+import { isDate, today } from '../shared'
 import { saveMatches } from '../books-actions'
 
 type Line = { id: number; entry_date: string; description: string; debit: number; credit: number }
@@ -30,7 +30,6 @@ export default async function Reconcile({ searchParams }: { searchParams: SP }) 
   return (
     <>
       <PageHeader title={t('تسوية البنك')} subtitle={t('علّم على الحركات اللي ظاهرة في كشف البنك')} />
-      <AccTabs active="/accounting/reconcile" />
       <Flash sp={sp} />
       <form className="mb-6 grid items-end gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-4">
         <Field label={t('الحساب البنكي أو الخزنة')}>

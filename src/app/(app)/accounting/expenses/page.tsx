@@ -4,7 +4,7 @@ import { getContext } from '@/lib/context'
 import { Card, Money, PageHeader, Stat } from '@/components/ui'
 import { PrintButton } from '@/components/print-button'
 import { fmtDate } from '@/lib/format'
-import { AccTabs, PeriodForm, isDate, today } from '../shared'
+import { PeriodForm, isDate, today } from '../shared'
 import type { SP } from '@/components/ui'
 
 type Row = { code: string; name: string; type: string; debit: number; credit: number }
@@ -28,7 +28,6 @@ export default async function ExpensesAnalysis({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, 'تحليل المصروفات من {0} لحد {1}', fmtDate(from), fmtDate(to))} actions={<PrintButton />} />
-      <AccTabs active="/accounting/expenses" />
       <PeriodForm from={from} to={to} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat icon="out" tone="red" label={t('إجمالي المصروفات')} value={<Money v={total} />} hint={t('من غير تكلفة العربيات المباعة')} />

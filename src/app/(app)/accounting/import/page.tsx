@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 import { getT } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { PageHeader } from '@/components/ui'
-import { AccTabs } from '../shared'
 import { EntryImporter } from './importer'
 
 export default async function ImportEntries() {
@@ -16,7 +15,6 @@ export default async function ImportEntries() {
   return (
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={t('سجّل قيد يدوي، أو ارفع حسابات المعرض والأرصدة الافتتاحية من شيت إكسيل')} />
-      <AccTabs active="/accounting/import" />
       <EntryImporter accounts={(accounts ?? []).map((a) => ({ code: a.code, name: t(a.name) }))} parties={(parties ?? []).map((p) => p.name)} />
     </>
   )

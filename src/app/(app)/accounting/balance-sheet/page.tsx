@@ -5,7 +5,7 @@ import { Card, Flash, Money, PageHeader, Td, inputCls, type SP } from '@/compone
 import { PrintButton } from '@/components/print-button'
 import { SubmitButton } from '@/components/submit'
 import { fmtDate } from '@/lib/format'
-import { AccTabs, isDate, today } from '../shared'
+import { isDate, today } from '../shared'
 import { closeYear, reopenYear } from '../books-actions'
 
 type Row = { code: string; name: string; type: string; debit: number; credit: number }
@@ -61,7 +61,6 @@ export default async function BalanceSheet({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader title={t('الميزانية العمومية')} subtitle={tf(t, 'المركز المالي في {0}', fmtDate(date))} actions={<PrintButton />} />
-      <AccTabs active="/accounting/balance-sheet" />
       <Flash sp={sp} />
       <form className="mb-6 flex flex-wrap items-end gap-2 print:hidden">
         <input type="date" name="date" defaultValue={date} aria-label={t('التاريخ')} className={`${inputCls} max-w-[10rem]`} />

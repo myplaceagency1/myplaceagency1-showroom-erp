@@ -88,6 +88,20 @@ export default async function Dashboard() {
         .order('starts_at')
     : { data: [] }
 
+  type Month = { month: string; sales_count: number; sales_value: number; profit: number; count_to_day: number; value_to_day: number }
+  const showTrend = allow('sales')
+  const showCash = allow('cash_boxes')
+  const [{ data: trendData }, { data: due }] = await Promise.all([
+    showTrend ? supabase.rpc('dashboard_trend', { p_tenant: tenantId, p_today: day }) : Promise.resolve({ data: null }),
+    showCash ? supabase.rpc('cheques_due', { p_tenant: tenantId, p_to: addDays(day, 30) }) : Promise.resolve({ data: null }),
+  ])
+  const trend = (trendData ?? []) as Month[]
+  const now = trend.at(-1)
+  const before = trend.at(-2)
+  const peak = Math.max(1, ...trend.map((m) => Number(m.sales_value)))
+  const dueOf = (d: string) => Number((due as { direction: string; total: number }[] | null)?.find((x) => x.direction === d)?.total ?? 0)
+  const forecast = cash + dueOf('in') - dueOf('out')
+
   return (
     <>
       <PageHeader title={t('لوحة التحكم')} subtitle={tf(t, 'النهارده {0}', fmtDate(day))} />
@@ -119,6 +133,44 @@ export default async function Dashboard() {
           hint={tf(t, 'ربح العربيات المباعة {0}', fmtMoney(monthProfit))}
         />
       </div>
+
+      {(showTrend || showCash) && (
+        <div className="mb-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+          {showTrend && now && (
+            <Card title={t('المبيعات آخر ١٢ شهر')}>
+              <p className="mb-4 text-sm text-gray-600">
+                {tf(t, 'من أول الشهر: {0} عربية بقيمة {1}', now.count_to_day, fmtMoney(now.value_to_day))}
+                {before && <> · {tf(t, 'نفس الأيام الشهر اللي فات: {0} بقيمة {1}', before.count_to_day, fmtMoney(before.value_to_day))}</>}
+              </p>
+              <ol className="flex h-40 items-end gap-1.5" dir="ltr">
+                {trend.map((m) => (
+                  <li key={m.month} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1" title={`${m.month.slice(0, 7)}: ${m.sales_count} · ${fmtMoney(m.sales_value)}`}>
+                    <span className="rounded-t bg-brand-600" style={{ height: `${Math.round((Number(m.sales_value) / peak) * 100)}%` }} />
+                    <span className="text-center text-[10px] tabular-nums text-gray-500">{m.month.slice(5, 7)}</span>
+                    <span className="sr-only">{`${m.sales_count} · ${fmtMoney(m.sales_value)}`}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+          {showCash && (
+            <Card title={t('توقع النقدية خلال ٣٠ يوم')}>
+              <dl className="grid grid-cols-2 gap-y-2 text-sm">
+                <dt className="text-gray-500">{t('النقدية دلوقتي')}</dt>
+                <dd className="text-end"><Money v={cash} /></dd>
+                <dt className="text-gray-500">{t('شيكات هتتحصل')}</dt>
+                <dd className="text-end"><Money v={dueOf('in')} /></dd>
+                <dt className="text-gray-500">{t('شيكات هتتدفع')}</dt>
+                <dd className="text-end"><Money v={-dueOf('out')} /></dd>
+                <dt className="font-semibold">{t('المتوقع')}</dt>
+                <dd className="text-end text-lg font-bold"><Money v={forecast} /></dd>
+              </dl>
+              {forecast < 0 && <p className="mt-3 text-sm font-semibold text-red-700">{t('فيه عجز متوقع: الشيكات المطلوبة أكبر من النقدية.')}</p>}
+              <p className="mt-3 text-xs text-gray-500">{t('محسوب من الشيكات المفتوحة بس، من غير مصاريف أو مبيعات متوقعة.')}</p>
+            </Card>
+          )}
+        </div>
+      )}
 
       {allow('payments', 'post') && draftCount > 0 && (
         <Link

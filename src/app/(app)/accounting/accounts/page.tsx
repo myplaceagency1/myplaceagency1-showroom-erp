@@ -7,7 +7,6 @@ import { Badge, Card, Field, Flash, Money, PageHeader, Table, Td, inputCls, type
 import { SubmitButton } from '@/components/submit'
 import { dbError, flash, str } from '@/lib/form'
 import { accountTypeLabel, debitNature } from '@/lib/labels'
-import { AccTabs } from '../shared'
 
 async function addAccount(fd: FormData) {
   'use server'
@@ -61,7 +60,6 @@ export default async function AccountsPage({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={t('دليل الحسابات بأرصدتها الحالية. السيستم بيقيد على الحسابات دي تلقائيًا مع كل حركة.')} actions={<PrintButton />} />
-      <AccTabs active="/accounting/accounts" />
       <Flash sp={sp} />
       <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
         <div className="space-y-6">

@@ -6,7 +6,7 @@ import { getContext } from '@/lib/context'
 import { Card, Money, PageHeader, Td, type SP } from '@/components/ui'
 import { fmtDate } from '@/lib/format'
 import { accountTypeLabel } from '@/lib/labels'
-import { AccTabs, PeriodForm, isDate, today, yearStart } from '../shared'
+import { PeriodForm, isDate, today, yearStart } from '../shared'
 
 type Row = { code: string; name: string; type: string; debit: number; credit: number }
 
@@ -50,7 +50,6 @@ export default async function TrialBalance({ searchParams }: { searchParams: SP 
   return (
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, 'ميزان المراجعة من {0} لحد {1}', fmtDate(from), fmtDate(to))} actions={<><ExportButton label={t('تصدير إكسيل')} /><PrintButton /></>} />
-      <AccTabs active="/accounting/trial-balance" />
       <PeriodForm from={from} to={to} />
       <Card
         title={t('ميزان المراجعة بالأرصدة والمجاميع')}

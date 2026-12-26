@@ -36,6 +36,15 @@ export function DataTable({ head, children, labels, emptyAction }: { head: strin
     if (map.length) setTexts(map)
   }, [rows])
 
+  // عنوان كل خانة علشان شكل الكروت على الموبايل؛ بعد كل رسم لأن الفرز والبحث بيغيروا الصفوف
+  useLayoutEffect(() => {
+    body.current?.querySelectorAll<HTMLTableRowElement>(':scope > tr').forEach((tr) => {
+      ;[...tr.cells].forEach((c, i) => {
+        if (head[i]) c.dataset.label = head[i]
+      })
+    })
+  })
+
   const order = useMemo(() => {
     let idx = rows.map((_, i) => i)
     const needle = q.trim().toLowerCase()
@@ -112,7 +121,7 @@ export function DataTable({ head, children, labels, emptyAction }: { head: strin
         </div>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="cards w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 text-gray-500">
               {head.map((h, col) => {

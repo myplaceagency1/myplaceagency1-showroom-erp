@@ -7,7 +7,7 @@ import { getContext } from '@/lib/context'
 import { Badge, Card, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { fmtDate } from '@/lib/format'
 import { sourceTypeLabel } from '@/lib/labels'
-import { AccTabs, PeriodForm, isDate, today, yearStart } from '../shared'
+import { PeriodForm, isDate, today, yearStart } from '../shared'
 
 const PAGE = 30
 
@@ -66,7 +66,6 @@ export default async function JournalPage({ searchParams }: { searchParams: SP }
   return (
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, '{0} قيد في الفترة. كل قيد بيتعمل تلقائيًا من المستند بتاعه، والتصحيح بقيد عكسي.', count ?? 0)} actions={<><ExportButton label={t('تصدير إكسيل')} target="#journal-export" /><PrintButton /></>} />
-      <AccTabs active="/accounting/journal" />
       <PeriodForm from={from} to={to}>
         <label className="text-sm">
           <span className="mb-1 block text-gray-600">{t('نوع المستند')}</span>

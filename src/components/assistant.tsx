@@ -124,7 +124,7 @@ export function Assistant({ enabled }: { enabled: boolean }) {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 end-5 z-40 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-105 print:hidden"
+        className="fixed bottom-20 end-4 z-40 lg:bottom-5 lg:end-5 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-105 print:hidden"
         aria-expanded={open}
       >
         <NavIcon name="spark" className="h-5 w-5" />

@@ -10,7 +10,7 @@ import { aiEnabled } from '@/lib/ai/client'
 import { LogoMark } from '@/components/logo'
 import { CommandPalette } from '@/components/command-palette'
 import { NotificationBell } from '@/components/notification-bell'
-import { NavGroup } from '@/components/nav-group'
+import { BottomBar, SectionTabs, SideNav, type NavEntry } from '@/components/side-nav'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -23,8 +23,7 @@ export async function AppShell({
   role,
   theme,
   groups,
-  pending,
-  canApprove,
+  nav,
   notice,
   tenantSwitcher,
   logout,
@@ -36,8 +35,7 @@ export async function AppShell({
   role?: string
   theme: Theme
   groups: ShellGroup[]
-  pending: number
-  canApprove: boolean
+  nav: NavEntry[]
   notice?: React.ReactNode
   tenantSwitcher?: React.ReactNode
   logout: () => Promise<void>
@@ -68,24 +66,7 @@ export async function AppShell({
 
           {tenantSwitcher}
 
-          <nav className="flex-1 space-y-4">
-            {groups.map(([title, items]) => {
-              const links = items.map(([href, label, icon]) => (
-                <NavLink key={href} href={href} icon={icon} badge={href === '/approvals' ? pending : 0}>
-                  {t(label)}
-                </NavLink>
-              ))
-              return title ? (
-                <NavGroup key={title} id={title} title={t(title)} hrefs={items.map(([h]) => h)}>
-                  {links}
-                </NavGroup>
-              ) : (
-                <div key="main" className="space-y-0.5">
-                  {links}
-                </div>
-              )
-            })}
-          </nav>
+          <SideNav entries={nav} />
 
           <div className="mt-6 border-t border-white/5 pt-3">
             <NavLink href="/account" icon="user">
@@ -161,9 +142,11 @@ export async function AppShell({
         </header>
         <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
           {notice}
+          <SectionTabs entries={nav} />
           {children}
         </main>
         <Assistant enabled={aiEnabled()} />
+        <BottomBar entries={nav} />
       </div>
     </div>
   )

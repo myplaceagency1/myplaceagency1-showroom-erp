@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { AppShell, type ShellGroup } from '@/components/app-shell'
+import type { NavEntry } from '@/components/side-nav'
+import { FAMILIES } from '@/lib/nav-families'
 import { SubscriptionNotice } from '@/components/subscription-notice'
 import { getTheme } from '@/lib/theme'
 import { logout } from '../(auth)/actions'
@@ -109,6 +111,34 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ([title, items]) => [title, items.filter(([, , , show]) => show(ctx)).map(([h, l, i]) => [h, l, i] as const)] as const,
   ).filter(([, items]) => items.length)
 
+  // بند واحد لكل قسم، وباقي صفحاته تبويبات
+  const pages = groups.flatMap(([, items]) => items.map(([href, label, icon]) => ({ href, label: t(label), icon })))
+  const taken = new Set(FAMILIES.flatMap((f) => f.paths))
+  const single = (href: string, id: string): NavEntry[] => pages.filter((p) => p.href === href).map((p) => ({ id, label: p.label, icon: p.icon, pages: [p] }))
+  const family = (id: string): NavEntry[] => {
+    const f = FAMILIES.find((x) => x.id === id)!
+    const own = f.paths.map((h) => pages.find((p) => p.href === h)).filter((p) => !!p)
+    if (!own.length) return []
+    return [{ id, label: own.length > 1 ? t(f.label) : own[0].label, icon: own.length > 1 ? f.icon : own[0].icon, pages: own }]
+  }
+  const nav: NavEntry[] = [
+    ...single('/dashboard', 'home'),
+    ...single('/approvals', 'approve').map((e) => ({ ...e, badge: pending ?? 0 })),
+    ...single('/calendar', 'calendar'),
+    ...family('cars'),
+    ...family('sales'),
+    ...family('crm'),
+    ...single('/parties', 'parties'),
+    ...family('money'),
+    ...family('accounting'),
+    ...family('staff'),
+    ...single('/chat', 'chat'),
+    ...single('/bulletin', 'bulletin'),
+    ...family('system'),
+    // أي صفحة جديدة مش متصنفة تفضل ظاهرة
+    ...pages.filter((p) => !taken.has(p.href) && !['/dashboard', '/approvals', '/calendar', '/parties', '/chat', '/bulletin'].includes(p.href)).map((p) => ({ id: p.href, label: p.label, icon: p.icon, pages: [p] })),
+  ]
+
   return (
     <AppShell
       tenantName={ctx.tenantName}
@@ -117,8 +147,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       role={(lang === 'en' ? ctx.roleName?.name_en : ctx.roleName?.name_ar) ?? undefined}
       theme={theme}
       groups={groups}
-      pending={pending ?? 0}
-      canApprove={ctx.allow('payments', 'post')}
+      nav={nav}
       notice={sub && <SubscriptionNotice {...sub} />}
       logout={logout}
       tenantSwitcher={

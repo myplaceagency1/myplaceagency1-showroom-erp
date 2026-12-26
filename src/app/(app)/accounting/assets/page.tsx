@@ -6,7 +6,6 @@ import { Card, Field, Flash, Money, PageHeader, Table, Td, inputCls, type SP } f
 import { BoxSelect } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { fmtDate, today } from '@/lib/format'
-import { AccTabs } from '../shared'
 import { addAsset, runDepreciation } from '../books-actions'
 
 export default async function Assets({ searchParams }: { searchParams: SP }) {
@@ -23,7 +22,6 @@ export default async function Assets({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <PageHeader title={t('الأصول الثابتة')} subtitle={t('أثاث وأجهزة وعربيات خدمة، وإهلاكها بالقسط الثابت')} />
-      <AccTabs active="/accounting/assets" />
       <Flash sp={sp} />
       <Card title={t('الأصول')}>
         <Table head={[t('الأصل'), t('تاريخ الشراء'), t('التكلفة'), t('مجمع الإهلاك'), t('صافي القيمة'), t('مهلك لحد')]} empty={!assets?.length}>

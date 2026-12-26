@@ -6,7 +6,7 @@ import { getContext } from '@/lib/context'
 import { Card, Field, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { fmtDate } from '@/lib/format'
 import { accountTypeLabel, debitNature, sourceTypeLabel } from '@/lib/labels'
-import { AccTabs, PeriodForm, isDate, today, yearStart } from '../shared'
+import { PeriodForm, isDate, today, yearStart } from '../shared'
 
 type Acc = { id: string; code: string; name: string; type: string }
 type L = {
@@ -68,7 +68,6 @@ export default async function LedgerPage({ searchParams }: { searchParams: SP })
         subtitle={acc ? tf(t, 'دفتر أستاذ حساب {0} من {1} لحد {2}', `${acc.code} ${t(acc.name)}`, fmtDate(from), fmtDate(to)) : undefined}
         actions={<PrintButton />}
       />
-      <AccTabs active="/accounting/ledger" />
       <PeriodForm from={from} to={to}>
         <Field label={t('الحساب')}>
           <select name="account" defaultValue={acc?.id} className={`${inputCls} min-w-64`}>
