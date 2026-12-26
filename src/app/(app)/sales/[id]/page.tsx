@@ -60,6 +60,9 @@ export default async function SalePage({ params, searchParams }: { params: Promi
         }
         actions={
           <>
+            <LinkButton href={`/sales/${id}/contract`} variant="secondary">
+              {t('عقد البيع')}
+            </LinkButton>
             <LinkButton href={`/sales/${id}/invoice`} variant="secondary">
               <NavIcon name="print" className="me-2 h-4 w-4" />
               {t('طباعة الفاتورة')}

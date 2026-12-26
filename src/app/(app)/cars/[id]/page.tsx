@@ -230,6 +230,11 @@ export default async function CarPage({ params, searchParams }: { params: Promis
               {t('بعربون')} <Money v={activeRes.amount} className="font-semibold" />
               {activeRes.expires_at && <> {t('لحد')} {fmtDate(activeRes.expires_at)}</>}
             </p>
+            <p className="mb-4">
+              <Link href={`/cars/${id}/receipt/${activeRes.id}`} className="text-sm font-semibold text-brand-700">
+                {t('طباعة إيصال العربون')}
+              </Link>
+            </p>
             {canEndReservation && (
               <form action={endReservation} className="flex flex-wrap items-end gap-2">
                 {hid}
@@ -270,7 +275,11 @@ export default async function CarPage({ params, searchParams }: { params: Promis
         )}
       </div>
 
-      <Card title={t('الصور والأوراق')} className="mt-6">
+      <Card
+        title={t('الصور والأوراق')}
+        className="mt-6"
+        actions={<Link href={`/cars/${id}/quote`} className="text-sm font-semibold text-brand-700">{t('عرض سعر للعميل')}</Link>}
+      >
         <CarFiles tenantId={tenantId} carId={id} files={files} canEdit={canEditCar} canDelete={allow('cars', 'delete')} />
       </Card>
 
