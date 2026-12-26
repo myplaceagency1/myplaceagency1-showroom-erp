@@ -7,6 +7,8 @@ import { Badge, Card, Field, Flash, LinkButton, Money, PageHeader, Stat, Table, 
 import { BoxSelect, PartySelect } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { Switcher } from '@/components/switcher'
+import { CarFiles } from '@/components/car-files'
+import { paperworkItems, paperworkStatus } from '@/lib/paperwork'
 import {
   carStatusLabel,
   carStatusTone,
@@ -28,6 +30,7 @@ import {
   recordPurchase,
   reserveCar,
   returnConsignment,
+  savePaperwork,
   setMaintenance,
   updateCar,
 } from '../actions'
@@ -56,6 +59,15 @@ export default async function CarPage({ params, searchParams }: { params: Promis
     listParties(supabase, tenantId),
     listBoxes(supabase, tenantId),
   ])
+
+  const [{ data: fileRows }, { data: papers }] = await Promise.all([
+    supabase.from('car_files').select('id, kind, file_name, storage_path, is_cover').eq('car_id', id).eq('tenant_id', tenantId).order('is_cover', { ascending: false }).order('created_at'),
+    supabase.from('car_paperwork').select('item, status, due_date, notes').eq('car_id', id).eq('tenant_id', tenantId),
+  ])
+  const signed = fileRows?.length
+    ? (await supabase.storage.from('car-files').createSignedUrls(fileRows.map((f) => f.storage_path), 3600)).data
+    : []
+  const files = (fileRows ?? []).map((f) => ({ ...f, url: signed?.find((s) => s.path === f.storage_path)?.signedUrl ?? null }))
 
   const p = prof.data
   const owner = car.owner as { id: string; name: string } | null
@@ -257,6 +269,38 @@ export default async function CarPage({ params, searchParams }: { params: Promis
           )
         )}
       </div>
+
+      <Card title={t('الصور والأوراق')} className="mt-6">
+        <CarFiles tenantId={tenantId} carId={id} files={files} canEdit={canEditCar} canDelete={allow('cars', 'delete')} />
+      </Card>
+
+      <Card title={t('متابعة الورق')} className="mt-6">
+        <ul className="divide-y divide-gray-100">
+          {Object.entries(paperworkItems).map(([key, label]) => {
+            const row = (papers ?? []).find((x) => x.item === key)
+            const late = row?.due_date && row.due_date < today() && !['done', 'not_needed'].includes(row.status)
+            return (
+              <li key={key} className="py-3">
+                <form action={savePaperwork} className="grid items-center gap-2 sm:grid-cols-[10rem_10rem_10rem_1fr_auto]">
+                  {hid}
+                  <input type="hidden" name="item" value={key} />
+                  <span className="text-sm font-medium">
+                    {t(label)} {late && <Badge tone="red">{t('متأخر')}</Badge>}
+                  </span>
+                  <select name="status" defaultValue={row?.status ?? 'pending'} disabled={!canEditCar} aria-label={t('الحالة')} className={inputCls}>
+                    {Object.entries(paperworkStatus).map(([k, l]) => (
+                      <option key={k} value={k}>{t(l)}</option>
+                    ))}
+                  </select>
+                  <input name="due_date" type="date" defaultValue={row?.due_date ?? ''} disabled={!canEditCar} aria-label={t('الميعاد')} className={inputCls} />
+                  <input name="notes" defaultValue={row?.notes ?? ''} disabled={!canEditCar} placeholder={t('ملاحظة')} className={inputCls} />
+                  {canEditCar && <SubmitButton variant="secondary">{t('حفظ')}</SubmitButton>}
+                </form>
+              </li>
+            )
+          })}
+        </ul>
+      </Card>
 
       {/* المصاريف */}
       <Card title={t('مصاريف العربية')} className="mt-6">

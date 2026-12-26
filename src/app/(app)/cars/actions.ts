@@ -231,3 +231,22 @@ export async function returnConsignment(fd: FormData) {
   if (error) flash(carPath(id), 'error', dbError(error))
   flash(carPath(id), 'ok', 'العربية رجعت لصاحبها')
 }
+
+export async function savePaperwork(fd: FormData) {
+  const { supabase, tenantId } = await getContext()
+  const id = str(fd, 'car_id')!
+  const { error } = await supabase.from('car_paperwork').upsert(
+    {
+      tenant_id: tenantId,
+      car_id: id,
+      item: str(fd, 'item'),
+      status: str(fd, 'status') ?? 'pending',
+      due_date: str(fd, 'due_date'),
+      notes: str(fd, 'notes'),
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'car_id,item' },
+  )
+  if (error) flash(carPath(id), 'error', dbError(error))
+  flash(carPath(id), 'ok', 'اتحفظت متابعة الورق')
+}
