@@ -130,6 +130,20 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
           />
         </Card>
 
+        <Card title={t('البدل (لو العميل بيدّي عربيته)')}>
+          <p className="mb-4 text-sm text-gray-500">{t('سيبها فاضية لو مفيش بدل. القيمة بتتخصم من المطلوب من العميل، والعربية بتدخل المخزون وقت ترحيل البيع.')}</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t('الماركة')}><input name="ti_make" maxLength={80} className={inputCls} /></Field>
+            <Field label={t('الموديل')}><input name="ti_model" maxLength={80} className={inputCls} /></Field>
+            <Field label={t('سنة الصنع')}><input name="ti_year" type="number" min={1950} max={2100} className={inputCls} /></Field>
+            <Field label={t('رقم الشاسيه')}><input name="ti_vin" maxLength={30} dir="ltr" className={inputCls} /></Field>
+            <Field label={t('رقم اللوحة')}><input name="ti_plate" className={inputCls} /></Field>
+            <Field label={t('اللون')}><input name="ti_color" className={inputCls} /></Field>
+            <Field label={t('الكيلومترات')}><input name="ti_mileage" type="number" min={0} className={inputCls} /></Field>
+            <Field label={t('قيمة البدل')}><input name="ti_value" type="number" min={0} step="0.01" className={inputCls} /></Field>
+          </div>
+        </Card>
+
         <Card title={t('التحصيل دلوقتي والسمسار')}>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={t('المبلغ المحصل دلوقتي')} hint={t('المقدم أو المبلغ كله')}>

@@ -37,6 +37,7 @@ export default async function SalePage({ params, searchParams }: { params: Promi
     supabase.from('car_profitability').select('profit').eq('car_id', car.id).single(),
   ])
 
+  const { data: trade } = await supabase.from('sale_trade_ins').select('make, model, model_year, vin, value, car_id').eq('sale_id', id).maybeSingle()
   const hid = <input type="hidden" name="sale_id" value={id} />
   const customerShare = Number(s.sale_price) - Number(s.financed_amount)
 
@@ -89,6 +90,21 @@ export default async function SalePage({ params, searchParams }: { params: Promi
             <dd className="font-semibold">
               <Money v={s.sale_price} />
             </dd>
+            {trade && (
+              <>
+                <dt className="text-gray-500">{t('عربية البدل')}</dt>
+                <dd>
+                  {trade.car_id ? (
+                    <Link href={`/cars/${trade.car_id}`} className="text-brand-700">
+                      {trade.make} {trade.model} {trade.model_year ?? ''}
+                    </Link>
+                  ) : (
+                    <>{trade.make} {trade.model} {trade.model_year ?? ''}</>
+                  )}{' '}
+                  (<Money v={trade.value} />)
+                </dd>
+              </>
+            )}
             {financier && (
               <>
                 <dt className="text-gray-500">{t('جهة التمويل')}</dt>

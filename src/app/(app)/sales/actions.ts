@@ -34,9 +34,35 @@ export async function createSale(fd: FormData) {
     flash(back, 'error', 'البيع بالتمويل محتاج جهة التمويل والمبلغ الممول')
   if (row.broker_commission && !row.broker_party_id) flash(back, 'error', 'اختار السمسار أو امسح العمولة')
 
+  // البدل بيتراجع كله قبل ما البيع يتسجل، علشان ما يترحّلش بيع ناقص البدل
+  const trade = {
+    make: str(fd, 'ti_make'),
+    model: str(fd, 'ti_model'),
+    model_year: num(fd, 'ti_year'),
+    vin: str(fd, 'ti_vin')?.toUpperCase().replace(/\s+/g, '') ?? null,
+    plate_no: str(fd, 'ti_plate'),
+    color: str(fd, 'ti_color'),
+    mileage_km: num(fd, 'ti_mileage'),
+    value: num(fd, 'ti_value'),
+  }
+  const hasTrade = Boolean(trade.make || trade.model || trade.vin || trade.value)
+  if (hasTrade) {
+    if (!trade.make || !trade.model || !trade.vin || !trade.value || trade.value <= 0)
+      flash(back, 'error', 'البدل محتاج الماركة والموديل ورقم الشاسيه والقيمة')
+    if (trade.vin!.length < 5 || trade.vin!.length > 30) flash(back, 'error', 'رقم شاسيه البدل مش مظبوط')
+    if (trade.model_year && (trade.model_year < 1950 || trade.model_year > 2100)) flash(back, 'error', 'سنة صنع البدل مش مظبوطة')
+    const { data: dup } = await supabase.from('cars').select('id').eq('tenant_id', tenantId).ilike('vin', trade.vin!).not('status', 'in', '(sold,returned_to_owner)').limit(1)
+    if (dup?.length) flash(back, 'error', 'عربية البدل (نفس الشاسيه) موجودة في المخزون')
+  }
+
   const { data: sale, error } = await supabase.from('sales').insert(row).select('id').single()
   if (error) flash(back, 'error', dbError(error))
   const path = `/sales/${sale.id}`
+
+  if (hasTrade) {
+    const { error: e } = await supabase.from('sale_trade_ins').insert({ tenant_id: tenantId, sale_id: sale.id, ...trade })
+    if (e) flash(path, 'error', `البيع اتسجل مسودة من غير البدل، امسحه وسجله تاني: ${dbError(e)}`)
+  }
 
   const messages: string[] = []
   if (bool(fd, 'post_now') && allow('sales', 'post')) {
