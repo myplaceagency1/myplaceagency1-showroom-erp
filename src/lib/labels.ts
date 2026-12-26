@@ -172,6 +172,9 @@ export const accountTypeLabel: Record<string, string> = {
 export const debitNature = (type: string) => type === 'asset' || type === 'expense'
 
 export const sourceTypeLabel: Record<string, string> = {
+  closing: 'إقفال سنة',
+  depreciation: 'إهلاك',
+  asset: 'أصل ثابت',
   purchase: 'شراء عربية',
   car_expense: 'مصروف على عربية',
   sale: 'فاتورة بيع',

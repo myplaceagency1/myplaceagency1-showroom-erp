@@ -16,7 +16,7 @@ export default async function ExpensesAnalysis({ searchParams }: { searchParams:
   if (!allow('accounting') && !allow('reports')) redirect('/dashboard')
   const from = isDate(sp.from) ? sp.from! : today().slice(0, 8) + '01'
   const to = isDate(sp.to) ? sp.to! : today()
-  const { data } = await supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to })
+  const { data } = await supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to, p_closing: false })
   const rows = ((data ?? []) as Row[])
     .filter((r) => r.type === 'expense' && !['5100'].includes(r.code))
     .map((r) => ({ ...r, amount: Number(r.debit ?? 0) - Number(r.credit ?? 0) }))

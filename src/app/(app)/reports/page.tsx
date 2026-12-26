@@ -27,7 +27,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
       .order('sale_date'),
     supabase.from('party_balances').select('*').eq('tenant_id', tenantId).neq('net_balance', 0).order('net_balance'),
     allow('accounting', 'view')
-      ? supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to })
+      ? supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to, p_closing: false })
       : Promise.resolve({ data: null }),
   ])
 

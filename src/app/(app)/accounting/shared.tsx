@@ -8,6 +8,9 @@ export const ACC_TABS: [string, string][] = [
   ['/accounting/ledger', 'دفتر الأستاذ'],
   ['/accounting/trial-balance', 'ميزان المراجعة'],
   ['/accounting/expenses', 'تحليل المصروفات'],
+  ['/accounting/balance-sheet', 'الميزانية العمومية'],
+  ['/accounting/assets', 'الأصول الثابتة'],
+  ['/accounting/reconcile', 'تسوية البنك'],
   ['/accounting/import', 'قيد يدوي ورفع من إكسيل'],
   ['/reports', 'القوائم المالية'],
 ]
