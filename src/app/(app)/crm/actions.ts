@@ -21,6 +21,16 @@ export async function createLead(fd: FormData) {
     assigned_to: user.id,
   }
   if (!row.name) flash('/crm/new', 'error', 'اكتب اسم العميل')
+  if (row.phone && fd.get('force') !== 'on') {
+    const { data: dup } = await supabase.rpc('phone_exists', { p_tenant: tenantId, p_phone: row.phone })
+    if (dup) {
+      // نرجّع اللي اتكتب علشان ما يضيعش
+      const keep = new URLSearchParams({ dup: String(dup) })
+      for (const k of ['name', 'phone', 'source', 'interest', 'budget', 'next_follow_up', 'notes']) keep.set(k, String(fd.get(k) ?? ''))
+      if (row.car_id) keep.set('car', row.car_id)
+      redirect(`/crm/new?${keep}`)
+    }
+  }
   const { data, error } = await supabase.from('leads').insert(row).select('id').single()
   if (error) flash('/crm/new', 'error', dbError(error))
   redirect(`${leadPath(data.id)}?ok=${encodeURIComponent('اتسجل العميل المحتمل')}`)

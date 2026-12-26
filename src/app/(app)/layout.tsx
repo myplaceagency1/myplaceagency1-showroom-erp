@@ -49,6 +49,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     'العملاء وفريق المبيعات',
     [
       ['/crm', 'العملاء المحتملين', 'lead', (c) => c.allow('crm')],
+      ['/crm/followups', 'المتابعات', 'clock', (c) => c.allow('crm')],
       ['/crm/activity', 'نشاط فريق المبيعات', 'activity', (c) => c.allow('crm')],
       ['/crm/targets', 'الأهداف والتنبيهات', 'target', (c) => c.allow('crm')],
     ],
@@ -84,6 +85,10 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     [
       ['/users', 'الموظفين والصلاحيات', 'team', (c) => c.allow('users')],
       ['/payroll', 'الرواتب والعمولات', 'wallet', (c) => c.allow('payroll')],
+      ['/tasks', 'المهام', 'approve', () => true],
+      ['/attendance', 'الحضور والانصراف', 'clock', () => true],
+      ['/leave', 'الإجازات', 'calendar', () => true],
+      ['/chat', 'دردشة الفريق', 'contacts', () => true],
     ],
   ],
   [

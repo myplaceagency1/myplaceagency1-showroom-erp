@@ -27,6 +27,19 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
     .select('id, make, model, model_year, vin, status')
     .eq('owner_party_id', id)
 
+  // سجل نشاط موحد للطرف (كل جدول بصلاحياته)
+  const [{ data: acts }, { data: resv }, { data: appts }, { data: pays }] = await Promise.all([
+    supabase.from('sales').select('id, sale_date, sale_price').eq('customer_party_id', id).eq('tenant_id', tenantId),
+    supabase.from('reservations').select('id, car_id, reserved_at, amount').eq('party_id', id).eq('tenant_id', tenantId),
+    supabase.from('appointments').select('id, title, starts_at').eq('party_id', id).eq('tenant_id', tenantId),
+    supabase.from('payments').select('id, payment_date, amount, direction').eq('party_id', id).eq('tenant_id', tenantId),
+  ])
+  const timeline = [
+    ...(acts ?? []).map((x) => ({ at: x.sale_date as string, text: t('بيع'), amount: x.sale_price, href: `/sales/${x.id}` })),
+    ...(resv ?? []).map((x) => ({ at: x.reserved_at as string, text: t('حجز'), amount: x.amount, href: `/cars/${x.car_id}` })),
+    ...(appts ?? []).map((x) => ({ at: x.starts_at as string, text: x.title as string, amount: null, href: `/calendar/${x.id}` })),
+    ...(pays ?? []).map((x) => ({ at: x.payment_date as string, text: t(x.direction === 'in' ? 'سند قبض' : 'سند صرف'), amount: x.amount, href: '/payments' })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50)
   const net = Number(bal?.net_balance ?? 0)
   return (
     <>
@@ -100,6 +113,21 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
       <Card title={t('بيانات الطرف')} className="max-w-3xl">
         <PartyForm action={updateParty} party={party} submit={t('حفظ التعديلات')} />
       </Card>
+      {timeline.length > 0 && (
+        <Card title={t('سجل النشاط')} className="mt-6 print:hidden">
+          <ul className="divide-y divide-gray-100 text-sm">
+            {timeline.map((x, n) => (
+              <li key={n} className="flex items-center justify-between gap-3 py-2">
+                <Link href={x.href} className="min-w-0 truncate text-brand-700">{x.text}</Link>
+                <span className="flex shrink-0 gap-4 text-gray-500">
+                  {x.amount != null && <Money v={x.amount} />}
+                  <span>{fmtDate(x.at)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </>
   )
 }
