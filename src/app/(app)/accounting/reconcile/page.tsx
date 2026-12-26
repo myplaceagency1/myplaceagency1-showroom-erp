@@ -6,7 +6,7 @@ import { Card, Field, Flash, Money, PageHeader, Stat, Table, Td, inputCls, type 
 import { SubmitButton } from '@/components/submit'
 import { fmtDate, fmtMoney } from '@/lib/format'
 import { isDate, today } from '../shared'
-import { saveMatches } from '../books-actions'
+import { removeMatch, saveMatches } from '../books-actions'
 
 type Line = { id: number; entry_date: string; description: string; debit: number; credit: number }
 
@@ -26,6 +26,15 @@ export default async function Reconcile({ searchParams }: { searchParams: SP }) 
       ])
     : [{ data: [] }, { data: 0 }]
   const open = (lines ?? []) as Line[]
+  const { data: recent } = box
+    ? await supabase
+        .from('bank_matches')
+        .select('line_id, statement_date, line:journal_lines(debit, credit, entry:journal_entries!journal_lines_tenant_id_entry_id_fkey(entry_date, description))')
+        .eq('tenant_id', tenantId)
+        .eq('cash_box_id', box)
+        .order('matched_at', { ascending: false })
+        .limit(50)
+    : { data: [] }
 
   return (
     <>
@@ -68,6 +77,34 @@ export default async function Reconcile({ searchParams }: { searchParams: SP }) 
           )}
         </form>
       </Card>
+      {!!recent?.length && (
+        <Card title={t('آخر الحركات المتطابقة')} className="mt-6">
+          <Table head={[t('التاريخ'), t('البيان'), t('المبلغ'), t('تاريخ الكشف'), '']}>
+            {recent.map((m) => {
+              const l = m.line as unknown as { debit: number; credit: number; entry: { entry_date: string; description: string } }
+              return (
+                <tr key={m.line_id}>
+                  <Td>{fmtDate(l.entry.entry_date)}</Td>
+                  <Td>{l.entry.description}</Td>
+                  <Td><Money v={Number(l.debit) - Number(l.credit)} /></Td>
+                  <Td>{fmtDate(m.statement_date)}</Td>
+                  <Td>
+                    {allow('accounting', 'edit') && (
+                      <form action={removeMatch}>
+                        <input type="hidden" name="box" value={box ?? ''} />
+                        <input type="hidden" name="date" value={date} />
+                        <input type="hidden" name="balance" value={balance ?? ''} />
+                        <input type="hidden" name="line" value={m.line_id} />
+                        <button className="min-h-9 text-xs font-semibold text-red-700">{t('إلغاء المطابقة')}</button>
+                      </form>
+                    )}
+                  </Td>
+                </tr>
+              )
+            })}
+          </Table>
+        </Card>
+      )}
     </>
   )
 }

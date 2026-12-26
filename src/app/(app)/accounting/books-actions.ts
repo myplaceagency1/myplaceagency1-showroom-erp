@@ -53,3 +53,13 @@ export async function saveMatches(fd: FormData) {
   if (error) flash(back, 'error', dbError(error))
   flash(back, 'ok', 'المطابقة اتحفظت')
 }
+
+export async function removeMatch(fd: FormData) {
+  const { supabase, tenantId } = await getContext()
+  const box = str(fd, 'box')!
+  const date = str(fd, 'date')!
+  const back = `/accounting/reconcile?box=${encodeURIComponent(box)}&date=${encodeURIComponent(date)}&balance=${encodeURIComponent(str(fd, 'balance') ?? '')}`
+  const { error } = await supabase.rpc('set_bank_matches', { p_tenant: tenantId, p_box: box, p_statement: date, p_add: [], p_remove: [num(fd, 'line')] })
+  if (error) flash(back, 'error', dbError(error))
+  flash(back, 'ok', 'المطابقة اتلغت')
+}

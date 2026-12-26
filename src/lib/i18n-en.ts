@@ -1971,4 +1971,7 @@ export const en: Record<string, string> = {
   "الموافقة على الإجازات محتاجة صلاحية تعديل الموظفين": "Approving leave needs staff edit permission",
   "مينفعش توافق على إجازتك بنفسك": "You can't approve your own leave",
   "حالة غير صحيحة": "Invalid status",
+  "المطابقة اتلغت": "Match removed",
+  "آخر الحركات المتطابقة": "Recently matched",
+  "إلغاء المطابقة": "Unmatch",
 }
