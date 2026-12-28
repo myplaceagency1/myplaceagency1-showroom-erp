@@ -1,0 +1,76 @@
+-- الأقساط الداخلية: الحسابات والتحصيل والإلغاء والصلاحيات
+create function pg_temp.fails(q text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return true; end $$;
+create function pg_temp.ok(b boolean, m text) returns void language plpgsql as $$ begin if b is not true then raise exception 'FAIL: %', m; end if; raise notice 'ok: %', m; end $$;
+create function pg_temp.act(c text) returns void language sql as $$ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000'||c,false) $$;
+select set_config('request.jwt.claim.aal','aal1',false);
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000f1','i@x'),('00000000-0000-0000-0000-0000000000f2','i2@x');
+create temp table w(tn uuid, br uuid, box uuid, bank uuid, cust uuid, car uuid, car2 uuid, sale uuid, sale2 uuid, pay uuid); grant all on w to authenticated;
+create function pg_temp.bal(k text, p uuid default null) returns numeric language sql as $$
+  select coalesce(sum(l.debit-l.credit),0) from journal_lines l join accounts a on a.id=l.account_id
+   where a.system_key=k and a.tenant_id=(select tn from w) and (p is null or l.party_id=p) $$;
+create function pg_temp.mkcar(v text, cost numeric) returns uuid language plpgsql as $$ declare c uuid; pu uuid; begin
+  insert into cars(tenant_id,branch_id,make,model,vin,ownership,condition) select tn,br,'Kia','Rio',v,'owned','used' from w returning id into c;
+  insert into car_purchases(tenant_id,car_id,seller_party_id,price) select tn,c,cust,cost from w returning id into pu;
+  perform post_purchase(pu); return c; end $$;
+create function pg_temp.pay(s uuid, a numeric) returns uuid language plpgsql as $$ declare p uuid; begin
+  insert into payments(tenant_id,direction,party_id,cash_box_id,amount,against,sale_id) select tn,'in',cust,box,a,'receivables',s from w returning id into p;
+  perform post_payment(p); return p; end $$;
+create function pg_temp.rows24() returns jsonb language sql as $$ select jsonb_agg(jsonb_build_object('due',(current_date + make_interval(months=>g))::date,'amount',35000)) from generate_series(1,24) g $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false); select create_showroom('INST');
+insert into w(tn) select id from tenants where name='INST';
+update w set br=(select id from branches where tenant_id=tn), box=(select id from cash_boxes where tenant_id=tn limit 1);
+update w set bank=add_cash_box(tn,'بنك','bank');
+insert into parties(tenant_id,name) select tn,'عميل قسط' from w; update w set cust=(select id from parties where tenant_id=tn and name='عميل قسط');
+update w set car=pg_temp.mkcar('INSTVIN1',500000);
+update w set car2=pg_temp.mkcar('INSTVIN2',500000);
+create temp table start as select pg_temp.bal('receivables',cust) r from w;
+with s as (insert into sales(tenant_id,branch_id,car_id,customer_party_id,sale_type,sale_price) select tn,br,car,cust,'installment',800000 from w returning id) update w set sale=(select id from s);
+select pg_temp.ok(pg_temp.fails($q$select post_sale(sale) from w$q$), 'installment sale cannot post without a schedule');
+select pg_temp.ok(pg_temp.fails($q$select save_installment_plan(sale, jsonb_build_object('method','flat','rate',20,'interval',1,'down',200000,'rows',jsonb_set(pg_temp.rows24(),'{0,amount}','34999'))) from w$q$), 'schedule must add up');
+select save_installment_plan(sale, jsonb_build_object('method','flat','rate',20,'interval',1,'down',200000,'guarantor_name','ضامن','rows',pg_temp.rows24())) from w;
+select pg_temp.ok((select principal=600000 and markup=240000 from installment_plans where sale_id=(select sale from w)), '600k at 20% for two years = 240k markup');
+select pg_temp.ok((select sum(markup)=240000 and count(*)=25 from installments), 'markup is fully split over the installments');
+select post_sale(sale) from w;
+select pg_temp.ok((select pg_temp.bal('receivables',cust)-r=1040000 from w,start), 'customer owes price plus markup');
+select pg_temp.ok(pg_temp.bal('sales_revenue')=-800000 and pg_temp.bal('deferred_installment_income')=-240000 and pg_temp.bal('installment_income')=0, 'markup is deferred, not earned at sale');
+select pg_temp.ok((select profit=300000 from car_profitability where car_id=(select car from w)), 'car profit (commission base) excludes the markup');
+select pg_temp.pay(sale,200000) from w;
+select pg_temp.ok((select count(*)=1 from installment_rows((select tn from w),(select sale from w)) where remaining=0), 'down payment closes row 0 only');
+update w set pay=pg_temp.pay(sale,52500);
+select pg_temp.ok((select paid=35000 from installment_rows((select tn from w)) where seq=1) and (select paid=17500 from installment_rows((select tn from w)) where seq=2), 'partial money goes to the oldest installment first');
+select pg_temp.ok(pg_temp.bal('installment_income')=-15000, 'income follows what was collected');
+select reverse_entry((select journal_entry_id from payments where id=pay),'غلط') from w;
+select pg_temp.ok(pg_temp.bal('installment_income')=0 and (select paid=0 from installment_rows((select tn from w)) where seq=1), 'reversing a receipt reopens the installment');
+select pg_temp.pay(sale,52500) from w;
+select register_installment_cheque((select installment_id from installment_rows(tn) where seq=2),'111','CIB',17500,current_date,current_date+30) from w;
+select pg_temp.ok((select paid=17500 and cheque='111' from installment_rows((select tn from w)) where seq=2), 'pending cheque is not counted as paid');
+select pg_temp.ok(pg_temp.fails($q$select reschedule_installments(sale,12,current_date+30,1,0,'x') from w$q$), 'no reschedule while a cheque is pending');
+select settle_cheque((select id from cheques where cheque_no='111'),'clear',bank,current_date) from w;
+select pg_temp.ok((select remaining=0 from installment_rows((select tn from w)) where seq=2) and pg_temp.bal('installment_income')=-20000, 'cleared cheque pays the installment');
+select pg_temp.pay(sale,5000) from w;
+select pg_temp.ok(pg_temp.fails($q$select reschedule_installments(sale,12,current_date+30,1,0,' ') from w$q$), 'reschedule needs a reason');
+select reschedule_installments(sale,10,(date '2028-01-31'),1,0,'ظروف') from w;
+select pg_temp.ok((select sum(remaining)=765000 and count(*) filter (where remaining>0)=10 from installment_rows((select tn from w))), 'reschedule keeps the total owed');
+select pg_temp.ok((select due_date=date '2028-02-29' from installment_rows((select tn from w)) where due_date>'2028-02-01' order by due_date limit 1), 'month end stays in the month');
+select pg_temp.ok(pg_temp.fails($q$select reschedule_installments(sale,1,current_date,1,-300000,'x') from w$q$), 'discount cannot exceed the unearned markup');
+select reschedule_installments(sale,1,current_date,1,-100000,'سداد مبكر') from w;
+select pg_temp.pay(sale,665000) from w;
+select pg_temp.ok((select sum(remaining)=0 from installment_rows((select tn from w))) and (select pg_temp.bal('receivables',cust)=r from w,start), 'early settlement closes the customer balance');
+select pg_temp.ok(pg_temp.bal('deferred_installment_income')=0 and pg_temp.bal('installment_income')=-140000, 'all remaining markup is earned');
+select cancel_sale(sale,'تجربة') from w;
+select pg_temp.ok(pg_temp.bal('deferred_installment_income')=0 and pg_temp.bal('installment_income')=0 and pg_temp.bal('sales_revenue')=0, 'cancelling unwinds every installment entry');
+select pg_temp.ok((select pg_temp.bal('receivables',cust)-r=-940000 from w,start), 'money already paid stays as customer credit');
+select pg_temp.ok((select count(*)=0 from installment_rows((select tn from w))), 'cancelled sale leaves the follow-up list');
+-- عربون + سعر متفق عليه
+with r as (insert into reservations(tenant_id,car_id,party_id,amount) select tn,car2,cust,10000 from w returning id), p as (insert into payments(tenant_id,direction,party_id,cash_box_id,amount,against,car_id,reservation_id) select tn,'in',cust,box,10000,'receivables',car2,r.id from w,r returning id) select 1 from p;
+select post_payment(id) from payments where reservation_id is not null and tenant_id=(select tn from w);
+with s as (insert into sales(tenant_id,branch_id,car_id,customer_party_id,sale_type,sale_price) select tn,br,car2,cust,'installment',100000 from w returning id) update w set sale2=(select id from s);
+select pg_temp.ok(pg_temp.fails($q$select save_installment_plan(sale2,'{"method":"agreed","agreed_total":90000,"interval":1,"down":10000,"rows":[{"due":"2099-01-01","amount":80000}]}') from w$q$), 'agreed price cannot be below the cash price');
+select save_installment_plan(sale2, jsonb_build_object('method','agreed','agreed_total',110000,'interval',1,'down',10000,'rows',jsonb_build_array(jsonb_build_object('due',current_date+30,'amount',33333.33),jsonb_build_object('due',current_date+60,'amount',33333.33),jsonb_build_object('due',current_date+90,'amount',33333.34)))) from w;
+select post_sale(sale2) from w;
+select pg_temp.ok((select remaining=0 from installment_rows((select tn from w)) where seq=0), 'deposit counts toward the down payment');
+select pg_temp.ok(pg_temp.fails($q$update installments set amount=1$q$) and pg_temp.fails($q$delete from installment_plans$q$), 'schedule cannot be edited directly');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f2',false); select create_showroom('INST2');
+select pg_temp.ok((select count(*)=0 from installment_rows((select tn from w))) and (select count(*)=0 from installments), 'other showrooms see nothing');
+select pg_temp.ok(pg_temp.fails($q$select reschedule_installments(sale2,1,current_date,1,0,'x') from w$q$), 'other showrooms change nothing');
