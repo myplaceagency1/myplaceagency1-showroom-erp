@@ -102,11 +102,33 @@ export default async function Dashboard() {
   const dueOf = (d: string) => Number((due as { direction: string; total: number }[] | null)?.find((x) => x.direction === d)?.total ?? 0)
   const forecast = cash + dueOf('in') - dueOf('out')
 
+  const quick = (
+    [
+      ['/cars/new', 'عربية جديدة', 'car', allow('cars', 'create')],
+      ['/sales/new', 'بيع عربية', 'invoice', allow('sales', 'create')],
+      ['/crm/new', 'عميل محتمل جديد', 'lead', allow('crm', 'create')],
+      ['/calendar/new', 'حجز ميعاد', 'calendar', allow('calendar', 'create')],
+      ['/payments/new?direction=in', 'سند قبض', 'in', allow('payments', 'create')],
+      ['/payments/new?direction=out&kind=expense', 'سند صرف مصروف', 'out', allow('payments', 'create')],
+      ['/calculator', 'حاسبة التقسيط', 'calc', true],
+    ] as [string, string, string, boolean][]
+  ).filter(([, , , ok]) => ok)
+
   return (
     <>
       <PageHeader title={t('لوحة التحكم')} subtitle={tf(t, 'النهارده {0}', fmtDate(day))} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      {/* على الموبايل الإجراءات أول حاجة، زي سيستم الوكالة */}
+      <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden">
+        {quick.map(([href, label, icon]) => (
+          <Link key={href} href={href} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold">
+            <NavIcon name={icon} className="h-[18px] w-[18px] text-brand-700" />
+            {t(label)}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5 max-xl:[&>*:last-child]:col-span-2">
         <Stat lead href={allow('cash_boxes') ? '/cash-boxes' : undefined} label={t('النقدية في الخزن والبنوك')} value={fmtMoney(cash)} />
         <Stat
           icon="car"
@@ -285,19 +307,9 @@ export default async function Dashboard() {
           <div />
         )}
 
-        <Card title={t('إجراءات سريعة')}>
+        <Card title={t('إجراءات سريعة')} className="hidden lg:block">
           <div className="grid grid-cols-2 gap-3">
-            {(
-              [
-                ['/cars/new', 'عربية جديدة', 'car', allow('cars', 'create')],
-                ['/crm/new', 'عميل محتمل جديد', 'lead', allow('crm', 'create')],
-                ['/calendar/new', 'حجز ميعاد', 'calendar', allow('calendar', 'create')],
-                ['/payments/new?direction=in', 'سند قبض', 'in', allow('payments', 'create')],
-                ['/payments/new?direction=out&kind=expense', 'سند صرف مصروف', 'out', allow('payments', 'create')],
-                ['/calculator', 'حاسبة التقسيط', 'calc', true],
-              ] as [string, string, string, boolean][]
-            )
-              .filter(([, , , ok]) => ok)
+            {quick
               .map(([href, label, icon]) => (
                 <Link
                   key={href}

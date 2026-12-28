@@ -80,7 +80,7 @@ export default async function ConsignmentPage({ searchParams }: { searchParams: 
       />
       <Flash sp={sp} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon="car" tone="blue" label={t('عربيات أمانة في المعرض')} value={inStock.length} hint={tf(t, 'من {0} صاحب', new Set(inStock.map((c) => c.owner_party_id)).size)} />
         <Stat icon="contacts" tone="amber" label={t('حق أصحابها لو اتباعت')} value={<Money v={inStock.reduce((s, c) => s + (c.consignment_net_price ?? 0), 0)} />} />
         <Stat icon="chart" tone="green" label={t('هامش المعرض المتوقع')} value={<Money v={inStock.reduce((s, c) => s + margin(c), 0)} />} hint={t('سعر العرض ناقص حق صاحبها')} />

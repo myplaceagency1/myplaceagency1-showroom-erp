@@ -93,7 +93,7 @@ export default async function ChequesPage({ searchParams }: { searchParams: SP }
     <>
       <PageHeader title={t('الشيكات')} subtitle={t('أوراق القبض من العملاء وأوراق الدفع للموردين والمعارض، بتواريخ استحقاقها')} actions={<PrintButton />} />
       <Flash sp={sp} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon="in" tone="green" label={t('شيكات لينا تحت التحصيل')} value={<Money v={sum((x) => x.direction === 'in')} />} />
         <Stat icon="clock" tone="amber" label={t('لينا مستحقة الأسبوع ده')} value={<Money v={sum((x) => x.direction === 'in' && x.due_date <= week)} />} />
         <Stat icon="out" tone="red" label={t('شيكات علينا لسه ماتصرفتش')} value={<Money v={sum((x) => x.direction === 'out')} />} />

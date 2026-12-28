@@ -62,7 +62,7 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
         }
       />
       <Flash sp={sp} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <Stat label={t('لينا عنده')} value={fmtMoney(bal?.receivable)} />
         <Stat label={t('علينا له')} value={fmtMoney(bal?.payable)} />
         <Stat

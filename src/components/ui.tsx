@@ -100,11 +100,11 @@ export function Stat({
   const body = (
     <div className="min-w-0">
       <div className="text-sm text-gray-500">{label}</div>
-      <div className={`mt-2 font-bold tabular-nums ${lead ? 'text-4xl tracking-tight' : 'text-2xl'}`}>{value}</div>
+      <div className={`mt-2 font-bold tabular-nums ${lead ? 'text-3xl tracking-tight sm:text-4xl' : 'text-lg sm:text-2xl'}`}>{value}</div>
       {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
     </div>
   )
-  const cls = `block rounded-2xl border border-gray-200 bg-white p-5 transition ${lead ? 'sm:col-span-2' : ''}`
+  const cls = `block rounded-2xl border border-gray-200 bg-white p-4 transition sm:p-5 ${lead ? 'col-span-2' : ''}`
   return href ? (
     <Link href={href} className={`${cls} hover:border-brand-300`}>
       {body}

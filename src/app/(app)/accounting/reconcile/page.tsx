@@ -52,7 +52,7 @@ export default async function Reconcile({ searchParams }: { searchParams: SP }) 
         <Field label={t('رصيد الكشف')}><input name="balance" type="number" step="0.01" defaultValue={balance ?? ''} className={inputCls} /></Field>
         <button className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{t('عرض')}</button>
       </form>
-      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
         <Stat label={t('رصيد الحركات المتطابقة')} value={fmtMoney(Number(matched ?? 0))} />
         <Stat label={t('الفرق عن الكشف')} value={balance == null ? '—' : fmtMoney(balance - Number(matched ?? 0))} hint={t('صفر يعني الحساب متطابق')} />
       </div>

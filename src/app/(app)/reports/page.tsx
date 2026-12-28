@@ -55,7 +55,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
         <button className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm">{t('عرض')}</button>
       </form>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <Stat label={t('عربيات اتباعت')} value={sales?.length ?? 0} />
         <Stat label={t('ربح العربيات المباعة')} value={fmtMoney(totalProfit)} />
         {allow('accounting', 'view') && <Stat label={t('صافي الربح في الفترة')} value={fmtMoney(revSum - expSum)} hint={t('الإيرادات ناقص كل المصروفات')} />}

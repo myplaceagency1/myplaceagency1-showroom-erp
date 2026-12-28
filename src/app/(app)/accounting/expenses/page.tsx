@@ -29,7 +29,7 @@ export default async function ExpensesAnalysis({ searchParams }: { searchParams:
     <>
       <PageHeader title={t('الحسابات العامة')} subtitle={tf(t, 'تحليل المصروفات من {0} لحد {1}', fmtDate(from), fmtDate(to))} actions={<PrintButton />} />
       <PeriodForm from={from} to={to} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <Stat icon="out" tone="red" label={t('إجمالي المصروفات')} value={<Money v={total} />} hint={t('من غير تكلفة العربيات المباعة')} />
         <Stat icon="chart" tone="amber" label={t('أكبر بند')} value={rows[0] ? t(rows[0].name) : '—'} hint={rows[0] ? `${Math.round((rows[0].amount / (total || 1)) * 100)}%` : undefined} />
         <Stat icon="journal" tone="gray" label={t('عدد البنود')} value={rows.length} />

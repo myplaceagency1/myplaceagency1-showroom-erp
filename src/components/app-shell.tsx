@@ -10,7 +10,8 @@ import { aiEnabled } from '@/lib/ai/client'
 import { LogoMark } from '@/components/logo'
 import { CommandPalette } from '@/components/command-palette'
 import { NotificationBell } from '@/components/notification-bell'
-import { BottomBar, SectionTabs, SideNav, type NavEntry } from '@/components/side-nav'
+import { MobileNav, MobileTitle, SectionTabs, SideNav } from '@/components/side-nav'
+import type { NavGroup } from '@/lib/nav-families'
 
 export type ShellGroup = readonly [title: string | null, items: (readonly [href: string, label: string, icon: string])[]]
 
@@ -35,7 +36,7 @@ export async function AppShell({
   role?: string
   theme: Theme
   groups: ShellGroup[]
-  nav: NavEntry[]
+  nav: NavGroup[]
   notice?: React.ReactNode
   tenantSwitcher?: React.ReactNode
   logout: () => Promise<void>
@@ -50,11 +51,7 @@ export async function AppShell({
     .toUpperCase()
   return (
     <div className="min-h-screen lg:flex">
-      <input id="nav-toggle" type="checkbox" className="peer hidden" />
-      {/* خلفية غامقة ورا القايمة على الموبايل */}
-      <label htmlFor="nav-toggle" className="fixed inset-0 z-40 hidden bg-black/50 peer-checked:block lg:hidden" aria-hidden />
-
-      <aside className="fixed inset-y-0 start-0 z-50 w-72 -translate-x-full overflow-y-auto bg-[#0d1117] text-slate-300 transition-transform peer-checked:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:translate-x-0 rtl:translate-x-full rtl:peer-checked:translate-x-0 lg:rtl:translate-x-0">
+      <aside className="hidden overflow-y-auto bg-[#0d1117] text-slate-300 lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0">
         <div className="flex min-h-full flex-col px-3 py-4">
           <Link href="/dashboard" className="mb-5 flex items-center gap-3 px-2">
             <LogoMark className="h-10 w-10 shrink-0 drop-shadow-[0_6px_14px_rgba(238,27,49,.3)]" />
@@ -66,7 +63,7 @@ export async function AppShell({
 
           {tenantSwitcher}
 
-          <SideNav entries={nav} />
+          <SideNav groups={nav} />
 
           <div className="mt-6 border-t border-white/5 pt-3">
             <NavLink href="/account" icon="user">
@@ -84,12 +81,10 @@ export async function AppShell({
 
       <div className="min-w-0 flex-1">
         {/* الشريط العلوي */}
-        <header className="sticky top-0 z-30 border-b border-gray-200 bg-[var(--surface)]/85 backdrop-blur-md print:hidden">
+        <header className="sticky top-0 pt-[env(safe-area-inset-top)] z-30 border-b border-gray-200 bg-[var(--surface)]/85 backdrop-blur-md print:hidden">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <label htmlFor="nav-toggle" className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl text-gray-600 hover:bg-gray-100 lg:hidden" aria-label={t('القايمة')}>
-              <NavIcon name="menu" />
-            </label>
-            <div className="hidden min-w-0 sm:block">
+            <MobileTitle groups={nav} fallback={tenantName} />
+            <div className="hidden min-w-0 lg:block">
               <div className="truncate text-sm font-semibold">{tf(t, 'أهلًا {0}', name.split(/\s+/)[0] ?? '')}</div>
               <div className="text-xs text-gray-500">{t('إليك اللي بيحصل في المعرض النهارده')}</div>
             </div>
@@ -142,11 +137,23 @@ export async function AppShell({
         </header>
         <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
           {notice}
-          <SectionTabs entries={nav} />
+          <SectionTabs groups={nav} />
           {children}
         </main>
         <Assistant enabled={aiEnabled()} />
-        <BottomBar entries={nav} />
+        <MobileNav groups={nav} name={name} role={role}>
+          {tenantSwitcher}
+          <Link href="/account" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold">
+            <NavIcon name="user" className="h-4 w-4" />
+            {t('حسابي')}
+          </Link>
+          <form action={logout}>
+            <button className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold">
+              <NavIcon name="logout" className="h-4 w-4 rtl:rotate-180" />
+              {t('تسجيل الخروج')}
+            </button>
+          </form>
+        </MobileNav>
       </div>
     </div>
   )

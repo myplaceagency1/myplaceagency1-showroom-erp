@@ -1,8 +1,11 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { getLang, getT } from '@/lib/i18n'
 import { I18nProvider } from '@/components/i18n-client'
 import { getTheme, themeScript } from '@/lib/theme'
+
+// cover علشان الشريط اللي تحت يعرف مساحة زرار الآيفون
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT()

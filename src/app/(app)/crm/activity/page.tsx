@@ -148,7 +148,7 @@ export default async function SalesActivity({ searchParams }: { searchParams: SP
         <button className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50">{t('عرض')}</button>
       </form>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <Stat icon="phone" tone="blue" label={t('مكالمات')} value={sum('calls')} hint={tf(t, 'ردوا {0}', sum('calls_answered'))} />
         <Stat icon="lead" tone="gray" label={t('عملاء اتواصل معاهم')} value={sum('leads_touched')} hint={tf(t, 'واتساب {0} · زيارات {1}', sum('whatsapp'), sum('visits'))} />
         <Stat icon="spark" tone="green" label={t('مهتمين')} value={sum('very_interested') + sum('interested')} hint={tf(t, 'منهم مهتم جدًا {0}', sum('very_interested'))} />

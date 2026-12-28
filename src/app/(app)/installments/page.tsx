@@ -44,7 +44,7 @@ export default async function InstallmentsPage({ searchParams }: { searchParams:
     <>
       <PageHeader title={t('أقساط العملاء')} subtitle={t('العربيات اللي المعرض مقسّطها بنفسه: المستحق والمتأخر والمتبقي على كل عميل')} actions={<><PrintButton />{allow('sales', 'create') && <LinkButton href="/sales/new?type=installment">{t('بيع بالتقسيط')}</LinkButton>}</>} />
       <Flash sp={failed ? { error: 'الأقساط ما اتحملتش، حدّث الصفحة' } : sp} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label={t('متأخر')} value={<Money v={sum(late)} />} hint={tf(t, '{0} قسط', late.length)} href="/installments?tab=late" />
         <Stat label={t('مستحق النهارده')} value={<Money v={sum(open.filter((r) => r.due_date === today))} />} />
         <Stat label={t('خلال 7 أيام')} value={<Money v={sum(open.filter((r) => r.due_date > today && r.due_date <= week))} />} />

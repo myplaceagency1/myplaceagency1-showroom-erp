@@ -102,7 +102,7 @@ export default async function CrmPage({ searchParams }: { searchParams: SP }) {
       />
       <Flash sp={sp} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label={t('عملاء جدد الشهر ده')} value={newThisMonth ?? 0} />
         <Stat label={t('متابعات مستحقة النهارده')} value={due.length} hint={due.length ? t('متعلّمة بالأحمر في اللوحة') : t('مفيش متأخرات')} />
         <Stat label={t('اشتروا الشهر ده')} value={wonMonth ?? 0} hint={tf(t, 'وما اشتروش {0}', lostMonth ?? 0)} href="/crm?v=won" />

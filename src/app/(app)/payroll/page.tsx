@@ -172,7 +172,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: SP }
 
       {run && (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-3">
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
             <Stat label={t('المرتبات الأساسية')} value={fmtMoney(totals.base)} />
             <Stat label={t('العمولات')} value={fmtMoney(totals.comm)} />
             <Stat label={t('صافي المستحق')} value={fmtMoney(totals.net)} hint={posted ? t('معتمد') : t('لسه مسودة')} />

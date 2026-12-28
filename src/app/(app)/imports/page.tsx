@@ -34,7 +34,7 @@ export default async function ImportsPage({ searchParams }: { searchParams: SP }
         actions={allow('cars', 'create') && <LinkButton href="/imports/new">{t('طلب استيراد جديد')}</LinkButton>}
       />
       <Flash sp={sp} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <Stat icon="car" tone="blue" label={t('طلبات شغالة')} value={rows.filter((r) => !['delivered', 'cancelled'].includes(r.status)).length} />
         <Stat icon="clock" tone="red" label={t('متأخرة عن ميعاد الوصول')} value={late.length} />
         <Stat
