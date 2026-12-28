@@ -25,6 +25,16 @@ export async function createPayment(fd: FormData) {
     notes: str(fd, 'notes'),
   }
   if ((!row.party_id && !row.expense_account_id) || !row.cash_box_id || !row.amount) flash(back, 'error', 'اختار الطرف أو البند والخزنة واكتب المبلغ')
+  // تحصيل من عميل عليه أقساط من غير ما البيع يتحدد: نربطه بالبيع علشان القسط يتقفل
+  if (direction === 'in' && row.against === 'receivables' && row.party_id && !row.sale_id) {
+    const { data: open } = await supabase
+      .rpc('installment_rows', { p_tenant: tenantId })
+      .eq('customer_id', row.party_id)
+      .gt('remaining', 0)
+    const sales = [...new Set(((open ?? []) as { sale_id: string }[]).map((r) => r.sale_id))]
+    if (sales.length > 1) flash(`/parties/${row.party_id}`, 'error', 'العميل عليه أقساط أكتر من عربية، حصّل من صفحة أقساط العملاء')
+    row.sale_id = sales[0] ?? null
+  }
   const { data, error } = await supabase.from('payments').insert(row).select('id').single()
   if (error) flash(back, 'error', dbError(error))
   let msg = direction === 'in' ? 'اتسجل التحصيل، ومستني تأكيد الاستلام' : 'اتبعت طلب الصرف، ومستني الاعتماد'

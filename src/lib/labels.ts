@@ -23,7 +23,7 @@ export const roleLabel: Record<string, string> = {
   sales: 'بائع',
   viewer: 'مشاهد',
 }
-export const saleTypeLabel: Record<string, string> = { cash: 'كاش', financed: 'تمويل', deferred: 'آجل' }
+export const saleTypeLabel: Record<string, string> = { cash: 'كاش', financed: 'تمويل', deferred: 'آجل', installment: 'تقسيط من المعرض' }
 export const docStatusLabel: Record<string, string> = { draft: 'مسودة', posted: 'مرحّل', cancelled: 'ملغي' }
 export const docStatusTone: Record<string, Tone> = { draft: 'gray', posted: 'green', cancelled: 'red' }
 export const methodLabel: Record<string, string> = {
@@ -175,6 +175,7 @@ export const sourceTypeLabel: Record<string, string> = {
   closing: 'إقفال سنة',
   depreciation: 'إهلاك',
   asset: 'أصل ثابت',
+  installment: 'تقسيط',
   purchase: 'شراء عربية',
   car_expense: 'مصروف على عربية',
   sale: 'فاتورة بيع',

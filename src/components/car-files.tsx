@@ -5,19 +5,9 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useT } from './i18n-client'
 import { fileKinds } from '@/lib/paperwork'
+import { PHOTO_TYPES, uploadCarPhotos } from '@/lib/car-photos'
 
 export type CarFile = { id: string; kind: string; file_name: string | null; storage_path: string; is_cover: boolean; url: string | null }
-
-/** تصغير الصورة قبل الرفع (أسرع على الموبايل)؛ الأوراق بتترفع زي ما هي */
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file)
-  const scale = Math.min(1, 1600 / Math.max(img.width, img.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(img.width * scale)
-  canvas.height = Math.round(img.height * scale)
-  canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-  return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('image'))), 'image/jpeg', 0.85))
-}
 
 export function CarFiles({ tenantId, carId, files, canEdit, canDelete }: { tenantId: string; carId: string; files: CarFile[]; canEdit: boolean; canDelete: boolean }) {
   const t = useT()
@@ -36,25 +26,24 @@ export function CarFiles({ tenantId, carId, files, canEdit, canDelete }: { tenan
     if (!list?.length) return
     setBusy(true)
     setError('')
-    const sb = createClient()
-    let hasCover = photos.some((f) => f.is_cover)
-    for (const file of Array.from(list)) {
-      try {
-        const isPhoto = as === 'photo'
-        const body: Blob = isPhoto ? await shrink(file) : file
-        const ext = isPhoto ? 'jpg' : file.type === 'application/pdf' ? 'pdf' : (file.type.split('/')[1] ?? 'bin')
-        const path = `${tenantId}/${carId}/${isPhoto ? 'photo' : 'doc'}/${crypto.randomUUID()}.${ext}`
-        const up = await sb.storage.from('car-files').upload(path, body, { contentType: isPhoto ? 'image/jpeg' : file.type })
-        if (up.error) throw up.error
-        const cover = isPhoto && !hasCover
-        const row = await sb.from('car_files').insert({ tenant_id: tenantId, car_id: carId, kind: as, storage_path: path, file_name: file.name.slice(0, 200), is_cover: cover })
+    const bad = t('الملف ما اترفعش. المسموح صور أو PDF لحد 10 ميجا.')
+    if (as === 'photo') {
+      if (await uploadCarPhotos(tenantId, carId, Array.from(list)).catch(() => 1)) setError(bad)
+    } else {
+      const sb = createClient()
+      for (const file of Array.from(list)) {
+        const ext = file.type === 'application/pdf' ? 'pdf' : (file.type.split('/')[1] ?? 'bin')
+        const path = `${tenantId}/${carId}/doc/${crypto.randomUUID()}.${ext}`
+        const up = await sb.storage.from('car-files').upload(path, file, { contentType: file.type })
+        if (up.error) {
+          setError(bad)
+          continue
+        }
+        const row = await sb.from('car_files').insert({ tenant_id: tenantId, car_id: carId, kind: as, storage_path: path, file_name: file.name.slice(0, 200) })
         if (row.error) {
           await sb.storage.from('car-files').remove([path])
-          throw row.error
+          setError(bad)
         }
-        if (cover) hasCover = true
-      } catch {
-        setError(t('الملف ما اترفعش. المسموح صور أو PDF لحد 10 ميجا.'))
       }
     }
     setBusy(false)
@@ -90,7 +79,7 @@ export function CarFiles({ tenantId, carId, files, canEdit, canDelete }: { tenan
           <h3 className="text-sm font-semibold">{t('الصور')}</h3>
           {canEdit && (
             <>
-              <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => upload(e.target.files, 'photo')} />
+              <input ref={photoRef} type="file" accept={PHOTO_TYPES} multiple hidden onChange={(e) => upload(e.target.files, 'photo')} />
               <button type="button" className={btn} disabled={busy} onClick={() => photoRef.current?.click()}>
                 {busy ? t('جاري الرفع…') : t('+ رفع صور')}
               </button>

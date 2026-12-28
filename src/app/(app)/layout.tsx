@@ -1,5 +1,7 @@
 import { getLang, getT } from '@/lib/i18n'
+import { Suspense } from 'react'
 import { cookies } from 'next/headers'
+import { TopLoader } from '@/components/top-loader'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
@@ -42,6 +44,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     'المبيعات',
     [
       ['/sales', 'فواتير المبيعات', 'invoice', (c) => c.allow('sales')],
+      ['/installments', 'أقساط العملاء', 'clock', (c) => c.allow('sales') || c.allow('payments')],
       ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
     ],
   ],
@@ -170,6 +173,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )
       }
     >
+      <Suspense>
+        <TopLoader />
+      </Suspense>
       {children}
     </AppShell>
   )

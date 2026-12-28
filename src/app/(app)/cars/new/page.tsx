@@ -7,12 +7,13 @@ import { SubmitButton } from '@/components/submit'
 import { Switcher } from '@/components/switcher'
 import { today } from '@/lib/format'
 import { createCar } from '../actions'
+import { NewCarForm } from '@/components/new-car-form'
 import Link from 'next/link'
 
 export default async function NewCar({ searchParams }: { searchParams: SP }) {
   const t = await getT()
   const sp = await searchParams
-  const { supabase, tenantId } = await getContext()
+  const { supabase, tenantId, allow } = await getContext()
   const [branches, parties] = await Promise.all([listBranches(supabase, tenantId), listParties(supabase, tenantId)])
 
   const addParty = (
@@ -25,7 +26,7 @@ export default async function NewCar({ searchParams }: { searchParams: SP }) {
     <>
       <PageHeader title={t('عربية جديدة')} />
       <Flash sp={sp} />
-      <form action={createCar} className="max-w-4xl space-y-6">
+      <NewCarForm tenantId={tenantId} action={createCar} canUpload={allow('cars', 'edit')} submit={<SubmitButton>{t('حفظ العربية')}</SubmitButton>}>
         <Card title={t('بيانات العربية')}>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={t('الماركة')}>
@@ -137,8 +138,7 @@ export default async function NewCar({ searchParams }: { searchParams: SP }) {
           />
         </Card>
 
-        <SubmitButton>{t('حفظ العربية')}</SubmitButton>
-      </form>
+      </NewCarForm>
     </>
   )
 }

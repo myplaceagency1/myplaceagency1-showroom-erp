@@ -6,6 +6,8 @@ import { Card, Field, Flash, Money, PageHeader, inputCls, type SP } from '@/comp
 import { BoxSelect, PartySelect } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { Switcher } from '@/components/switcher'
+import { InstallmentForm } from '@/components/installment-form'
+import { todayLocal } from '@/lib/tz'
 import { methodLabel } from '@/lib/labels'
 import { today } from '@/lib/format'
 import { createSale } from '../actions'
@@ -93,7 +95,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
         <Card title={t('طريقة البيع')}>
           <Switcher
             name="sale_type"
-            defaultValue="cash"
+            defaultValue={sp.type === 'installment' ? 'installment' : 'cash'}
             options={[
               { value: 'cash', label: t('كاش'), content: <p className="text-sm text-gray-500">{t('العميل بيدفع السعر كله.')}</p> },
               {
@@ -121,6 +123,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
                   </div>
                 ),
               },
+              { value: 'installment', label: t('تقسيط من المعرض'), content: <InstallmentForm today={todayLocal()} /> },
               {
                 value: 'deferred',
                 label: t('آجل'),
@@ -146,7 +149,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
 
         <Card title={t('التحصيل دلوقتي والسمسار')}>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label={t('المبلغ المحصل دلوقتي')} hint={t('المقدم أو المبلغ كله')}>
+            <Field label={t('المبلغ المحصل دلوقتي')} hint={t('المقدم أو المبلغ كله، ومن غير العربون لو اتقبض قبل كده')}>
               <input name="down_payment" type="number" min={0} step="0.01" className={inputCls} />
             </Field>
             <Field label={t('في خزنة')}>

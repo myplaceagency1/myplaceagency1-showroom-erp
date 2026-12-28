@@ -26,6 +26,9 @@ export default async function SaleInvoice({ params }: { params: Promise<{ id: st
   if (!s) notFound()
   const { data: pays } = await supabase.from('payments').select('amount, method, payment_date, direction, status').eq('sale_id', id).eq('status', 'posted').order('payment_date')
   const { data: trade } = await supabase.from('sale_trade_ins').select('make, model, model_year, vin, value').eq('sale_id', id).maybeSingle()
+  const { data: inst } = s.sale_type === 'installment' ? await supabase.rpc('installment_rows', { p_tenant: tenantId, p_sale: id }) : { data: null }
+  const isum = (k: 'amount' | 'paid' | 'remaining') => ((inst ?? []) as { amount: number; paid: number; remaining: number }[]).reduce((a, r) => a + Number(r[k]), 0)
+  const { data: plan } = inst ? await supabase.from('installment_plans').select('markup').eq('sale_id', id).maybeSingle() : { data: null }
   type Car = { make: string; model: string; trim: string | null; model_year: number | null; vin: string | null; engine_no: string | null; plate_no: string | null; color: string | null; mileage_km: number | null; condition: string }
   const car = s.car as Car
   const customer = s.customer as { name: string; phone: string | null; national_id?: string | null; address?: string | null }
@@ -103,9 +106,11 @@ export default async function SaleInvoice({ params }: { params: Promise<{ id: st
             {Number(s.financed_amount) > 0 && row('المطلوب من العميل', <Money v={customerShare} />)}
             {trade && row('عربية البدل', <>{trade.make} {trade.model} {trade.model_year ?? ''} · <span dir="ltr">{trade.vin}</span></>)}
             {trade && row('قيمة البدل', <Money v={trade.value} />)}
-            {row('المدفوع', <Money v={paid} />)}
-            {customerShare - Number(trade?.value ?? 0) - paid < 0 && row('رصيد للعميل', <Money v={paid + Number(trade?.value ?? 0) - customerShare} className="font-bold" />)}
-            {row('المتبقي على العميل', <Money v={Math.max(0, customerShare - Number(trade?.value ?? 0) - paid)} className="font-bold" />)}
+            {plan && Number(plan.markup) > 0 && row('زيادة التقسيط', <Money v={plan.markup} />)}
+            {plan && row('إجمالي المقدم والأقساط', <Money v={isum('amount')} />)}
+            {row('المدفوع', <Money v={plan ? isum('paid') : paid} />)}
+            {!plan && customerShare - Number(trade?.value ?? 0) - paid < 0 && row('رصيد للعميل', <Money v={paid + Number(trade?.value ?? 0) - customerShare} className="font-bold" />)}
+            {row('المتبقي على العميل', <Money v={plan ? isum('remaining') : Math.max(0, customerShare - Number(trade?.value ?? 0) - paid)} className="font-bold" />)}
           </tbody>
         </table>
 

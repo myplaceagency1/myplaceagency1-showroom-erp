@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { getContext } from '@/lib/context'
 import { bool, dbError, flash, num, str } from '@/lib/form'
 import { today } from '@/lib/format'
+import { sumRows, type Row } from '@/lib/installments'
 
 export async function createSale(fd: FormData) {
   const { supabase, tenantId, allow, user } = await getContext()
@@ -12,7 +13,7 @@ export async function createSale(fd: FormData) {
   const { data: car } = await supabase.from('cars').select('branch_id').eq('id', carId).single()
   if (!car) flash(back, 'error', 'اختار العربية')
 
-  const type = (str(fd, 'sale_type') ?? 'cash') as 'cash' | 'financed' | 'deferred'
+  const type = (str(fd, 'sale_type') ?? 'cash') as 'cash' | 'financed' | 'deferred' | 'installment'
   const row = {
     tenant_id: tenantId,
     branch_id: car.branch_id,
@@ -33,6 +34,14 @@ export async function createSale(fd: FormData) {
   if (type === 'financed' && (!row.financier_party_id || !row.financed_amount))
     flash(back, 'error', 'البيع بالتمويل محتاج جهة التمويل والمبلغ الممول')
   if (row.broker_commission && !row.broker_party_id) flash(back, 'error', 'اختار السمسار أو امسح العمولة')
+
+  let rows: Row[] = []
+  if (type === 'installment') {
+    try {
+      rows = (JSON.parse(str(fd, 'inst_rows') ?? '[]') as Row[]).map((r) => ({ due: String(r.due), amount: Number(r.amount) }))
+    } catch {}
+    if (!rows.length || !(sumRows(rows) > 0)) flash(back, 'error', 'راجع عدد الأقساط وأول ميعاد')
+  }
 
   // البدل بيتراجع كله قبل ما البيع يتسجل، علشان ما يترحّلش بيع ناقص البدل
   const trade = {
@@ -62,6 +71,29 @@ export async function createSale(fd: FormData) {
   if (hasTrade) {
     const { error: e } = await supabase.from('sale_trade_ins').insert({ tenant_id: tenantId, sale_id: sale.id, ...trade })
     if (e) flash(path, 'error', `البيع اتسجل مسودة من غير البدل، امسحه وسجله تاني: ${dbError(e)}`)
+  }
+
+  if (type === 'installment') {
+    const { error: e } = await supabase.rpc('save_installment_plan', {
+      p_sale: sale.id,
+      p: {
+        method: str(fd, 'inst_method') === 'agreed' ? 'agreed' : 'flat',
+        rate: num(fd, 'inst_rate') ?? 0,
+        agreed_total: num(fd, 'inst_agreed'),
+        interval: num(fd, 'inst_interval') ?? 1,
+        down: num(fd, 'inst_down') ?? 0,
+        rows,
+        guarantor_name: str(fd, 'g_name'),
+        guarantor_phone: str(fd, 'g_phone'),
+        guarantor_national_id: str(fd, 'g_nid'),
+        guarantor_address: str(fd, 'g_address'),
+      },
+    })
+    if (e) {
+      // من غير جدول المسودة مالهاش لازمة
+      const { count } = await supabase.from('sales').delete({ count: 'exact' }).eq('id', sale.id).eq('status', 'draft')
+      flash(count ? back : path, 'error', dbError(e))
+    }
   }
 
   const messages: string[] = []
@@ -95,7 +127,7 @@ export async function createSale(fd: FormData) {
         against: 'receivables',
         car_id: carId,
         sale_id: sale.id,
-        notes: type === 'financed' ? 'مقدم البيع' : 'تحصيل من البيع',
+        notes: type === 'financed' || type === 'installment' ? 'مقدم البيع' : 'تحصيل من البيع',
       })
       .select('id')
       .single()

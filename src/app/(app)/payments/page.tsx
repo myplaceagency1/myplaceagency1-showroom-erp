@@ -124,6 +124,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: SP 
                       </form>
                     </div>
                   )}
+                  {r.direction === 'in' && r.status === 'posted' && !reversed.has(r.journal_entry_id) && (
+                    <Link href={`/payments/${r.id}/receipt`} className="block text-xs font-semibold text-brand-700">
+                      {t('إيصال')}
+                    </Link>
+                  )}
                   {post && r.status === 'posted' && !reversed.has(r.journal_entry_id) && (
                     <form action={reversePayment}>
                       <input type="hidden" name="entry_id" value={r.journal_entry_id} />

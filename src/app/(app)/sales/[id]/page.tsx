@@ -7,6 +7,8 @@ import { SubmitButton } from '@/components/submit'
 import { NavIcon } from '@/components/nav-icon'
 import { docStatusLabel, docStatusTone, methodLabel, saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney } from '@/lib/format'
+import { InstallmentsCard } from '@/components/installments-card'
+import type { InstallmentRow } from '@/lib/installments'
 import { cancelSale, deleteDraftSale, postSale } from '../actions'
 
 export default async function SalePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SP }) {
@@ -38,6 +40,13 @@ export default async function SalePage({ params, searchParams }: { params: Promi
   ])
 
   const { data: trade } = await supabase.from('sale_trade_ins').select('make, model, model_year, vin, value, car_id').eq('sale_id', id).maybeSingle()
+  const [{ data: plan }, { data: inst }] =
+    s.sale_type === 'installment'
+      ? await Promise.all([
+          supabase.from('installment_plans').select('*, changes:installment_changes(id, delta, reason, created_at)').eq('sale_id', id).maybeSingle(),
+          supabase.rpc('installment_rows', { p_tenant: tenantId, p_sale: id }),
+        ])
+      : [{ data: null }, { data: null }]
   const hid = <input type="hidden" name="sale_id" value={id} />
   const customerShare = Number(s.sale_price) - Number(s.financed_amount)
 
@@ -201,8 +210,12 @@ export default async function SalePage({ params, searchParams }: { params: Promi
         </Card>
       </div>
 
+      {plan && (
+        <InstallmentsCard plan={plan} rows={(inst ?? []) as InstallmentRow[]} changes={plan.changes ?? []} posted={s.status === 'posted'} canCollect={allow('payments', 'create')} canPost={allow('payments', 'post')} />
+      )}
+
       <Card title={t('المبالغ المحصلة على البيع ده')} className="mt-6">
-        <Table head={[t('التاريخ'), t('من'), t('المبلغ'), t('الطريقة'), t('الخزنة'), t('الحالة')]} empty={!pays?.length}>
+        <Table head={[t('التاريخ'), t('من'), t('المبلغ'), t('الطريقة'), t('الخزنة'), t('الحالة'), '']} empty={!pays?.length}>
           {(pays ?? []).map((p) => (
             <tr key={p.id}>
               <Td>{fmtDate(p.payment_date)}</Td>
@@ -214,6 +227,13 @@ export default async function SalePage({ params, searchParams }: { params: Promi
               <Td>{(p.box as { name: string }).name}</Td>
               <Td>
                 <Badge tone={docStatusTone[p.status]}>{t(docStatusLabel[p.status])}</Badge>
+              </Td>
+              <Td>
+                {p.direction === 'in' && p.status === 'posted' && (
+                  <Link href={`/payments/${p.id}/receipt`} className="text-xs font-semibold text-brand-700">
+                    {t('إيصال')}
+                  </Link>
+                )}
               </Td>
             </tr>
           ))}

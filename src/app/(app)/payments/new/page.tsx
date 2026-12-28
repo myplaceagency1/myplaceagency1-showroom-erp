@@ -60,7 +60,7 @@ export default async function NewPayment({ searchParams }: { searchParams: SP })
               </Field>
             )}
             <Field label={t('المبلغ')}>
-              <input name="amount" type="number" min={0} step="0.01" required defaultValue={suggested || ''} className={inputCls} />
+              <input name="amount" type="number" min={0} step="0.01" required defaultValue={Number(sp.amount) > 0 ? sp.amount : suggested || ''} className={inputCls} />
             </Field>
             <Field label={dir === 'in' ? t('في خزنة') : t('من خزنة')}>
               <BoxSelect name="cash_box_id" boxes={boxes} />

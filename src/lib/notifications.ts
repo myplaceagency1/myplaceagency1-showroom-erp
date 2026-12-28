@@ -6,7 +6,7 @@ import type { Action, Module } from '@/lib/context'
 export type Notice = {
   /** ثابت لنفس الحدث علشان نعرف اتشاف ولا لأ */
   id: string
-  kind: 'approval' | 'cheque_overdue' | 'cheque_due' | 'reservation' | 'import' | 'crm' | 'appointment'
+  kind: 'approval' | 'cheque_overdue' | 'cheque_due' | 'reservation' | 'import' | 'crm' | 'appointment' | 'installment'
   tone: 'red' | 'amber' | 'blue'
   /** نصوص عربية بتتترجم في الواجهة؛ {0} {1} بيتبدلوا من args */
   title: string
@@ -33,7 +33,7 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
   const head = { count: 'exact' as const, head: true }
   const none = Promise.resolve({ data: null, count: 0, error: null })
 
-  const [pay, sale, purch, exp, fin, cheques, res, imports, appts, crm] = await Promise.all([
+  const [pay, sale, purch, exp, fin, cheques, res, imports, appts, crm, inst] = await Promise.all([
     canApprove ? sb.from('payments').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
     canApprove ? sb.from('sales').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
     canApprove ? sb.from('car_purchases').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
@@ -85,6 +85,9 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
         })()
       : none,
     allow('crm') && userId ? sb.rpc('crm_alerts', { p_tenant: tenantId }) : none,
+    allow('payments') || allow('sales')
+      ? sb.rpc('installment_rows', { p_tenant: tenantId }).gt('remaining', 0).lte('due_date', soon).order('due_date').limit(200)
+      : none,
   ])
 
   const out: Notice[] = []
@@ -104,6 +107,25 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
       sub: [c.party?.name, `#${c.cheque_no}`, c.due_date].filter(Boolean).join(' · '),
       href: '/cheques',
       at: localToUtc(c.due_date).toISOString(),
+    })
+  }
+
+  // المتأخر بيتجمع في تنبيه لكل عميل علشان القايمة ما تتزحمش
+  type Inst = { sale_id: string; seq: number; due_date: string; remaining: number; customer_name: string; car: string; cheque: string | null }
+  const bySale = new Map<string, Inst[]>()
+  for (const r of (inst.data ?? []) as unknown as Inst[]) if (!r.cheque) bySale.set(r.sale_id, [...(bySale.get(r.sale_id) ?? []), r])
+  for (const [sale, rows] of [...bySale].slice(0, 20)) {
+    const late = rows.filter((r) => r.due_date < today)
+    const use = late.length ? late : rows
+    out.push({
+      id: `inst:${sale}:${use[0].due_date}:${late.length}`,
+      kind: 'installment',
+      tone: late.length ? 'red' : 'amber',
+      title: late.length ? 'أقساط متأخرة: {0}' : 'قسط مستحق قريب: {0}',
+      args: [use.reduce((a, r) => a + Number(r.remaining), 0).toLocaleString('en-US')],
+      sub: [use[0].customer_name, use[0].car, use[0].due_date].join(' · '),
+      href: `/sales/${sale}`,
+      at: localToUtc(use[0].due_date).toISOString(),
     })
   }
 

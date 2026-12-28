@@ -1,6 +1,5 @@
 'use server'
 
-import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { getContext } from '@/lib/context'
 import { bool, dbError, flash, num, str } from '@/lib/form'
@@ -8,7 +7,9 @@ import { today } from '@/lib/format'
 
 const carPath = (id: string) => `/cars/${id}`
 
-export async function createCar(fd: FormData) {
+/** بترجّع مسار الصفحة الجاية (مش redirect) علشان الفورم يرفع الصور بعد التسجيل */
+export async function createCar(fd: FormData): Promise<{ path: string; id?: string }> {
+  const fail = (m: string) => ({ path: `/cars/new?error=${encodeURIComponent(m)}` })
   const { supabase, tenantId, allow } = await getContext()
   const ownership = str(fd, 'ownership') === 'consignment' ? 'consignment' : 'owned'
   const row = {
@@ -32,12 +33,12 @@ export async function createCar(fd: FormData) {
     warranty_until: str(fd, 'warranty_until'),
     notes: str(fd, 'notes'),
   }
-  if (!row.make || !row.model || !row.vin) flash('/cars/new', 'error', 'الماركة والموديل ورقم الشاسيه مطلوبين')
+  if (!row.make || !row.model || !row.vin) return fail('الماركة والموديل ورقم الشاسيه مطلوبين')
   if (ownership === 'consignment' && (!row.owner_party_id || !row.consignment_net_price))
-    flash('/cars/new', 'error', 'عربية الأمانة محتاجة صاحبها والمبلغ المتفق عليه')
+    return fail('عربية الأمانة محتاجة صاحبها والمبلغ المتفق عليه')
 
   const { data: car, error } = await supabase.from('cars').insert(row).select('id').single()
-  if (error) flash('/cars/new', 'error', dbError(error))
+  if (error) return fail(dbError(error))
 
   // الشراء أو استلام الأمانة في نفس الخطوة
   let msg = 'اتسجلت العربية'
@@ -52,7 +53,7 @@ export async function createCar(fd: FormData) {
     const { error: e2 } = await supabase.rpc('receive_consignment', { p_car: car.id })
     msg = e2 ? `اتسجلت العربية، لكن الاستلام ما اتمش: ${dbError(e2)}` : 'اتسجلت عربية الأمانة وبقت متاحة'
   }
-  redirect(`${carPath(car.id)}?ok=${encodeURIComponent(msg)}`)
+  return { id: car.id, path: `${carPath(car.id)}?ok=${encodeURIComponent(msg)}` }
 }
 
 async function insertAndPostPurchase(carId: string, seller: string, price: number, date: string): Promise<string | null> {
