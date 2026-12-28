@@ -1,4 +1,5 @@
 import { LogoMark } from '@/components/logo'
+import { annualPrice } from '@/lib/pricing'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -65,6 +66,14 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     data: { user },
   } = await supabase.auth.getUser()
   const brand = BRAND[lang]
+  // الأسعار من إدارة المنصة، ولو مقدرناش نقراها بتظهر الأسعار الثابتة
+  const { data: dbPlans } = await supabase.rpc('public_plans')
+  const prices = new Map(
+    ((dbPlans ?? []) as { name: string; monthly_price: number; annual_discount: number; annual_published: boolean }[]).map((x) => [x.name, x]),
+  )
+  const hasAnnual = [...prices.values()].some((x) => x.annual_published)
+  const annual = hasAnnual && sp.billing === 'annual'
+  const num = (n: number) => Number(n).toLocaleString('en')
   const startHref = user ? '/dashboard' : '/signup'
   const startLabel = t(user ? 'ادخل على السيستم' : 'ابدأ تجربتك المجانية')
 
@@ -436,8 +445,29 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <section id="pricing" className="scroll-mt-20 py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHead kicker={t('الأسعار')} title={t('باقات على قد معرضك')} sub={t('كل الباقات فيها فترة تجريبية مجانية، والأسعار شاملة التحديثات.')} />
+          {hasAnnual && (
+            <div className="mt-8 flex justify-center gap-2">
+              {([['monthly', 'شهري'], ['annual', 'سنوي']] as const).map(([k, label]) => (
+                <Link
+                  key={k}
+                  href={`/?billing=${k}#pricing`}
+                  scroll={false}
+                  aria-current={annual === (k === 'annual') ? 'true' : undefined}
+                  className={`min-h-11 rounded-xl border px-6 py-2.5 text-sm font-semibold ${
+                    annual === (k === 'annual') ? 'border-ignite-500 bg-ignite-500 text-white' : 'border-gray-300 text-gray-800 hover:border-ignite-500'
+                  }`}
+                >
+                  {t(label)}
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((p, i) => (
+            {PLANS.map((p, i) => {
+              const db = prices.get(p.name)
+              const yearly = annual && db?.annual_published ? db : null
+              const price = yearly ? num(annualPrice(yearly.monthly_price, yearly.annual_discount)) : db ? num(db.monthly_price) : p.price
+              return (
               <div
                 key={p.name}
                 data-spot
@@ -457,8 +487,14 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 <div className="mt-5 min-h-12">
                   {p.price ? (
                     <>
-                      <span className="text-3xl font-extrabold tabular-nums">{p.price}</span>{' '}
-                      <span className="text-sm text-gray-500">{t(p.period)}</span>
+                      {yearly && Number(yearly.annual_discount) > 0 && (
+                        <p className="text-sm">
+                          <s className="text-gray-400">{num(Number(yearly.monthly_price) * 12)}</s>{' '}
+                          <span className="font-semibold text-green-700">{t('خصم')} {Number(yearly.annual_discount)}%</span>
+                        </p>
+                      )}
+                      <span className="text-3xl font-extrabold tabular-nums">{price}</span>{' '}
+                      <span className="text-sm text-gray-500">{t(yearly ? 'ج.م / سنويًا' : p.period)}</span>
                     </>
                   ) : (
                     <span className="text-2xl font-extrabold">{t('حسب الطلب')}</span>
@@ -481,7 +517,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                   {t(p.price ? 'ابدأ التجربة' : 'كلمنا')}
                 </a>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>

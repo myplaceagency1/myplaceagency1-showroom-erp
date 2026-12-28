@@ -15,6 +15,9 @@ export default async function SignupPage({ searchParams }: { searchParams: SP })
         <Field label={t('الاسم')}>
           <input name="full_name" required className={inputCls} />
         </Field>
+        <Field label={t('رقم الموبايل / واتساب')}>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} dir="ltr" className={inputCls} />
+        </Field>
         <Field label={t('الإيميل')}>
           <input name="email" type="email" required dir="ltr" className={inputCls} />
         </Field>

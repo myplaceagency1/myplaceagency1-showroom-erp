@@ -34,11 +34,14 @@ export async function signup(fd: FormData) {
   const origin = (await headers()).get('origin') ?? ''
   const password = (fd.get('password') as string) ?? ''
   if (password.length < 8) flash('/signup', 'error', 'كلمة السر لازم تكون 8 حروف على الأقل')
+  // بنقبل الأرقام العربي، وبنخزن أرقام إنجليزي بس
+  const phone = (str(fd, 'phone') ?? '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[\s\-()]/g, '')
+  if (!/^\+?\d{8,15}$/.test(phone)) flash('/signup', 'error', 'اكتب رقم موبايل صحيح')
   const { data, error } = await supabase.auth.signUp({
     email: str(fd, 'email') ?? '',
     password,
     options: {
-      data: { full_name: str(fd, 'full_name') ?? '' },
+      data: { full_name: str(fd, 'full_name') ?? '', phone },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   })

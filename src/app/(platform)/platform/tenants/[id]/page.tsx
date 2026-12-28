@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getT, tf, tm } from '@/lib/i18n'
 import { Badge, Card, Field, Flash, Money, PageHeader, inputCls, type SP } from '@/components/ui'
 import { SubmitButton } from '@/components/submit'
+import { annualPrice } from '@/lib/pricing'
 import { fmtDate, fmtMoney, today } from '@/lib/format'
 import { dbError, flash, num, str } from '@/lib/form'
 import { getPlatform, getSubscribers, methodLabel, stateLabel, stateTone, waLink } from '@/lib/platform'
@@ -71,7 +72,7 @@ export default async function TenantPage({ params, searchParams }: { params: Pro
   const { supabase } = await getPlatform()
   const [subs, { data: plans }, { data: pays }] = await Promise.all([
     getSubscribers(),
-    supabase.from('plans').select('id, name, monthly_price').order('monthly_price'),
+    supabase.from('plans').select('id, name, monthly_price, annual_discount').order('monthly_price'),
     supabase.from('subscription_payments').select('*, plans(name)').eq('tenant_id', id).order('created_at', { ascending: false }),
   ])
   const s = subs.find((x) => x.id === id)
@@ -87,7 +88,7 @@ export default async function TenantPage({ params, searchParams }: { params: Pro
     </div>
   )
   const planOptions = (plans ?? []).map((p) => (
-    <option key={p.id} value={p.id}>{t(p.name)} ({fmtMoney(p.monthly_price)})</option>
+    <option key={p.id} value={p.id}>{t(p.name)} ({tf(t, 'شهري {0}، سنوي {1}', fmtMoney(p.monthly_price), fmtMoney(annualPrice(p.monthly_price, p.annual_discount)))})</option>
   ))
 
   return (
