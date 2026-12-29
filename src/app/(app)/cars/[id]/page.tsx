@@ -20,6 +20,8 @@ import {
   reservationStatusLabel,
   saleTypeLabel,
 } from '@/lib/labels'
+import { daysSince, stockSince } from '@/lib/car-cycle'
+import { todayLocal } from '@/lib/tz'
 import { fmtDate, fmtMoney, today } from '@/lib/format'
 import {
   addExpense,
@@ -148,6 +150,12 @@ export default async function CarPage({ params, searchParams }: { params: Promis
         }
       />
       <Flash sp={sp} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span>{t('الفرع')}: <b>{(car.branch as { name: string } | null)?.name ?? '—'}</b></span>
+        {inStock && <span>{tf(t, 'في المخزون من {0} يوم', daysSince(stockSince(car), todayLocal()))}</span>}
+        <Link href={`/cars/${id}/prep`} className="inline-flex min-h-10 items-center font-semibold text-brand-700">{t('الفحص والتجهيز')}</Link>
+        {inStock && canEditCar && <Link href={`/transfers?car=${id}`} className="inline-flex min-h-10 items-center font-semibold text-brand-700">{t('نقل لفرع تاني')}</Link>}
+      </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {isOwned ? (

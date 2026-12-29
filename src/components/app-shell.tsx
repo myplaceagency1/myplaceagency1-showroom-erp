@@ -6,6 +6,7 @@ import { LangSwitch } from '@/components/lang-switch'
 import { ThemeSwitch } from '@/components/theme-switch'
 import type { Theme } from '@/lib/theme'
 import { Assistant } from '@/components/assistant'
+import { Trainer } from '@/components/trainer'
 import { aiEnabled } from '@/lib/ai/client'
 import { LogoMark } from '@/components/logo'
 import { CommandPalette } from '@/components/command-palette'
@@ -25,6 +26,7 @@ export async function AppShell({
   theme,
   groups,
   nav,
+  lessons,
   notice,
   tenantSwitcher,
   logout,
@@ -37,6 +39,7 @@ export async function AppShell({
   theme: Theme
   groups: ShellGroup[]
   nav: NavGroup[]
+  lessons: string[]
   notice?: React.ReactNode
   tenantSwitcher?: React.ReactNode
   logout: () => Promise<void>
@@ -140,7 +143,8 @@ export async function AppShell({
           <SectionTabs groups={nav} />
           {children}
         </main>
-        <Assistant enabled={aiEnabled()} />
+        {aiEnabled() && <Assistant enabled />}
+        <Trainer allowed={lessons} raised={aiEnabled()} />
         <MobileNav groups={nav} name={name} role={role}>
           {tenantSwitcher}
           <Link href="/account" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white text-sm font-semibold">

@@ -4,6 +4,8 @@ import { BrandLogo, hasBrandLogo } from '@/components/brand-logo'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Flash, LinkButton, Money, PageHeader, Table, Td, inputCls, type SP } from '@/components/ui'
 import { PhotoUploadButton } from '@/components/photo-upload'
+import { STALE_DAYS, daysSince, stockSince } from '@/lib/car-cycle'
+import { todayLocal } from '@/lib/tz'
 import { carStatusLabel, carStatusTone, conditionLabel, ownershipLabel } from '@/lib/labels'
 
 export default async function CarsPage({ searchParams }: { searchParams: SP }) {
@@ -12,11 +14,14 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
   const { supabase, tenantId, allow } = await getContext()
   let q = supabase
     .from('cars')
-    .select('id, make, model, trim, model_year, condition, vin, plate_no, color, mileage_km, ownership, status, asking_price, parties:parties!cars_tenant_id_owner_party_id_fkey(name)')
+    .select('id, make, model, trim, model_year, condition, vin, plate_no, color, mileage_km, ownership, status, asking_price, acquired_at, consignment_received_at, created_at, parties:parties!cars_tenant_id_owner_party_id_fkey(name)')
     .eq('tenant_id', tenantId)
     .order('created_at', { ascending: false })
     .limit(300)
   const status = sp.status ?? 'stock'
+  const today = todayLocal()
+  const age = (c: { status: string; acquired_at: string | null; consignment_received_at: string | null; created_at: string }) =>
+    ['draft', 'available', 'reserved', 'in_maintenance'].includes(c.status) ? daysSince(stockSince(c), today) : null
   if (status === 'stock') q = q.in('status', ['draft', 'available', 'reserved', 'in_maintenance'])
   else if (status !== 'all') q = q.eq('status', status)
   if (sp.ownership) q = q.eq('ownership', sp.ownership)
@@ -34,14 +39,16 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
     else photos.set(f.car_id, { path: f.storage_path, count: 1 })
   }
   const missing = (found ?? []).filter((c) => !photos.has(c.id)).length
-  const cars = sp.nophoto ? (found ?? []).filter((c) => !photos.has(c.id)) : found
+  const staleCount = (found ?? []).filter((c) => (age(c) ?? 0) > STALE_DAYS).length
+  const cars = (found ?? []).filter((c) => (!sp.nophoto || !photos.has(c.id)) && (!sp.stale || (age(c) ?? 0) > STALE_DAYS))
+  if (sp.stale) cars.sort((a, b) => (age(b) ?? 0) - (age(a) ?? 0))
   const paths = [...photos.values()].map((p) => p.path)
   const signed = paths.length ? (await supabase.storage.from('car-files').createSignedUrls(paths, 3600)).data ?? [] : []
   const url = new Map(signed.map((s) => [s.path, s.signedUrl]))
   const cover = (id: string) => url.get(photos.get(id)?.path ?? '') ?? undefined
   const link = (patch: Record<string, string | undefined>) => {
     const u = new URLSearchParams()
-    for (const [k, v] of Object.entries({ q: sp.q, status: sp.status, ownership: sp.ownership, view: sp.view, nophoto: sp.nophoto, ...patch })) if (v) u.set(k, v)
+    for (const [k, v] of Object.entries({ q: sp.q, status: sp.status, ownership: sp.ownership, view: sp.view, nophoto: sp.nophoto, stale: sp.stale, ...patch })) if (v) u.set(k, v)
     return `/cars?${u}`
   }
 
@@ -69,6 +76,11 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
           {(missing > 0 || sp.nophoto) && (
             <Link href={sp.nophoto ? link({ nophoto: undefined }) : link({ nophoto: '1', view: 'photos' })} className="rounded-lg px-3 py-2 font-semibold text-amber-800 underline underline-offset-4">
               {sp.nophoto ? t('عرض كل العربيات') : tf(t, '{0} عربية من غير صور', missing)}
+            </Link>
+          )}
+          {(staleCount > 0 || sp.stale) && (
+            <Link href={sp.stale ? link({ stale: undefined }) : link({ stale: '1' })} className="rounded-lg px-3 py-2 font-semibold text-red-700 underline underline-offset-4">
+              {sp.stale ? t('عرض كل العربيات') : tf(t, '{0} عربية راكدة أكتر من {1} يوم', staleCount, STALE_DAYS)}
             </Link>
           )}
         </div>
@@ -127,7 +139,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
             <p className="py-10 text-center text-sm text-gray-500">{t('مفيش عربيات هنا')}</p>
           )
         ) : (
-        <Table head={[t('العربية'), t('الشاسيه'), t('الحالة'), t('الملكية'), t('الكيلومترات'), t('التكلفة'), t('السعر المطلوب')]} empty={!cars?.length}>
+        <Table head={[t('العربية'), t('الشاسيه'), t('الحالة'), t('الملكية'), t('الكيلومترات'), t('بقالها'), t('التكلفة'), t('السعر المطلوب')]} empty={!cars?.length}>
           {(cars ?? []).map((c) => {
             const owner = c.parties as unknown as { name: string } | null
             return (
@@ -156,6 +168,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SP }) {
                   {owner && <div className="text-xs text-gray-500">{owner.name}</div>}
                 </Td>
                 <Td>{c.mileage_km != null ? <Money v={c.mileage_km} /> : '—'}</Td>
+                <Td className={(age(c) ?? 0) > STALE_DAYS ? 'font-semibold text-red-700' : ''}>{age(c) === null ? '—' : tf(t, '{0} يوم', age(c))}</Td>
                 <Td>{c.ownership === 'owned' ? <Money v={cost.get(c.id)} /> : '—'}</Td>
                 <Td>{c.asking_price ? <Money v={c.asking_price} /> : '—'}</Td>
               </tr>

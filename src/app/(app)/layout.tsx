@@ -1,3 +1,4 @@
+import { LESSONS } from '@/lib/training'
 import { getLang, getT } from '@/lib/i18n'
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
@@ -36,6 +37,9 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     [
       ['/cars', 'مخزون السيارات', 'car', (c) => c.allow('cars')],
       ['/cars/consignment', 'مخزون الأمانات', 'contacts', (c) => c.allow('cars')],
+      ['/purchases', 'مشتريات السيارات', 'cash', (c) => c.allow('purchases')],
+      ['/prep', 'الفحص والتجهيز', 'check', (c) => c.allow('cars')],
+      ['/transfers', 'النقل بين الفروع', 'swap', (c) => c.allow('cars')],
       ['/imports', 'استيراد حسب الطلب', 'globe', (c) => c.allow('cars')],
     ],
   ],
@@ -44,6 +48,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
     [
       ['/sales', 'فواتير المبيعات', 'invoice', (c) => c.allow('sales')],
       ['/installments', 'أقساط العملاء', 'clock', (c) => c.allow('sales') || c.allow('payments')],
+      ['/deliveries', 'تسليم العربيات', 'car', (c) => c.allow('sales')],
       ['/calculator', 'حاسبة التقسيط', 'calc', () => true],
     ],
   ],
@@ -63,6 +68,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/cash-boxes', 'الخزائن والحسابات البنكية', 'bank', (c) => c.allow('cash_boxes')],
       ['/cheques', 'الشيكات', 'cheque', (c) => c.allow('payments') || c.allow('cash_boxes')],
       ['/finance', 'رأس المال والعهد والسلف', 'wallet', (c) => c.allow('cash_boxes') || c.allow('payments', 'create')],
+      ['/suppliers', 'المعارض والموردين', 'contacts', (c) => c.allow('parties')],
       ['/settlements', 'المقاصات', 'swap', (c) => c.allow('settlements')],
     ],
   ],
@@ -91,6 +97,7 @@ const GROUPS: [title: string | null, items: Item[]][] = [
       ['/attendance', 'الحضور والانصراف', 'clock', () => true],
       ['/leave', 'الإجازات', 'inbox', () => true],
       ['/chat', 'دردشة الفريق', 'chat', () => true],
+      ['/training', 'تدريب على السيستم', 'book', () => true],
     ],
   ],
   [
@@ -134,6 +141,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       theme={theme}
       groups={groups}
       nav={nav}
+      lessons={LESSONS.filter((l) => !l.need || ctx.allow(...l.need)).map((l) => l.id)}
       notice={sub && <SubscriptionNotice {...sub} />}
       logout={logout}
       tenantSwitcher={

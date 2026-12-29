@@ -1,12 +1,13 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { STALE_DAYS, daysSince, stockSince } from '@/lib/car-cycle'
 import { addDays, localToUtc, todayLocal } from '@/lib/tz'
 import type { Action, Module } from '@/lib/context'
 
 export type Notice = {
   /** ثابت لنفس الحدث علشان نعرف اتشاف ولا لأ */
   id: string
-  kind: 'approval' | 'cheque_overdue' | 'cheque_due' | 'reservation' | 'import' | 'crm' | 'appointment' | 'installment'
+  kind: 'approval' | 'cheque_overdue' | 'cheque_due' | 'reservation' | 'import' | 'crm' | 'appointment' | 'installment' | 'stale' | 'transfer'
   tone: 'red' | 'amber' | 'blue'
   /** نصوص عربية بتتترجم في الواجهة؛ {0} {1} بيتبدلوا من args */
   title: string
@@ -33,7 +34,7 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
   const head = { count: 'exact' as const, head: true }
   const none = Promise.resolve({ data: null, count: 0, error: null })
 
-  const [pay, sale, purch, exp, fin, cheques, res, imports, appts, crm, inst] = await Promise.all([
+  const [pay, sale, purch, exp, fin, cheques, res, imports, appts, crm, inst, stock, transfers] = await Promise.all([
     canApprove ? sb.from('payments').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
     canApprove ? sb.from('sales').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
     canApprove ? sb.from('car_purchases').select('id', head).eq('tenant_id', tenantId).eq('status', 'draft') : none,
@@ -88,6 +89,8 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
     allow('payments') || allow('sales')
       ? sb.rpc('installment_rows', { p_tenant: tenantId }).gt('remaining', 0).lte('due_date', soon).order('due_date').limit(200)
       : none,
+    allow('cars', 'edit') ? sb.from('cars').select('id, acquired_at, consignment_received_at, created_at').eq('tenant_id', tenantId).in('status', ['available', 'in_maintenance']).limit(1000) : none,
+    allow('cars', 'edit') ? sb.from('car_transfers').select('id', head).eq('tenant_id', tenantId).eq('status', 'sent') : none,
   ])
 
   const out: Notice[] = []
@@ -158,6 +161,11 @@ export async function loadNotices(sb: SupabaseClient, tenantId: string, allow: A
       at: localToUtc(o.expected_arrival).toISOString(),
     })
   }
+
+  const stale = ((stock.data ?? []) as unknown as { acquired_at: string | null; consignment_received_at: string | null; created_at: string }[]).filter((c) => daysSince(stockSince(c), today) > STALE_DAYS).length
+  if (stale > 0) out.push({ id: `stale:${today.slice(0, 7)}:${stale}`, kind: 'stale', tone: 'amber', title: '{0} عربية راكدة في المخزون', args: [stale], href: '/cars?stale=1', at: dayStart })
+  if ((transfers.count ?? 0) > 0)
+    out.push({ id: `transfer:${today}:${transfers.count}`, kind: 'transfer', tone: 'blue', title: '{0} عربية في الطريق مستنية استلام', args: [transfers.count ?? 0], href: '/transfers', at: dayStart })
 
   if ((appts.count ?? 0) > 0)
     out.push({ id: `appt:${today}:${appts.count}`, kind: 'appointment', tone: 'blue', title: 'عندك {0} موعد النهارده', args: [appts.count ?? 0], href: '/calendar', at: dayStart })

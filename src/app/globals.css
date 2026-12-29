@@ -208,3 +208,10 @@ input[type='number']::-webkit-outer-spin-button {
     display: none;
   }
 }
+
+/* المدرّب بيشاور على الزرار أو الخانة */
+.trainer-point {
+  outline: 3px solid #ee1b31;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
