@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { getT } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { Badge, Card, Field, Flash, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
+import { InstitutionList } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { PrintButton } from '@/components/print-button'
 import { dbError, flash, num, str } from '@/lib/form'
@@ -211,7 +212,8 @@ export default async function ChequesPage({ searchParams }: { searchParams: SP }
                   <input name="cheque_no" required dir="ltr" className={inputCls} />
                 </Field>
                 <Field label={t('البنك')}>
-                  <input name="bank_name" className={inputCls} />
+                  <input name="bank_name" list="banks" autoComplete="off" placeholder={t('اختار أو اكتب')} className={inputCls} />
+                  <InstitutionList id="banks" />
                 </Field>
                 <Field label={t('المبلغ')}>
                   <input name="amount" type="number" step="0.01" min={0.01} required className={inputCls} />

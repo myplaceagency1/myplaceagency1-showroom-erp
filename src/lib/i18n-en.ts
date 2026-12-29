@@ -2235,4 +2235,12 @@ export const en: Record<string, string> = {
   "العربية دي في الطريق لفرع تاني": "This car is already on its way to another branch",
   "النقل ده اتقفل قبل كده": "This transfer is already closed",
   "الفرع بيتغير من شاشة النقل بين الفروع": "Change the branch from Branch transfers",
+  "بنوك": "Banks",
+  "شركات تقسيط": "Installment companies",
+  "المتسجلة عندك": "Already registered",
+  "الجهة اللي تختارها من القايمة بتتسجل عندك لوحدها مع البيع.": "A provider you pick from the list is registered for you automatically with the sale.",
+  "جهة مش في القايمة": "Provider not in the list",
+  "مفيش جهات تمويل متسجلة. اطلب من المدير أو المحاسب يضيفها.": "No financing providers registered. Ask the manager or accountant to add one.",
+  "اختار أو اكتب": "Choose or type",
+  "اختار جهة التمويل": "Choose the financing provider",
 }

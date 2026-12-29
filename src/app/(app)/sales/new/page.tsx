@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getContext } from '@/lib/context'
 import { listBoxes, listParties } from '@/lib/lookups'
 import { Card, Field, Flash, Money, PageHeader, inputCls, type SP } from '@/components/ui'
-import { BoxSelect, PartySelect } from '@/components/pickers'
+import { BoxSelect, FinancierSelect, PartySelect } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { Switcher } from '@/components/switcher'
 import { InstallmentForm } from '@/components/installment-form'
@@ -28,6 +28,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
     listParties(supabase, tenantId, 'is_broker'),
     listBoxes(supabase, tenantId),
   ])
+  const canAddParty = allow('parties', 'create')
   const selected = (cars ?? []).find((c) => c.id === sp.car)
   const { data: res } = sp.car
     ? await supabase.from('reservations').select('party_id').eq('car_id', sp.car).eq('status', 'active').maybeSingle()
@@ -95,7 +96,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
         <Card title={t('طريقة البيع')}>
           <Switcher
             name="sale_type"
-            defaultValue={sp.type === 'installment' ? 'installment' : 'cash'}
+            defaultValue={sp.type === 'installment' ? 'installment' : sp.financier ? 'financed' : 'cash'}
             options={[
               { value: 'cash', label: t('كاش'), content: <p className="text-sm text-gray-500">{t('العميل بيدفع السعر كله.')}</p> },
               {
@@ -104,7 +105,7 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
                 content: (
                   <div className="grid gap-4 sm:grid-cols-3">
                     <Field label={t('جهة التمويل')}>
-                      <PartySelect name="financier_party_id" parties={financiers} placeholder={t('اختار الجهة')} />
+                      <FinancierSelect name="financier_party_id" financiers={financiers} withDirectory={canAddParty} defaultValue={sp.financier} />
                     </Field>
                     <Field label={t('المبلغ الممول')} hint={t('بيبقى مديونية على الجهة لحد ما تصرفه')}>
                       <input name="financed_amount" type="number" min={0} step="0.01" required className={inputCls} />
@@ -112,13 +113,15 @@ export default async function NewSale({ searchParams }: { searchParams: SP }) {
                     <Field label={t('عمولة الجهة للمعرض')}>
                       <input name="financier_commission" type="number" min={0} step="0.01" className={inputCls} />
                     </Field>
-                    {!financiers.length && (
-                      <p className="text-sm text-amber-700 sm:col-span-3">
-                        {t('مفيش جهات تمويل متسجلة.')}{' '}
-                        <Link href={`/parties/new?as=is_financier&back=/sales/new?car=${sp.car ?? ''}`} className="font-semibold underline">
-                          {t('ضيف جهة تمويل')}
+                    {canAddParty ? (
+                      <p className="text-sm text-gray-500 sm:col-span-3">
+                        {t('الجهة اللي تختارها من القايمة بتتسجل عندك لوحدها مع البيع.')}{' '}
+                        <Link href={`/parties/new?as=is_financier&back=/sales/new?car=${sp.car ?? ''}`} className="font-semibold text-brand-700 underline">
+                          {t('جهة مش في القايمة')}
                         </Link>
                       </p>
+                    ) : (
+                      !financiers.length && <p className="text-sm text-amber-700 sm:col-span-3">{t('مفيش جهات تمويل متسجلة. اطلب من المدير أو المحاسب يضيفها.')}</p>
                     )}
                   </div>
                 ),

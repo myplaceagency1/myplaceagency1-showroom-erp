@@ -1,5 +1,6 @@
 import { getT } from '@/lib/i18n'
 import { Field, inputCls } from '@/components/ui'
+import { InstitutionList } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { partyFlags } from '@/lib/labels'
 
@@ -20,13 +21,15 @@ export async function PartyForm({
 }) {
   const t = await getT()
   const v = (k: string) => (party?.[k] as string | null) ?? ''
+  const financier = party ? Boolean(party.is_financier) : defaults?.includes('is_financier')
   return (
     <form action={action} className="space-y-4">
       {party && <input type="hidden" name="id" value={String(party.id)} />}
       {back && <input type="hidden" name="back" value={back} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('الاسم')}>
-          <input name="name" required defaultValue={v('name')} className={inputCls} />
+          <input name="name" required defaultValue={v('name')} {...(financier ? { list: 'institutions', autoComplete: 'off' } : {})} className={inputCls} />
+          {financier && <InstitutionList id="institutions" companies />}
         </Field>
         <Field label={t('التليفون')}>
           <input name="phone" dir="ltr" defaultValue={v('phone')} className={inputCls} />

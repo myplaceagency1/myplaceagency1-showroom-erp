@@ -3,6 +3,8 @@
 import { redirect } from 'next/navigation'
 import { getContext } from '@/lib/context'
 import { bool, dbError, flash, num, str } from '@/lib/form'
+import { resolveFinancier } from '@/lib/financiers'
+import { getLang } from '@/lib/i18n'
 import { today } from '@/lib/format'
 import { sumRows, type Row } from '@/lib/installments'
 
@@ -62,6 +64,14 @@ export async function createSale(fd: FormData) {
     if (trade.model_year && (trade.model_year < 1950 || trade.model_year > 2100)) flash(back, 'error', 'سنة صنع البدل مش مظبوطة')
     const { data: dup } = await supabase.from('cars').select('id').eq('tenant_id', tenantId).ilike('vin', trade.vin!).not('status', 'in', '(sold,returned_to_owner)').limit(1)
     if (dup?.length) flash(back, 'error', 'عربية البدل (نفس الشاسيه) موجودة في المخزون')
+  }
+
+  // جهة من القايمة الجاهزة بتتسجل هنا، بعد ما كل بيانات البيع اتراجعت
+  if (type === 'financed') {
+    const fin = await resolveFinancier(supabase, tenantId, row.financier_party_id, await getLang())
+    if (fin.error) flash(back, 'error', dbError(fin.error))
+    if (!fin.id) flash(back, 'error', 'اختار جهة التمويل')
+    row.financier_party_id = fin.id
   }
 
   const { data: sale, error } = await supabase.from('sales').insert(row).select('id').single()

@@ -33,7 +33,7 @@ export async function createParty(fd: FormData) {
     .single()
   if (error) flash('/parties/new', 'error', dbError(error))
   const back = str(fd, 'back')
-  redirect(back ? `${back}${back.includes('?') ? '&' : '?'}party=${data.id}` : `/parties/${data.id}?ok=${encodeURIComponent('اتسجل الطرف')}`)
+  redirect(back ? `${back}${back.includes('?') ? '&' : '?'}${row.is_financier && !row.is_customer ? 'financier' : 'party'}=${data.id}` : `/parties/${data.id}?ok=${encodeURIComponent('اتسجل الطرف')}`)
 }
 
 export async function updateParty(fd: FormData) {

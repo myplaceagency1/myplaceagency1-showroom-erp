@@ -2,7 +2,7 @@ import { getT, tm } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { listBoxes, listBranches } from '@/lib/lookups'
 import { Card, Field, Flash, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
-import { BoxSelect } from '@/components/pickers'
+import { BoxSelect, InstitutionList } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { boxKindLabel } from '@/lib/labels'
 import { fmtMoney, today } from '@/lib/format'
@@ -111,7 +111,8 @@ export default async function CashBoxesPage({ searchParams }: { searchParams: SP
           <Card title={t('خزنة أو حساب جديد')}>
             <form action={addBox} className="grid gap-4 sm:grid-cols-2">
               <Field label={t('الاسم')}>
-                <input name="name" required placeholder={t('بنك مصر - جاري')} className={inputCls} />
+                <InstitutionList id="banks" />
+                <input name="name" list="banks" autoComplete="off" required placeholder={t('بنك مصر - جاري')} className={inputCls} />
               </Field>
               <Field label={t('النوع')}>
                 <select name="kind" className={inputCls}>

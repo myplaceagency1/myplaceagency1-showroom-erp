@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getT, tf } from '@/lib/i18n'
 import { Badge, Card, Field, Money, Table, Td, inputCls } from '@/components/ui'
+import { InstitutionList } from '@/components/pickers'
 import { SubmitButton } from '@/components/submit'
 import { intervals, plusMonths, rowState, type InstallmentRow } from '@/lib/installments'
 import { fmtDate } from '@/lib/format'
@@ -50,7 +51,7 @@ export async function InstallmentsCard({ plan, rows, changes, posted, canCollect
                           <input type="hidden" name="sale_id" value={r.sale_id} />
                           <input type="hidden" name="installment_id" value={r.installment_id} />
                           <input name="cheque_no" required dir="ltr" aria-label={t('رقم الشيك')} placeholder={t('رقم الشيك')} className={inputCls} />
-                          <input name="bank_name" aria-label={t('البنك')} placeholder={t('البنك')} className={inputCls} />
+                          <input name="bank_name" list="banks" autoComplete="off" aria-label={t('البنك')} placeholder={t('البنك')} className={inputCls} />
                           <input name="amount" type="number" step="0.01" min={0.01} required defaultValue={Number(r.remaining)} aria-label={t('المبلغ')} className={inputCls} />
                           <input name="due_date" type="date" required defaultValue={r.due_date} aria-label={t('تاريخ الاستحقاق')} className={inputCls} />
                           <SubmitButton>{t('تسجيل الشيك')}</SubmitButton>
@@ -64,6 +65,7 @@ export async function InstallmentsCard({ plan, rows, changes, posted, canCollect
           )
         })}
       </Table>
+      <InstitutionList id="banks" />
       <p className="mt-3 text-xs text-gray-500">{t('أي مبلغ مرحّل بيتخصم من أقدم قسط. الشيك بيتحسب مدفوع لما يتحصّل.')}</p>
 
       {posted && canPost && left > 0 && (
