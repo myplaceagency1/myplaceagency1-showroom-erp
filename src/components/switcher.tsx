@@ -15,7 +15,7 @@ export function Switcher({
   const [v, setV] = useState(defaultValue)
   return (
     <div>
-      <div className="mb-4 inline-flex rounded-lg border border-gray-300 bg-gray-50 p-1">
+      <div className="mb-4 flex w-fit max-w-full flex-wrap rounded-lg border border-gray-300 bg-gray-50 p-1">
         {options.map((o) => (
           <label
             key={o.value}
