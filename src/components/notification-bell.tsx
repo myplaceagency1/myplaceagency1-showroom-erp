@@ -36,7 +36,12 @@ export function NotificationBell({ labels }: { labels: Labels }) {
   const box = useRef<HTMLDivElement>(null)
   const path = usePathname()
 
+  const last = useRef(0)
+
+  // التنبيهات بتجمع من 13 استعلام: مرة كل نص دقيقة بالكتير مع التنقل، ومن غير طلبات والتاب في الخلفية
   const load = useCallback(async () => {
+    if (document.hidden || Date.now() - last.current < 30_000) return
+    last.current = Date.now()
     try {
       const r = await fetch('/api/notifications', { cache: 'no-store' })
       if (r.ok) setItems(((await r.json()) as { items: Item[] }).items)
@@ -49,7 +54,11 @@ export function NotificationBell({ labels }: { labels: Labels }) {
     setSeen(readSeen())
     load()
     const id = setInterval(load, 120_000)
-    return () => clearInterval(id)
+    document.addEventListener('visibilitychange', load)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', load)
+    }
   }, [load])
 
   useEffect(() => {

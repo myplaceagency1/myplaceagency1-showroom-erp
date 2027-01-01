@@ -6,6 +6,7 @@ const GRAPH = 'https://graph.facebook.com/v21.0'
 export async function sendWhatsAppText(phoneNumberId: string, token: string, to: string, body: string) {
   const res = await fetch(`${GRAPH}/${encodeURIComponent(phoneNumberId)}/messages`, {
     method: 'POST',
+    signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to, type: 'text', text: { preview_url: false, body: body.slice(0, 4000) } }),
   })

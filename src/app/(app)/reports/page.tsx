@@ -1,3 +1,4 @@
+import { allRows, inChunks } from '@/lib/all-rows'
 import { PrintButton } from '@/components/print-button'
 import { getT, tf } from '@/lib/i18n'
 import Link from 'next/link'
@@ -6,6 +7,7 @@ import { Card, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/c
 import { ownershipLabel, saleTypeLabel } from '@/lib/labels'
 import { fmtDate, fmtMoney, today } from '@/lib/format'
 
+type SaleRow = { id: string; sale_date: string; sale_type: string; sale_price: number; car: unknown; customer: unknown }
 type Totals = { code: string; name: string; type: string; system_key: string | null; debit: number; credit: number }
 
 export default async function ReportsPage({ searchParams }: { searchParams: SP }) {
@@ -16,24 +18,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
   const to = sp.to ?? today()
 
   const [{ data: sales }, { data: balances }, totalsRes] = await Promise.all([
-    supabase
+    allRows<SaleRow>(() => supabase
       .from('sales')
       .select('id, sale_date, sale_type, sale_price, car:cars!sales_tenant_id_car_id_fkey(id, make, model, model_year, ownership), customer:parties!sales_tenant_id_customer_party_id_fkey(name)')
       .eq('tenant_id', tenantId)
       .eq('status', 'posted')
       .gte('sale_date', from)
       .lte('sale_date', to)
-      .order('sale_date'),
-    supabase.from('party_balances').select('*').eq('tenant_id', tenantId).neq('net_balance', 0).order('net_balance'),
+      .order('sale_date')),
+    allRows(() => supabase.from('party_balances').select('*').eq('tenant_id', tenantId).neq('net_balance', 0).order('net_balance'), ['party_id']),
     allow('accounting', 'view')
       ? supabase.rpc('account_totals', { p_tenant: tenantId, p_from: from, p_to: to, p_closing: false })
       : Promise.resolve({ data: null }),
   ])
 
-  const carIds = (sales ?? []).map((s) => (s.car as unknown as { id: string }).id)
-  const { data: prof } = carIds.length
-    ? await supabase.from('car_profitability').select('car_id, revenue, costs, profit').in('car_id', carIds)
-    : { data: [] }
+  const carIds = [...new Set(sales.map((s) => (s.car as { id: string }).id))]
+  const prof = await inChunks<{ car_id: string; revenue: number; costs: number; profit: number }>(carIds, (ids) =>
+    supabase.from('car_profitability').select('car_id, revenue, costs, profit').in('car_id', ids),
+  )
   const profit = new Map((prof ?? []).map((p) => [p.car_id, p]))
   const totalProfit = (prof ?? []).reduce((a, p) => a + Number(p.profit), 0)
 

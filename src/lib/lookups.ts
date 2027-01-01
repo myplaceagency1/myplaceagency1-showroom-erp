@@ -1,13 +1,15 @@
+import { allRows } from '@/lib/all-rows'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type Party = { id: string; name: string; phone: string | null }
 export type Box = { id: string; name: string; kind: string }
 
 export async function listParties(sb: SupabaseClient, tenantId: string, flag?: string): Promise<Party[]> {
-  let q = sb.from('parties').select('id, name, phone').eq('tenant_id', tenantId).order('name')
-  if (flag) q = q.eq(flag, true)
-  const { data } = await q
-  return (data ?? []) as Party[]
+  const { data } = await allRows<Party>(() => {
+    const q = sb.from('parties').select('id, name, phone').eq('tenant_id', tenantId)
+    return (flag ? q.eq(flag, true) : q).order('name')
+  })
+  return data
 }
 
 export async function listBoxes(sb: SupabaseClient, tenantId: string): Promise<Box[]> {

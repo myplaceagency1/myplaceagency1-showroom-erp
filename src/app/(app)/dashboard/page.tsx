@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import { getT, tf, tm } from '@/lib/i18n'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -18,13 +19,13 @@ export default async function Dashboard() {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
 
   const [stock, boxes, balances, monthSales, recent, reservations, drafts, followUps] = await Promise.all([
-    supabase
+    allRows(() => supabase
       .from('car_profitability')
       .select('car_id, ownership, cost_in_stock, status')
       .eq('tenant_id', tenantId)
-      .in('status', ['available', 'reserved', 'in_maintenance', 'draft']),
+      .in('status', ['available', 'reserved', 'in_maintenance', 'draft']), ['car_id']),
     supabase.from('cash_box_balances').select('balance').eq('tenant_id', tenantId),
-    supabase.from('party_balances').select('net_balance').eq('tenant_id', tenantId),
+    allRows(() => supabase.from('party_balances').select('net_balance').eq('tenant_id', tenantId), ['party_id']),
     supabase.from('sales').select('id, car_id').eq('tenant_id', tenantId).eq('status', 'posted').gte('sale_date', monthStart),
     supabase
       .from('sales')
