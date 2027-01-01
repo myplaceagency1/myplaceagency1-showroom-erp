@@ -28,3 +28,14 @@ select pg_temp.ok((select subscription_status='active' from tenants), 'platform 
 select pg_temp.act('e'); select create_showroom('B');
 select pg_temp.ok((select count(*)=1 and min(name)='B' from tenants), 'second showroom sees only itself');
 select pg_temp.ok((select count(*)=0 from accounts where tenant_id<>(select id from tenants)), 'no accounts leak between showrooms');
+-- التحقق بخطوتين: معرض يضيف مستخدم من معرض تاني بإيميله ويلغيه له (كان بينجح قبل migration 20270101082437)
+reset role; insert into auth.mfa_factors(user_id,status) values ('00000000-0000-0000-0000-00000000000a','verified'),('00000000-0000-0000-0000-00000000000c','verified');
+update profiles set created_by_tenant=(select id from tenants where name='A2') where id='00000000-0000-0000-0000-00000000000c';
+set role authenticated;
+select add_member_by_email((select id from tenants), 'o@x', (select id from roles where key='sales'));
+select pg_temp.ok(pg_temp.fails($q$select reset_member_mfa((select id from tenants),'00000000-0000-0000-0000-00000000000a')$q$), 'another showroom cannot reset a user two-step');
+select pg_temp.act('b');
+select pg_temp.ok(not pg_temp.fails($q$select reset_member_mfa((select id from tenants where name='A2'),'00000000-0000-0000-0000-00000000000c')$q$), 'a showroom can reset an account it created');
+reset role;
+select pg_temp.ok((select count(*)=1 and min(user_id::text) like '%a' from auth.mfa_factors), 'only the allowed reset went through');
+delete from memberships where user_id='00000000-0000-0000-0000-00000000000a' and tenant_id<>(select id from tenants where name='A2'); delete from auth.mfa_factors;
