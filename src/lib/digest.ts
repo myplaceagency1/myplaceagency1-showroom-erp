@@ -24,6 +24,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
   if (!key || !to.length) return 'skipped'
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: process.env.NOTIFY_FROM || 'Maaradak <onboarding@resend.dev>', to, subject, html }),
   })
@@ -38,6 +39,7 @@ async function sendEmail(to: string[], subject: string, html: string) {
 async function sendWhatsAppTemplate(phoneNumberId: string, token: string, to: string, template: string, lang: string, text: string) {
   const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`, {
     method: 'POST',
+    signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       messaging_product: 'whatsapp',

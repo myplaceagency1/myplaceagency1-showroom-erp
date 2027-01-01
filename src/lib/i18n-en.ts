@@ -449,6 +449,7 @@ export const en: Record<string, string> = {
   "تمويل": "Financed",
   "تمويل بنك أو تطبيق": "Bank or app financing",
   "ثابتة على أصل المبلغ": "Flat on the original amount",
+  "جاري التحميل": "Loading",
   "جاري التنفيذ…": "Working…",
   "جديد": "New",
   "جديدة": "New",

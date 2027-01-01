@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import { PrintButton } from '@/components/print-button'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -5,6 +6,7 @@ import { getT, tf, tm } from '@/lib/i18n'
 import { getContext } from '@/lib/context'
 import { Card, Field, Money, PageHeader, Stat, Table, Td, inputCls, type SP } from '@/components/ui'
 import { fmtDate } from '@/lib/format'
+import { addDays } from '@/lib/tz'
 import { accountTypeLabel, debitNature, sourceTypeLabel } from '@/lib/labels'
 import { PeriodForm, isDate, today, yearStart } from '../shared'
 
@@ -33,13 +35,9 @@ export default async function LedgerPage({ searchParams }: { searchParams: SP })
   let lines: L[] = []
   if (acc) {
     const [{ data: before }, { data: rows }] = await Promise.all([
-      supabase
-        .from('journal_lines')
-        .select('debit, credit, entry:journal_entries!journal_lines_tenant_id_entry_id_fkey!inner(entry_date)')
-        .eq('tenant_id', tenantId)
-        .eq('account_id', acc.id)
-        .lt('entry.entry_date', from),
-      supabase
+      // رصيد أول المدة بيتجمع جوه قاعدة البيانات، مهما كان عدد الحركات القديمة
+      supabase.rpc('account_totals', { p_tenant: tenantId, p_from: '1900-01-01', p_to: addDays(from, -1) }).eq('code', acc.code),
+      allRows<L>(() => supabase
         .from('journal_lines')
         .select(
           'debit, credit, memo, party:parties!journal_lines_tenant_id_party_id_fkey(name), entry:journal_entries!journal_lines_tenant_id_entry_id_fkey!inner(entry_no, entry_date, description, source_type)',
@@ -47,11 +45,11 @@ export default async function LedgerPage({ searchParams }: { searchParams: SP })
         .eq('tenant_id', tenantId)
         .eq('account_id', acc.id)
         .gte('entry.entry_date', from)
-        .lte('entry.entry_date', to),
+        .lte('entry.entry_date', to)),
     ])
     const sign = debitNature(acc.type) ? 1 : -1
     opening = ((before ?? []) as { debit: number; credit: number }[]).reduce((s, r) => s + sign * (Number(r.debit) - Number(r.credit)), 0)
-    lines = ((rows ?? []) as unknown as L[]).sort(
+    lines = rows.sort(
       (a, b) => a.entry.entry_date.localeCompare(b.entry.entry_date) || a.entry.entry_no - b.entry.entry_no,
     )
   }

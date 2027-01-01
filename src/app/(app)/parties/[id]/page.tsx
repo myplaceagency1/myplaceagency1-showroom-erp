@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import { PrintButton } from '@/components/print-button'
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
@@ -15,20 +16,12 @@ export default async function PartyPage({ params, searchParams }: { params: Prom
   const { supabase, tenantId } = await getContext()
   const { data: party } = await supabase.from('parties').select('*').eq('id', id).eq('tenant_id', tenantId).single()
   if (!party) notFound()
-  const { data: bal } = await supabase.from('party_balances').select('*').eq('party_id', id).single()
-  const { data: lines } = await supabase
-    .from('party_statement')
-    .select('*')
-    .eq('party_id', id)
-    .order('entry_date')
-    .order('entry_no')
-  const { data: cars } = await supabase
-    .from('cars')
-    .select('id, make, model, model_year, vin, status')
-    .eq('owner_party_id', id)
-
-  // سجل نشاط موحد للطرف (كل جدول بصلاحياته)
-  const [{ data: acts }, { data: resv }, { data: appts }, { data: pays }] = await Promise.all([
+  // كل الباقي بالتوازي: مفيش استعلام فيهم محتاج نتيجة التاني
+  const [{ data: bal }, { data: lines }, { data: cars }, { data: acts }, { data: resv }, { data: appts }, { data: pays }] = await Promise.all([
+    supabase.from('party_balances').select('*').eq('party_id', id).single(),
+    allRows(() => supabase.from('party_statement').select('*').eq('party_id', id).eq('tenant_id', tenantId).order('entry_date').order('entry_no'), ['side', 'debit', 'credit']),
+    supabase.from('cars').select('id, make, model, model_year, vin, status').eq('owner_party_id', id),
+    // سجل نشاط موحد للطرف (كل جدول بصلاحياته)
     supabase.from('sales').select('id, sale_date, sale_price').eq('customer_party_id', id).eq('tenant_id', tenantId),
     supabase.from('reservations').select('id, car_id, reserved_at, amount').eq('party_id', id).eq('tenant_id', tenantId),
     supabase.from('appointments').select('id, title, starts_at').eq('party_id', id).eq('tenant_id', tenantId),

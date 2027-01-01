@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getT } from '@/lib/i18n'
@@ -14,9 +15,10 @@ export default async function Suppliers({ searchParams }: { searchParams: SP }) 
   const { supabase, tenantId, allow } = await getContext()
   if (!allow('parties')) redirect('/dashboard')
   const kind = KINDS.find(([k]) => k === sp.type)?.[0]
-  let q = supabase.from('party_balances').select('*').eq('tenant_id', tenantId).order('name')
-  q = kind ? q.eq(kind, true) : q.or('is_showroom.eq.true,is_supplier.eq.true,is_agent.eq.true')
-  const { data: rows } = await q
+  const { data: rows } = await allRows(() => {
+    const q = supabase.from('party_balances').select('*').eq('tenant_id', tenantId)
+    return (kind ? q.eq(kind, true) : q.or('is_showroom.eq.true,is_supplier.eq.true,is_agent.eq.true')).order('name')
+  }, ['party_id'])
   const sum = (sign: 1 | -1) => (rows ?? []).reduce((a, r) => a + Math.max(0, sign * Number(r.net_balance)), 0)
   const tab = (href: string, label: string, on: boolean) => (
     <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`rounded-lg px-4 py-2 text-sm font-medium ${on ? 'bg-brand-600 text-white' : 'border border-gray-300 bg-white text-gray-600'}`}>{label}</Link>

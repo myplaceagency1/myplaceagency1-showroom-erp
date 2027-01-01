@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import type Anthropic from '@anthropic-ai/sdk'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addDays, localToUtc, todayLocal, utcToLocal } from '@/lib/tz'
@@ -68,7 +69,7 @@ export async function runReadTool(sb: SupabaseClient, tenantId: string, name: st
       const [stock, boxes, bal, sales] = await Promise.all([
         sb.from('cars').select('status').eq('tenant_id', tenantId).neq('status', 'sold'),
         sb.from('cash_box_balances').select('name, balance').eq('tenant_id', tenantId),
-        sb.from('party_balances').select('net_balance').eq('tenant_id', tenantId),
+        allRows<{ net_balance: number }>(() => sb.from('party_balances').select('net_balance').eq('tenant_id', tenantId), ['party_id']),
         sb.from('sales').select('sale_price').eq('tenant_id', tenantId).eq('status', 'posted').gte('sale_date', month),
       ])
       const byStatus: Record<string, number> = {}

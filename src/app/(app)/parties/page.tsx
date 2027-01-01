@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import { getT } from '@/lib/i18n'
 import Link from 'next/link'
 import { getContext } from '@/lib/context'
@@ -8,11 +9,13 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
   const t = await getT()
   const sp = await searchParams
   const { supabase, tenantId } = await getContext()
-  let q = supabase.from('party_balances').select('*').eq('tenant_id', tenantId).order('name')
   const type = sp.type
-  if (type && partyFlags.some(([k]) => k === type)) q = q.eq(type, true)
-  if (sp.q) q = q.ilike('name', `%${sp.q}%`)
-  const { data: rows } = await q
+  const { data: rows } = await allRows(() => {
+    let q = supabase.from('party_balances').select('*').eq('tenant_id', tenantId)
+    if (type && partyFlags.some(([k]) => k === type)) q = q.eq(type, true)
+    if (sp.q) q = q.ilike('name', `%${sp.q}%`)
+    return q.order('name')
+  }, ['party_id'])
 
   return (
     <>

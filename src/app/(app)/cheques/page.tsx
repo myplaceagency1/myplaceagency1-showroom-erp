@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/all-rows'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
@@ -78,8 +79,8 @@ export default async function ChequesPage({ searchParams }: { searchParams: SP }
   if (st !== 'all') q = q.eq('status', st)
   const [{ data }, { data: pending }, { data: parties }, { data: boxes }] = await Promise.all([
     q,
-    supabase.from('cheques').select('direction, amount, due_date').eq('tenant_id', tenantId).eq('status', 'pending'),
-    supabase.from('parties').select('id, name').eq('tenant_id', tenantId).order('name'),
+    allRows<{ direction: string; amount: number; due_date: string }>(() => supabase.from('cheques').select('direction, amount, due_date').eq('tenant_id', tenantId).eq('status', 'pending')),
+    allRows<{ id: string; name: string }>(() => supabase.from('parties').select('id, name').eq('tenant_id', tenantId).order('name')),
     supabase.from('cash_boxes').select('id, name, kind').eq('tenant_id', tenantId).order('name'),
   ])
   const rows = (data ?? []) as unknown as Q[]
